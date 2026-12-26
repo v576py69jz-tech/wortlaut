@@ -1,0 +1,15 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Stimmenlabor</title>
+<style>body{font:16px/1.5 system-ui;margin:24px;max-width:70em}button{font:inherit;min-height:44px;margin:0 8px 8px 0;padding:0 14px}pre{white-space:pre-wrap}</style>
+<h1>Stimmenlabor</h1><p>Hier entstehen neue Stimmen aus Aufnahmen, die Freiwillige für freie Sprachtechnik gespendet haben (CC0).</p>
+<p><button id="m">Spenden messen</button><button id="l">Sprache erkennen</button></p><pre id="aus" role="log"></pre>
+<script type="module">
+import { lies, sprachen, abdruck, aehnlich, fehler, ton, klang } from './messen.js?v=0';
+const aus = document.getElementById('aus'), sag = t => { aus.textContent += t + '\n'; }, ende = () => sag('SCHLUSS'), q = new URLSearchParams(location.search), knopf = (id, f) => document.getElementById(id).onclick = async () => { try { await f(); } catch (e) { sag('FEHLER ' + e.message + e.stack); } ende(); };
+const STAND = '323332d33f997de8394f24a193e1a76df720e01a', HF = 'https://huggingface.co/';
+const hole = async (name, rate = 24000) => (await new OfflineAudioContext(1, 1, rate).decodeAudioData(await (await fetch(`${HF}kyutai/tts-voices/resolve/${STAND}/voice-donations/${encodeURIComponent(name)}.wav`)).arrayBuffer())).getChannelData(0);
+const liste = async () => (await (await fetch(`${HF}api/models/kyutai/tts-voices/tree/${STAND}/voice-donations?limit=1000`)).json()).map(x => x.path.split('/')[1]).filter(n => /\.wav$/.test(n) && !/_enhanced/.test(n)).map(n => n.slice(0, -4));
+const ab = (q.get('von') || 0) | 0, bis = (q.get('bis') || 999) | 0;
+/* Name, Grundton, Umfang in Halbtönen, stimmhafter Anteil, Abstand zum Rauschen (roh), Helligkeit, Anteil über 6 kHz */
+knopf('m', async () => { const l = (await liste()).slice(ab, bis), zeilen = []; sag(l.length + ' Spenden'); for (let i = 0; i < l.length; i += 6) { const t = await Promise.all(l.slice(i, i + 6).map(async n => { try { const x = await hole(n), y = await hole(n + '_enhanced', 32000), a = ton(y, 32000), r = klang(x, 24000), k = klang(y, 32000); return `${n} ${a.hz.toFixed(0)} ${a.weite.toFixed(1)} ${a.anteil.toFixed(2)} ${r.abstand.toFixed(0)} ${k.hell.toFixed(0)} ${k.oben.toFixed(0)}`; } catch (e) { return n + ' FEHLT ' + e.message; } })); zeilen.push(...t); } sag(zeilen.join('\n')); });
+knopf('l', async () => { for (const n of q.get('namen').split(',')) { const y = await hole(n + '_enhanced', 32000), s = await sprachen(y, 32000), t = await lies(y, 32000, { de: 'german', fr: 'french', es: 'spanish', it: 'italian', nl: 'dutch', ru: 'russian', pl: 'polish', cs: 'czech' }[s[0][0]] || 'english'); sag(`${n} ${s.slice(0, 2).map(([k, v]) => k + ' ' + v.toFixed(2)).join(' ')} | ${t.slice(0, 90)}`); await new Promise(f => setTimeout(f, 20)); } });
+</script></html>

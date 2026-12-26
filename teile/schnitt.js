@@ -1,12 +1,12 @@
 /* Aufnahme bearbeiten (Modus Erweitert): kürzen, Stellen herausschneiden, reinigen, Stimme, Klang, Raum, Blenden.
    Gerechnet wird im Hintergrund, beim Anhören nur der Ausschnitt ab der Stelle, an der du stehst. */
-import { ROH, bleibt } from '../motor/klang.js?v=20261226-183356';
-import { formeTon } from './motoren.js?v=20261226-183356';
-import { Welle, pegelVon } from './welle.js?v=20261226-183356';
-import { kern, spieler, halt, zeigeHoerer } from './kern.js?v=20261226-183356';
-import { Klang } from './spieler.js?v=20261226-183356';
-import { fach, kettenRegler, kettenText, kacheln, Schritte } from './pult.js?v=20261226-183356';
-import { RATE, $, el, komma, uhr, lang, setze, melde, knopf, regler, auswahl, haken } from './helfer.js?v=20261226-183356';
+import { ROH, bleibt } from '../motor/klang.js?v=20261226-200134';
+import { formeTon } from './motoren.js?v=20261226-200134';
+import { Welle, pegelVon } from './welle.js?v=20261226-200134';
+import { kern, spieler, halt, zeigeHoerer } from './kern.js?v=20261226-200134';
+import { Klang } from './spieler.js?v=20261226-200134';
+import { fach, kettenRegler, kettenText, kacheln, Schritte } from './pult.js?v=20261226-200134';
+import { RATE, $, el, komma, uhr, lang, setze, melde, knopf, regler, auswahl, haken } from './helfer.js?v=20261226-200134';
 
 const vz = v => (v > 0 ? '+' : '') + komma(v), HOECHSTENS = 40, proz = v => v ? Math.round(v * 100) + ' %' : 'aus';
 const FERTIGE = { sauber: ['Sauber', { rauschen: .5, pausen: true, kette: { dichte: .25 } }], podcast: ['Podcast', { rauschen: .3, ziel: -16, kette: { dichte: .5, mitte: 1.5, bass: 1 } }], warm: ['Warm', { kette: { bass: 3, hoehen: -1.5, dichte: .2 } }], kirche: ['Kirche', { kette: { raum: .85 } }], erinnerung: ['Erinnerung', { fx: 'h', kette: { hoehen: -4, hauch: .1 } }], telefon: ['Telefon', { fx: 'r' }] };
