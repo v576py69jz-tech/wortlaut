@@ -1,0 +1,310 @@
+/* Wortlaut. Aufbau nach Lenns App-Stil, Farbwelt wählbar:
+   Gemessen wird Sprechzeit. Die Klangfläche oben füllt sich, während gesprochen wird.
+   Die Akzentfarbe heißt immer: hier bist du, das ist gewählt, das spielt gerade. Ein Knopf zum Antippen ist nie von sich aus in der Akzentfarbe,
+   er bekommt sie erst, während man drückt. */
+@font-face{font-family:Jost;src:url(schrift/jost.woff2) format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:Inter;src:url(schrift/inter.woff2) format('woff2');font-weight:400 600;font-display:swap}
+/* Die sechs Farbwelten aus Lenns App-Design. Die d-Töne sind die Flächen und Linien im Dunkelmodus. Alle Kontraste sind gemessen, mindestens 4,5 zu 1. */
+:root,[data-farbe=petrol]{--dunkel:#082122;--dunkel2:#1B4548;--hell:#E8F0EE;--hell2:#AEC3C0;--akzent:#D0AB63;--l-grund:#F8FAF9;--l-flaeche:#DFE9E7;--l-linie:#CEDBD8;--l-text:#0F2021;--l-leise:#52655F;--d-flaeche:#133738;--d-linie:#24494A}
+[data-farbe=loden]{--dunkel:#0E1E19;--dunkel2:#2D3A2E;--hell:#EFE7D9;--hell2:#B9BFB2;--akzent:#C4A574;--l-grund:#FAF9F6;--l-flaeche:#EAE4D8;--l-linie:#DDD8CC;--l-text:#16211C;--l-leise:#5A615B;--d-flaeche:#212F26;--d-linie:#354236}
+[data-farbe=marine]{--dunkel:#0D1828;--dunkel2:#22354E;--hell:#EBF0F5;--hell2:#B1BECC;--akzent:#A9B7C6;--l-grund:#F8F9FB;--l-flaeche:#E1E7EE;--l-linie:#D2DAE3;--l-text:#121B27;--l-leise:#546170;--d-flaeche:#1A293F;--d-linie:#2B3D56}
+[data-farbe=bordeaux]{--dunkel:#230C12;--dunkel2:#581E2B;--hell:#F6EAE4;--hell2:#D2B8B1;--akzent:#CF9D89;--l-grund:#FBF8F6;--l-flaeche:#F1E4DF;--l-linie:#E4D5CF;--l-text:#241214;--l-leise:#6C5552;--d-flaeche:#431721;--d-linie:#5F2733}
+[data-farbe=anthrazit]{--dunkel:#15171A;--dunkel2:#2F3439;--hell:#F0EFEC;--hell2:#BABBB9;--akzent:#CB9370;--l-grund:#F9F9F8;--l-flaeche:#E7E7E5;--l-linie:#D9D9D6;--l-text:#181A1C;--l-leise:#5C6064;--d-flaeche:#25282D;--d-linie:#373C41}
+[data-farbe=espresso]{--dunkel:#1D130E;--dunkel2:#48342A;--hell:#F3ECE3;--hell2:#C9BBAC;--akzent:#93B1C1;--l-grund:#FBF9F6;--l-flaeche:#EDE5DB;--l-linie:#DFD5C8;--l-text:#201712;--l-leise:#66584C;--d-flaeche:#37271F;--d-linie:#503C32}
+:root{--grund:var(--l-grund);--flaeche:var(--l-flaeche);--linie:var(--l-linie);--text:var(--l-text);--leise:var(--l-leise);--fehler:#A32A1E;--fehlerhell:#F4B0A5;--erfolg:#1F6B45;--messung:var(--dunkel2);
+  --rand:clamp(20px,4.4vw,44px);--unten:env(safe-area-inset-bottom,0px);--fuss:max(10px,calc(var(--unten) - 10px));--oben:env(safe-area-inset-top,0px);color-scheme:light}
+/* Dunkel: wenn das Gerät es sagt oder wenn es in den Einstellungen so gewählt ist */
+@media(prefers-color-scheme:dark){:root:not([data-licht=hell]){--grund:var(--dunkel);--flaeche:var(--d-flaeche);--linie:var(--d-linie);--text:var(--hell);--leise:var(--hell2);--fehler:#F4B0A5;--erfolg:#A6D8B8;--messung:var(--hell2);color-scheme:dark}}
+:root[data-licht=dunkel]{--grund:var(--dunkel);--flaeche:var(--d-flaeche);--linie:var(--d-linie);--text:var(--hell);--leise:var(--hell2);--fehler:#F4B0A5;--erfolg:#A6D8B8;--messung:var(--hell2);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{height:100%;background:var(--dunkel2);-webkit-text-size-adjust:100%}
+body{margin:0;height:100%;overflow:hidden;font:17px/1.45 Inter,system-ui,sans-serif;color:var(--text);background:var(--grund);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#app{padding:0 env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);position:fixed;inset:0 0 auto;height:var(--hoehe,100dvh);display:flex;flex-direction:column;background:var(--grund)}
+/* Vom Home-Bildschirm gestartet, macht iOS das Fenster um die Statusleiste zu kurz (WebKit 301108), solange die Seite selbst nicht so hoch ist wie der Bildschirm.
+   Der Streifen oben ist deckend, sonst legt iOS dort einen Weichzeichner über den Kopf. */
+.daheim,.daheim body{height:auto;min-height:100vh;min-height:max(100lvh,calc(100dvh + env(safe-area-inset-top,0px)))}
+.daheim #app{inset:0;height:var(--hoehe,auto)}
+.daheim::before{content:'';position:fixed;z-index:9;inset:0 0 auto;height:var(--oben);background:var(--dunkel2)}
+@media(max-width:819px) and (min-height:600px){.daheim #modus,.daheim .zurueck,.daheim #app #rad,.daheim #app #bereiche:not([hidden])~#rad{top:calc(var(--oben) + 30px)}.daheim .kopf,.daheim .worte{padding-top:calc(var(--oben) + 94px)}.daheim .klein .worte{padding-top:calc(var(--oben) + 86px)}.daheim .ohnemodus .kopf{padding-top:calc(var(--oben) + 34px)}.daheim #bereiche{padding-top:calc(var(--oben) + 30px)}.daheim #app #bauen .kopf:has(>.zurueck:not([hidden])){padding-top:calc(var(--oben) + 88px)!important}}
+h1,h2,h3,button,.wichtig,.neben,.zeit,nav a[aria-current]{font-family:Jost,'Century Gothic',system-ui,sans-serif;font-weight:700}
+h1{font-size:clamp(36px,12.4vw,72px);line-height:1;letter-spacing:-.022em;margin:0;text-wrap:balance;overflow-wrap:break-word;hyphens:auto}
+h2{font-size:clamp(34px,8.6vw,44px);line-height:1.05;letter-spacing:-.018em;margin:0}
+h3{font-size:20px;line-height:1.25;margin:0}
+p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;border:0;background:none;padding:0 16px;min-height:48px;font-family:Jost,'Century Gothic',system-ui,sans-serif;font-weight:700;font-size:18px;touch-action:manipulation}
+button:disabled{cursor:default}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+textarea:focus,input:focus{outline:none}
+
+.seite{flex:1;min-height:0;display:flex;flex-direction:column}
+.rollt{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.kopf{position:relative;flex:none;background:var(--dunkel2);color:var(--hell);padding:calc(var(--oben) + 74px) var(--rand) 24px;overflow:hidden}
+.kopf>*{position:relative}.kopf p,.worte p{color:var(--hell2);margin-top:10px;max-width:36em}
+.wichtig{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;background:var(--text);color:var(--grund);font-size:22px;line-height:1.15;padding:8px 20px;text-align:center;text-wrap:balance}
+.wichtig:disabled{background:var(--flaeche);color:var(--leise)}
+.neben{min-height:56px;background:var(--flaeche);color:var(--text);font-size:19px;padding:0 20px}
+.wichtig.ruhig{background:var(--flaeche);color:var(--text)}
+:is(.wichtig,.neben,.nehmen,.sichern,.hoer,.spiel,.kachel,.sprung,.wolke button,.umschalter button,.tun button,#modus button,#rad,#leiste a,#bereiche a):active:not(:disabled){background:var(--akzent)!important;color:var(--dunkel)!important}
+.link{font:500 16px/1 Inter,system-ui,sans-serif;color:var(--leise);min-height:44px;padding:0 0 0 16px}
+
+/* Ohne Schalter oben braucht der Kopf weniger Platz, mit einem Rückweg wieder mehr */
+.ohnemodus .kopf{padding-top:calc(var(--oben) + 26px)}#bereiche:not([hidden])~main .kopf{padding-top:24px!important}#app .kopf:has(>.zurueck:not([hidden])){padding-top:calc(var(--oben) + 70px)!important}#bereiche:not([hidden])~main .kopf:has(>.zurueck:not([hidden])){padding-top:62px!important}#bereiche:not([hidden])~main .zurueck{top:10px}
+/* Stimmen: aussuchen, klonen oder bauen, auf allen drei Seiten an derselben Stelle */
+#bereiche{flex:none;display:flex;background:var(--dunkel2);color:var(--hell2);padding:calc(var(--oben) + 14px) calc(var(--rand) + 58px) 0 var(--rand)}
+#bereiche a{flex:1 1 auto;max-width:200px;display:grid;place-items:center;min-height:50px;background:var(--dunkel);text-decoration:none;font-weight:500;font-size:17px;padding:0 6px}
+#bereiche a[aria-current]{background:var(--akzent);color:var(--dunkel);font-family:Jost,'Century Gothic',system-ui,sans-serif;font-weight:700;font-size:19px}
+.umschalter{display:grid;grid-template-columns:1fr 1fr}#licht{grid-template-columns:1.25fr 1fr 1fr}.umschalter button{min-height:54px;padding:0 8px;background:var(--flaeche)}.umschalter [aria-checked=true]{background:var(--akzent);color:var(--dunkel)}
+
+/* Modus: oben rechts, nur wo er etwas ändert, immer auf dunklem Grund */
+#modus{position:absolute;z-index:3;top:calc(var(--oben) + 12px);right:calc(var(--rand) + env(safe-area-inset-right,0px) + 54px);display:flex;color:var(--hell)}#app:has(#rad[hidden]) #modus{right:calc(var(--rand) + env(safe-area-inset-right,0px))}
+/* Zahnrad: oben rechts, auf allen Seiten außer im geöffneten Stück */
+#rad{position:absolute;z-index:3;top:calc(var(--oben) + 12px);right:calc(var(--rand) + env(safe-area-inset-right,0px));width:46px;min-height:44px;padding:0;display:grid;place-items:center;background:var(--dunkel);color:var(--hell2)}#bereiche:not([hidden])~#rad{top:calc(var(--oben) + 14px);height:50px}
+.ohnemodus .kopf h1{max-width:calc(100% - 62px)}#bereiche:not([hidden])~main .kopf h1{max-width:none}
+#modus button{min-height:44px;padding:0 14px;font-size:16px;color:var(--hell2);background:var(--dunkel)}
+#modus button[aria-checked=true]{background:var(--akzent);color:var(--dunkel)}
+.zurueck{position:absolute!important;z-index:2;top:calc(var(--oben) + 12px);left:var(--rand);max-width:calc(100% - var(--rand)*2 - 190px);min-height:44px;display:flex;align-items:center;color:var(--hell2);text-decoration:none;font-weight:500;font-size:16px;line-height:1.2}
+.zurueck::before{content:'';flex:none;width:9px;height:9px;margin:0 10px 0 2px;border:solid currentColor;border-width:0 0 2px 2px;transform:rotate(45deg)}
+#btitel span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+body[data-modus=auto] .erw{display:none!important}
+
+/* Klangfläche und Bühne */
+#klang,#buehne{position:relative;flex:none;background:var(--dunkel2);color:var(--hell);overflow:hidden;display:flex;flex-direction:column}
+#klang>*,#buehne>*{position:relative}
+#pegel,#bpegel{position:absolute;inset:0;background:var(--dunkel);transform:scaleX(0);transform-origin:left}
+#bpegel{transition:transform .7s ease-out}
+.worte{padding:calc(var(--oben) + 74px) var(--rand) 20px}
+.fehler .worte p{color:var(--fehlerhell)}
+.wellen{height:clamp(70px,12vh,120px);cursor:pointer;touch-action:pan-y;margin:0}
+.wellen canvas,#band canvas,.stimmbild canvas{display:block;width:100%;height:100%}
+.wellen:focus-visible,#band:focus-visible{outline-offset:-3px}
+.spieler{display:flex;align-items:center;gap:10px;padding:14px var(--rand) 18px}
+.spiel{flex:none;width:60px;height:60px;padding:0;background:var(--hell);color:var(--dunkel);display:grid;place-items:center}
+.spiel.still{background:var(--flaeche);color:var(--text)}
+.spiel::before{content:'';width:22px;height:24px;background:currentColor;clip-path:polygon(8% 0,100% 50%,8% 100%)}
+.spiel[data-an]::before{width:20px;height:22px;clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
+.spiel[data-warte]::before{width:26px;height:6px;clip-path:none;animation:warte 1s steps(3,jump-none) infinite}
+@keyframes warte{from{transform:scaleX(.24);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+.spiel[data-an],.spiel[data-warte]{background:var(--akzent);color:var(--dunkel)}
+.zeit{font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.spieler .zeit{flex:1;padding-left:4px}
+.sichern{background:transparent;color:var(--hell);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--hell2) 55%,transparent);font-size:17px;padding:0 14px}
+.sprung{width:52px;padding:0;color:var(--hell);display:grid;place-items:center}
+.sprung::before{content:'';width:20px;height:18px;background:currentColor;clip-path:polygon(0 0,16% 0,16% 50%,100% 0,100% 100%,16% 50%,16% 100%,0 100%)}
+.sprung.vor::before{transform:scaleX(-1)}
+#bsichern{margin-left:auto}
+#bszene{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:0 var(--rand) 8px}
+#bszene b{font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bszene .zeit{font-size:17px;color:var(--hell2)}
+#band{height:56px;cursor:pointer;touch-action:pan-y}
+
+/* Schreiben */
+#sprechen{overflow-y:auto;overscroll-behavior:contain}
+#schreiben{flex:1 0 130px;display:flex;flex-direction:column;padding:10px 0 0}
+.ueber{display:flex;align-items:center;justify-content:space-between;padding:0 var(--rand);min-height:44px;flex:none}
+.ueber label,.feld>label,.regler label,legend{font-weight:600;font-size:16px}
+#text{flex:1 1 0;min-height:86px;width:100%;border:0;background:none;resize:none;padding:2px var(--rand) 16px;font-size:20px;line-height:1.5}
+textarea::placeholder,input::placeholder{color:var(--leise);opacity:1}
+
+/* Wer spricht */
+#wahl,#btun{flex:none}
+#wer{max-height:min(34vh,230px);overflow-y:auto;overscroll-behavior:contain}
+.zeile{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:56px;padding:8px var(--rand);text-align:left;font:400 17px/1.3 Inter,system-ui,sans-serif;border-top:1px solid var(--linie)}
+.zeile b{font-weight:600;overflow-wrap:anywhere}.zeile span{color:var(--leise);text-align:right;overflow-wrap:anywhere}
+.zeile span::after{content:'';display:inline-block;width:8px;height:8px;margin-left:10px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg) translate(-1px,1px)}
+#wahl .wichtig,#btun .wichtig{min-height:64px}#wahl .wichtig,#btun .wichtig{width:calc(100% - var(--rand)*2);margin:12px var(--rand)}#ladestueck{flex:none;width:auto;margin:12px var(--rand)}#los{position:sticky;bottom:12px;z-index:1;box-shadow:0 0 0 12px var(--grund)}
+
+/* Listen */
+.eintrag{position:relative;display:flex;align-items:stretch;border-bottom:1px solid var(--linie);min-height:72px}
+.eintrag>*{position:relative}
+.eintrag .hoer{flex:none;align-self:center;width:50px;height:50px;margin:10px 16px 10px var(--rand);padding:0;display:grid;place-items:center;background:var(--flaeche);color:var(--text)}.ist .hoer,.offen .hoer{background:var(--grund)}.offen .hoer{background:var(--dunkel)}.hoer[data-an],.hoer[data-warte]{background:var(--akzent)!important;color:var(--dunkel)!important}
+.hoer::before{content:'';width:18px;height:20px;background:currentColor;clip-path:polygon(8% 0,100% 50%,8% 100%)}
+.hoer[data-an]::before{clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
+.hoer[data-warte]::before{width:22px;height:5px;clip-path:none;animation:warte 1s steps(3,jump-none) infinite}
+.eintrag .name{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:12px 8px 12px 0;text-align:left;font:400 16px/1.35 Inter,system-ui,sans-serif;color:var(--leise)}
+.eintrag .name b{font:700 21px/1.2 Jost,'Century Gothic',system-ui,sans-serif;color:var(--text);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.eintrag .rechts{flex:none;align-self:center;padding:0 var(--rand) 0 8px;color:var(--leise);font-size:16px;font-variant-numeric:tabular-nums}
+.eintrag.ist{background:var(--flaeche);border-color:var(--flaeche)}
+#stimmliste{padding-top:4px}
+.eintrag .link{padding:0 var(--rand) 0 12px;min-height:0}
+.link.unten{margin:14px calc(var(--rand) - 16px) 26px;padding:0 16px;text-decoration:underline;text-underline-offset:4px}
+.stimme{padding-right:var(--rand)}.stimme .link{position:relative;min-height:0;margin-top:3px;padding:5px 0;font-size:16px;text-decoration:underline;text-underline-offset:4px;color:var(--text)}.stimme .link::after{content:'';position:absolute;inset:-6px -14px -10px}.stimme .kleinbild{margin-right:14px}.stimme .name{cursor:pointer}
+.nehmen,.marke{flex:none;align-self:center;min-height:46px;min-width:92px;padding:0 12px;font:700 17px/1 Jost,'Century Gothic',system-ui,sans-serif;display:grid;place-items:center}.nehmen{box-shadow:inset 0 0 0 2px var(--linie)}.marke{background:var(--akzent);color:var(--dunkel);box-shadow:none}
+.kleinbild{flex:none;align-self:center;width:64px;height:34px}
+/* Die Fläche hinter der Zeile misst: Sprechanteil einer Rolle, Fortschritt eines Stücks */
+.rolle::before,.stueckzeile::before{content:'';position:absolute;inset:0;background:var(--flaeche);transform:scaleX(var(--anteil,0));transform-origin:left}
+.stueckzeile .name{padding-left:var(--rand)}
+.kachel{flex:none;align-self:center;width:62px;height:52px;margin:9px 14px 9px var(--rand);padding:0;background:var(--dunkel2);color:var(--hell);min-height:0}
+.kachel canvas{display:block;width:62px;height:52px}
+.kachel[data-an],.kachel[data-warte]{display:grid;place-items:center;background:var(--akzent);color:var(--dunkel)}.kachel[data-an] canvas,.kachel[data-warte] canvas{display:none}
+.kachel[data-an]::before{content:'';width:18px;height:20px;background:currentColor;clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
+.kachel[data-warte]::before{content:'';width:22px;height:5px;background:currentColor;animation:warte 1s steps(3,jump-none) infinite}
+.gruppe{padding:26px var(--rand) 8px;font-size:22px}
+.wahlreihe{flex:none;display:flex;overflow-x:auto;scrollbar-width:none;padding:0 calc(var(--rand) - 14px);border-bottom:1px solid var(--linie)}.wahlreihe::-webkit-scrollbar{display:none}
+.wahlreihe button,.reiter button{flex:none;min-height:54px;padding:0 14px;font:500 17px Inter,system-ui,sans-serif;color:var(--leise);position:relative}
+.wahlreihe [aria-selected=true],.reiter [aria-selected=true]{font:700 19px Jost,'Century Gothic',system-ui,sans-serif;color:var(--text)}
+.wahlreihe [aria-selected=true]::after,.reiter [aria-selected=true]::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:5px;background:var(--akzent)}
+.paar{flex:none;display:grid;grid-template-columns:1fr 1.35fr;gap:10px;padding:12px var(--rand)}.paar.eins{grid-template-columns:1fr}.paar button{min-height:64px}
+.leer{padding:36px var(--rand);display:grid;gap:22px;justify-items:start;font-size:19px;color:var(--leise);max-width:36em}
+.offen{position:relative;background:var(--dunkel2);color:var(--hell);margin-bottom:10px;overflow:hidden}.offen>*{position:relative}
+.offen .fuell{position:absolute;inset:0;background:var(--dunkel);transform:scaleX(0);transform-origin:left}
+.offen .eintrag{border:0}.offen .hoer,.offen .name b{color:var(--hell)}.offen .name,.offen .rechts{color:var(--hell2)!important}
+.offen .wellen{height:84px}
+.offen .volltext{padding:16px var(--rand) 4px;white-space:pre-line;color:var(--hell2);max-height:180px;overflow-y:auto;overflow-wrap:anywhere}
+.offen .tun{display:flex;flex-wrap:wrap;gap:10px;padding:14px var(--rand) 20px}
+.offen .tun button{background:transparent;color:var(--hell);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--hell2) 55%,transparent);font-size:17px}
+
+/* Ein Stück */
+#inhalt{flex:1;min-height:0;display:flex;flex-direction:column}
+.reiter{flex:none;display:flex;padding:0 calc(var(--rand) - 14px);border-bottom:1px solid var(--linie)}
+#bliste{position:relative}#bliste:focus{outline:none}
+.bedarf{padding:16px var(--rand);color:var(--leise)}
+.szene{display:block;width:100%;padding:12px var(--rand) 14px;text-align:left;border-bottom:1px solid var(--linie);font:400 17px/1.3 Inter,system-ui,sans-serif}
+.szenentitel{display:flex;justify-content:space-between;gap:16px;margin-bottom:8px}.szenentitel b{font-weight:600}.szenentitel span{color:var(--leise);font-variant-numeric:tabular-nums}
+.szene canvas{display:block;height:26px;background:var(--dunkel2)}
+.szene.jetzt,.trede.jetzt{background:var(--flaeche);box-shadow:inset 6px 0 0 var(--akzent)}
+.trede{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:2px;padding:8px var(--rand);content-visibility:auto;contain-intrinsic-size:auto 90px}
+.chip{min-height:30px;padding:2px 9px;color:#082122;font-size:16px;line-height:1.2;position:relative;text-align:left}.chip::after{content:'';position:absolute;inset:-8px -8px -2px}
+.ttext{width:100%;min-height:0;padding:4px 0 8px;text-align:left;font:400 18px/1.5 Inter,system-ui,sans-serif;overflow-wrap:break-word;color:inherit}.ttext i{font-style:normal;color:var(--leise)}
+.tregie{padding:6px var(--rand);color:var(--leise);font-size:16px}
+.tszene{padding:30px var(--rand) 8px;font-size:24px}
+
+/* Klonen und Bauen */
+#fuellung{position:absolute;inset:0;background:var(--dunkel);transform:scaleY(var(--anteil,0));transform-origin:bottom;transition:transform .12s linear}
+#messen{min-height:min(40vh,330px);display:flex;flex-direction:column;justify-content:flex-end}
+.inhalt{padding:24px var(--rand) 36px}.inhalt>*{max-width:600px}
+#bauinhalt{display:grid;gap:24px;align-content:start}
+.stapel.fest{position:sticky;bottom:0;display:grid;grid-template-columns:3fr 2fr;gap:10px;background:var(--grund);padding:12px 0;max-width:none;margin:0}.fest button{padding-left:4px;padding-right:4px}.nimmt #messen{min-height:max(122px,min(27vh,250px))}.nimmt .inhalt{padding-bottom:0}.nimmt .lesen{font-size:20px;margin-bottom:18px}@media(max-width:350px){.nimmt .lesen{font-size:18px}.fest .neben{font-size:17px}}
+.pegel{height:10px;margin:0 0 22px;background:var(--flaeche);position:relative}.pegel::after{content:'';position:absolute;inset:0;background:var(--dunkel2);transform:scaleX(var(--anteil,0));transform-origin:left;transition:transform .09s linear}
+.inhalt .lesen{font-size:22px;line-height:1.5;margin:0 0 26px;max-width:30em}
+.stapel{display:grid;gap:12px;max-width:560px}.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.inhalt .wert{display:flex;gap:14px;align-items:center;margin-bottom:20px}
+.stimmbild{display:flex;align-items:center;gap:18px;height:76px;margin-top:16px}.stimmbild canvas{flex:1;width:0}
+.wolke{display:flex;flex-wrap:wrap;gap:8px}.wolke button{min-height:44px;padding:0 14px;background:var(--flaeche);font:500 16px Inter,system-ui,sans-serif}.wolke [aria-pressed=true]{background:var(--akzent);color:var(--dunkel)}
+.gutes{color:var(--erfolg)}.schlechtes{color:var(--fehler)}.leise{color:var(--leise)}
+.feld input[type=text],.feld textarea,.feld select,#fragefeld,#fragelang{display:block;width:100%;min-height:48px;border:0;border-bottom:3px solid var(--text);background:none;padding:6px 0;font-size:20px}
+.feld textarea,#fragelang{resize:none;line-height:1.4}
+.feld select{appearance:none;-webkit-appearance:none;background:linear-gradient(45deg,transparent 50%,var(--text) 50%) calc(100% - 15px) 55%/8px 8px no-repeat,linear-gradient(-45deg,transparent 50%,var(--text) 50%) calc(100% - 7px) 55%/8px 8px no-repeat;padding-right:32px;text-overflow:ellipsis}
+.feld select option{background:var(--grund);color:var(--text)}
+.feld.falsch input{border-color:var(--fehler)}.feld .hin{color:var(--fehler)!important}
+.haken{display:flex;align-items:center;gap:14px;min-height:56px;cursor:pointer;line-height:1.35}
+.haken input{appearance:none;-webkit-appearance:none;flex:none;width:30px;height:30px;margin:0;border:3px solid var(--text);display:grid;place-items:center;cursor:pointer}
+.haken input:checked{background:var(--akzent);border-color:var(--akzent)}
+.haken input:checked::after{content:'';width:8px;height:14px;border:solid var(--dunkel);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+
+/* Erweitert: Fächer, Mischpult, Abschnitte, Regie */
+.block{display:grid;gap:12px}.block .neben{justify-self:start}.block h3,.fach b{font:700 20px/1.25 Jost,'Century Gothic',system-ui,sans-serif}
+.fach{border-top:1px solid var(--linie);margin:0 calc(var(--rand)*-1);padding:0 var(--rand)}.fach+.fach{margin-top:-22px}.inhalt .fach+.fach{margin-top:-24px}.inhalt .fach{max-width:calc(600px + var(--rand)*2)}
+.fach summary{display:flex;align-items:center;gap:16px;min-height:58px;cursor:pointer;list-style:none}.fach summary::-webkit-details-marker{display:none}.fach summary span{flex:1;text-align:right;color:var(--leise);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fach summary::after{content:'';flex:none;width:9px;height:9px;margin-right:3px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}.fach[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+.fachinhalt{display:grid;gap:20px;padding:4px 0 24px}.fachinhalt>.neben{justify-self:start}
+.mischpult{display:grid;gap:20px}.mischpult>.neben{justify-self:start}.spur{display:grid;gap:8px}.spur .feld{display:grid;grid-template-columns:1fr auto;align-items:end}.spur .feld label{grid-column:1/-1}
+.woerter{display:grid;gap:10px}.wortzeile{display:grid;grid-template-columns:44px 1fr 1fr auto;gap:10px;align-items:center}.wortzeile input{width:100%;min-height:44px;border:0;border-bottom:3px solid var(--text);background:none;font-size:18px;padding:4px 0}.wortzeile .hoer{padding:0;min-height:44px;display:grid;place-items:center start}.wortzeile .link{padding-left:4px}
+#einfuegen:not([hidden])~#text{padding-top:12px}#einfuegen button{min-height:48px;font-size:16px;color:var(--text);background:none}
+#ansicht{border:0;padding:0;margin-left:-14px}#ansicht button{min-height:48px}
+#abschnitte{border-top:1px solid var(--linie)}.abschnitt .name{padding-right:var(--rand);gap:3px}.absatz{color:var(--text);font-size:18px;line-height:1.45;overflow-wrap:anywhere}.wie{display:block;color:var(--leise);font-size:15px}
+.abschnitt.neu .hoer::after{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--messung)}
+@media(max-width:819px){.listig #wer,.listig #fein{display:none}.listig .worte{padding:calc(var(--oben) + 20px) 190px 14px var(--rand)}.listig h1{font-size:28px;line-height:1.1}.listig #neben{font-size:15px;margin-top:4px}.listig #welle{height:44px}.listig .spieler{padding:8px var(--rand) 10px}.listig .spiel{width:50px;height:50px}.listig #schreiben{flex-basis:0;min-height:200px}}
+.kurz .sichern:not([data-art=alle]),#spieler:not(.kurz) [data-art=alle]{display:none}
+.zitat{max-height:6.2em;overflow-y:auto;overflow-wrap:anywhere}.rollenkopf .spieler{padding:16px 0 0}.rollenkopf .zeit{flex:1;white-space:normal;font:500 16px/1.35 Inter,system-ui,sans-serif;color:var(--hell2)}
+button.tregie{display:block;width:100%;text-align:left;font:400 16px/1.45 Inter,system-ui,sans-serif;min-height:44px}.tszene button{min-height:44px;padding:0;font-size:24px;line-height:1.2;text-align:left}.tregie.jetzt{background:var(--flaeche)}
+.reiter{align-items:stretch}#rueckgaengig{margin-left:auto;padding:0 14px;color:var(--text);text-decoration:underline;text-underline-offset:4px}
+.werkzeug{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.sichern[aria-pressed=true]{background:var(--akzent);color:var(--dunkel);box-shadow:none}.sichern:disabled{opacity:.4}
+.griff.raus::before,.griff.raus::after{background:var(--hell)}
+
+/* Leiste: gleicher Bau wie die Reihe oben bei den Stimmen. Das gewählte Feld steht mit gleichem Abstand in der Leiste, darunter bleibt Platz für den Strich zum Wischen. */
+/* Feste Spalten nach Wortlänge, damit beim Wechseln nichts springt */
+#leiste{flex:none;display:grid;grid-template-columns:1.08fr .9fr 1fr 1.22fr;background:var(--flaeche);color:var(--text);padding:10px var(--rand) var(--fuss)}
+#leiste a{display:grid;place-items:center;min-height:50px;padding:0 4px;text-decoration:none;font-weight:500;font-size:16px;line-height:1;white-space:nowrap}
+#leiste a[aria-current]{background:var(--akzent);color:var(--dunkel);font-size:18px;font-weight:700}
+
+/* Blätter */
+dialog{border:0;padding:0;background:var(--grund);color:var(--text);width:100%;max-width:none;max-height:none;margin:auto 0 0;overflow:hidden}
+dialog::backdrop{background:rgba(8,20,22,.6);background:color-mix(in srgb,var(--dunkel) 62%,transparent)}
+#blatt,#einstell{height:min(92dvh,940px)}#blatt form,#einstell form{height:100%;display:flex;flex-direction:column}
+.blattmitte{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:30px var(--rand) 26px;display:grid;gap:22px;align-content:start}
+#frage form{padding:30px var(--rand) calc(24px + var(--unten));display:grid;gap:20px}
+#rblatt,#schnitt{max-height:94dvh}#rblatt form,#schnitt form{display:flex;flex-direction:column;max-height:94dvh}
+.rollenkopf,.schnittkopf{flex:none;background:var(--dunkel2);color:var(--hell);padding:26px var(--rand) 20px}.rollenkopf p,.schnittkopf p{color:var(--hell2);margin-top:8px}
+.rollenmitte,.schnittmitte{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:22px var(--rand) 26px;display:grid;gap:22px;align-content:start}
+.werliste .eintrag{margin:0 calc(var(--rand)*-1);min-height:64px}.werliste .eintrag:last-of-type{margin-bottom:14px}.werliste h3{margin-bottom:6px}
+.zeilen{margin:0 calc(var(--rand)*-1);border-bottom:1px solid var(--linie)}
+.schnittkopf .spieler{padding:14px 0 0}.schnittwelle{position:relative;height:110px;margin-top:18px;cursor:pointer;touch-action:none}.schnittwelle canvas{display:block;width:100%;height:100%}
+.griff{position:absolute;top:0;bottom:0;width:44px;margin-left:-22px;padding:0;min-height:0;cursor:ew-resize;touch-action:none}.griff::before{content:'';position:absolute;left:20px;top:0;bottom:0;width:4px;background:var(--akzent)}.griff::after{content:'';position:absolute;left:14px;top:50%;width:16px;height:32px;margin-top:-16px;background:var(--akzent)}
+.regler{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline}.regler output{color:var(--leise);font-variant-numeric:tabular-nums;text-align:right}
+.regler input{grid-column:1/-1}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;--a:0%;--w:50%;--bahn:linear-gradient(90deg,var(--flaeche) var(--a),var(--messung) var(--a),var(--messung) var(--w),var(--flaeche) var(--w))}
+input[type=range]::-webkit-slider-runnable-track{height:12px;background:var(--bahn)}
+input[type=range]::-moz-range-track{height:12px;background:var(--bahn)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:32px;margin-top:-10px;background:var(--messung);border:0;border-radius:0}
+input[type=range]::-moz-range-thumb{width:16px;height:32px;background:var(--messung);border:0;border-radius:0}
+fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
+.dreier{display:grid;grid-template-columns:repeat(3,1fr)}.dreier legend,.dreier p{grid-column:1/-1}
+.dreier label{cursor:pointer;position:relative}.dreier input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.dreier span{display:grid;place-items:center;min-height:54px;background:var(--flaeche);font:700 18px Jost,sans-serif}
+.dreier input:checked+span{background:var(--akzent);color:var(--dunkel)}.dreier input:focus-visible+span{outline:3px solid var(--text);outline-offset:2px}
+.dreier p,.feld p{color:var(--leise);font-size:16px;margin-top:8px}.feld p b{color:var(--text);font-weight:600}
+.blattfuss{flex:none;display:grid;grid-template-columns:1fr 1.4fr;gap:10px;padding:12px var(--rand) calc(12px + var(--unten))}.blattfuss.eins{grid-template-columns:1fr}
+.blattfuss button{min-height:64px;padding:0 10px}.blattfuss .neben{font-size:18px}.blattfuss button:focus-visible{outline-offset:-7px}
+/* Rückfragen: lange Beschriftungen stehen untereinander, das Wichtige oben */
+#frage h2:focus{outline:none}#frage .blattfuss{padding:0;margin-top:6px}#frage .eins .wichtig{order:-1}
+#meldung{pointer-events:none;position:fixed;left:0;right:0;bottom:calc(60px + var(--fuss));z-index:9;background:var(--dunkel);color:var(--hell);padding:18px var(--rand)}
+.zieht::after{content:'Hier loslassen';position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--dunkel2);color:var(--hell);font:700 48px Jost,sans-serif;pointer-events:none}
+
+/* Einstellungen */
+#einstell .blattmitte{gap:34px}#einstell h2:focus{outline:none}#einstell .block .neben{justify-self:stretch}#einstell #modellweg{justify-self:start}
+#farben{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 14px}
+#farben button{min-height:0;padding:0;display:grid;gap:13px;align-content:start;font:500 15px/1.25 Inter,system-ui,sans-serif;text-align:left;color:var(--leise)}
+.muster{display:flex;align-items:flex-start;height:78px;padding:6px 10px;position:relative;background:linear-gradient(var(--dunkel2) 78%,var(--akzent) 78%);color:var(--hell);font:700 44px/1 Jost,'Century Gothic',system-ui,sans-serif}
+#farben [aria-checked=true]{color:var(--text);font-weight:600}#farben [aria-checked=true] .muster{outline:4px solid var(--akzent);outline-offset:3px}
+#farben [aria-checked=true] .muster::after{content:'';position:absolute;right:13px;top:9px;width:9px;height:17px;border:solid var(--akzent);border-width:0 4px 4px 0;transform:rotate(45deg)}
+#modell{display:grid;gap:10px}#modell button{display:grid;grid-template-columns:1fr auto;gap:3px 14px;padding:13px 16px 14px;text-align:left;background:var(--flaeche);font:400 16px/1.4 Inter,system-ui,sans-serif;color:var(--leise)}
+#modell b{font:700 20px/1.25 Jost,'Century Gothic',system-ui,sans-serif;color:var(--text)}#modell .mass{align-self:center;font-variant-numeric:tabular-nums}#modell span:last-child{grid-column:1/-1}
+#modell [aria-checked=true],#modell [aria-checked=true] b{background:var(--akzent);color:var(--dunkel)}
+
+/* Beim Tippen auf dem Handy zählt jede Zeile */
+.tippt #leiste,.tippt #fein,.tippt #wer,.tippt #welle,.tippt #spieler,.tippt #neben,.tippt #modus,.tippt #rad{display:none!important}
+.tippt h1{font-size:28px}.tippt .worte{padding:calc(var(--oben) + 12px) var(--rand) 12px}
+
+/* Beim Blättern im Stück schrumpft die Bühne */
+@media(max-width:819px){.klein .worte{padding-top:calc(var(--oben) + 66px);padding-bottom:10px}.klein h1{font-size:28px}.klein:not(.fehler) .worte p{display:none}.klein #band{height:34px}.klein .spieler{padding:8px var(--rand) 10px}.klein .spiel{width:50px;height:50px}.klein #bszene{padding-bottom:6px}}
+
+/* iPad und Computer: Text links, Klang rechts */
+@media(min-width:820px){
+  h1{font-size:clamp(56px,6.2vw,88px)}
+  #sprechen,#stueck{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) clamp(360px,38vw,520px)}
+  #sprechen h1,#stueck h1{font-size:clamp(50px,5.4vw,80px)}
+  #klang,#buehne{grid-area:1/2;min-height:0}.worte{padding-top:calc(var(--oben) + 84px)}
+  #welle{flex:1;height:auto;min-height:110px}#klang.leise{justify-content:flex-start}
+  #band{flex:1;height:auto;min-height:90px;max-height:360px}#bszene{margin-top:auto}
+  #schreiben{grid-area:1/1/3/2;padding-top:calc(var(--oben) + 24px)}#text{font-size:23px;line-height:1.55;padding-bottom:40px;max-width:calc(38em + var(--rand)*2)}
+  #inhalt{grid-area:1/1/3/2;padding-top:var(--oben)}.reiter button{min-height:68px}
+  #wahl,#btun{grid-area:2/2}#wer{max-height:36vh}
+  .kopf{padding-top:calc(var(--oben) + 48px);padding-bottom:32px}.ohnemodus .kopf{padding-top:calc(var(--oben) + 34px)}#bereiche{padding-top:calc(var(--oben) + 16px)}#bereiche:not([hidden])~#rad{top:calc(var(--oben) + 16px)}
+  #stimmliste{display:grid;grid-template-columns:1fr 1fr}#stimmliste .gruppe{grid-column:1/-1}
+  .leer .wichtig{max-width:460px}
+  .stimmbild{max-width:640px}#leiste{grid-template-columns:repeat(4,1fr)}#leiste a{font-size:17px}#leiste a[aria-current]{font-size:19px}
+  dialog{margin:0 0 0 auto;width:min(560px,100%)}#blatt,#einstell{height:100dvh}#rblatt,#schnitt{height:100dvh;max-height:none}#rblatt form,#schnitt form{height:100%;max-height:none}#frage{margin:auto;width:min(520px,92%)}
+  #messen{min-height:min(38vh,380px)}
+}
+@media(min-width:1100px){.trede{grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start;padding:6px var(--rand)}.ttext{padding-top:2px}.tregie{padding-left:calc(var(--rand) + 168px)}.chip{overflow-wrap:anywhere}}
+@media(max-width:1023px){.stimme .kleinbild{display:none}}
+@media(max-width:400px){#leiste a{font-size:15px}#leiste a[aria-current]{font-size:16px}#bereiche a{font-size:16px;padding:0 4px}#bereiche a[aria-current]{font-size:17px}}
+/* In der Liste der Abschnitte steht die Überschrift neben dem Schalter, da ist für das Zahnrad kein Platz */
+@media(max-width:819px){#app:has(.listig:not([hidden])) #rad{display:none}#app:has(.listig:not([hidden])) #modus{right:calc(var(--rand) + env(safe-area-inset-right,0px))}}
+@media(min-width:1500px){#stimmliste{grid-template-columns:repeat(3,1fr)}}
+/* iPad hochkant: Bühne oben, das Stück darunter in voller Breite */
+@media(min-width:820px) and (max-width:1099px) and (orientation:portrait){
+  #stueck{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#stueck #buehne{grid-area:1/1}#stueck #inhalt{grid-area:2/1;padding-top:0}#stueck #btun{grid-area:3/1}#band{flex:none;height:96px}#bszene{margin-top:0}.reiter button{min-height:58px}
+}
+@media(max-height:700px){.worte{padding-bottom:14px}.kopf{padding-bottom:16px}.zeile{min-height:50px}#wer{max-height:102px}#wahl .wichtig,#btun .wichtig,.paar button{min-height:58px}#leiste{padding-top:8px}#leiste a{min-height:46px}#schreiben{padding-top:2px}.wellen{height:60px}.spieler{padding:10px var(--rand) 12px}.spiel{width:52px;height:52px}#band{height:44px}}
+/* Sehr kleine Handys: Die Seite lässt sich als Ganzes schieben, der Knopf bleibt unten */
+@media(max-height:620px) and (max-width:639px){#wahl{position:sticky;bottom:0;background:var(--grund);z-index:1}#wer{max-height:51px}.listig h1{font-size:22px}#stueck{overflow-y:auto}#inhalt{flex:1 0 340px}#btun{position:sticky;bottom:0;background:var(--grund);z-index:1}}
+@media(max-height:560px) and (min-width:640px){
+  #schnitt form,#rblatt form{overflow-y:auto;overscroll-behavior:contain}.schnittmitte,.rollenmitte{flex:none;overflow:visible}#schnitt .blattfuss,#rblatt .blattfuss{position:sticky;bottom:0;background:var(--grund);z-index:1}.schnittkopf,.rollenkopf{padding:16px var(--rand) 14px}.schnittkopf h2,.rollenkopf h2{font-size:26px}.schnittwelle{height:64px;margin-top:10px}.blattfuss button{min-height:52px}
+  #sprechen,#stueck{display:grid;grid-template:minmax(150px,1fr) auto/minmax(0,1fr) clamp(300px,44vw,460px)}#klang,#buehne{grid-area:1/2;min-height:0}#wahl,#btun{grid-area:2/2;padding-bottom:6px}#schreiben,#inhalt{grid-area:1/1/3/2}
+  h1,#sprechen h1,#stueck h1{font-size:32px}.worte{padding:60px var(--rand) 6px}.kopf{padding:16px var(--rand) 12px}.kopf.bild{padding-top:58px}.worte p,.kopf p{margin-top:4px;font-size:15px}#klang:not(.leise) #neben,#bneben{display:none}#welle{flex:1;height:auto;min-height:30px}.spieler{padding:6px var(--rand) 10px}.spiel{width:48px;height:48px}.sichern{min-height:44px;padding:0 10px;font-size:16px}.zeit{font-size:16px}.spieler .zeit{padding:0}
+  #wer{max-height:46px}.zeile{min-height:46px}#wahl .wichtig,#btun .wichtig,.paar button{min-height:50px;font-size:19px}#leiste{padding-top:6px;--fuss:max(6px,calc(var(--unten) - 12px))}#leiste a{min-height:42px}#messen{min-height:110px}#band{flex:1;height:auto;min-height:28px}#bszene{padding-bottom:4px}.stimmbild{height:52px;margin-top:8px}.reiter button,.wahlreihe button{min-height:46px}#modus{top:8px}.zurueck{top:8px}#bereiche{padding-top:8px}#bereiche a{min-height:44px}#app #rad,#app #bereiche:not([hidden])~#rad{top:8px;height:44px}#bereiche:not([hidden])~main .kopf{padding-top:12px!important}#wahl .wichtig,#btun .wichtig{margin-top:6px;margin-bottom:6px}}
+@media(max-width:350px){#leiste a{padding:0 1px}#licht button{font-size:16px;padding:0 4px}.muster{font-size:36px}.blattfuss{grid-template-columns:1fr 1fr}.blattfuss button,.paar button{font-size:17px;padding:0 4px}.reiter button{padding:0 8px;font-size:16px}.reiter [aria-selected=true]{font-size:17px}#rueckgaengig{font-size:15px;padding:0 6px}.spieler{gap:8px}.zeit{font-size:16px}.spieler .zeit{padding:0}.sichern{padding:0 10px;font-size:15px}#modus button{padding:0 10px}#leiste a{font-size:14px}#leiste a[aria-current]{font-size:14.5px}.nehmen,.marke{min-width:78px;font-size:16px;padding:0 8px}#bereiche a{font-size:16px}#bereiche a[aria-current]{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
