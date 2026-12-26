@@ -26,7 +26,7 @@ https://archive.org/details/librivoxaudio
 
 ## Programme
 
-**qwen3-tts-wasm** und **fusor-ai**, Lizenz MIT. Der Rechenkern, der Qwen3-TTS im Browser ausführt, wird beim ersten Gebrauch von Hugging Face geladen und per Prüfsumme kontrolliert. Drei Dateien daraus liegen unverändert in `fremd/qwen/`, dort steht auch der Lizenztext.
+**qwen3-tts-wasm** und **fusor-ai**, Lizenz MIT. Der Rechenkern, der Qwen3-TTS im Browser ausführt, wird beim ersten Gebrauch von Hugging Face geladen und per Prüfsumme kontrolliert. Danach stellt Wortlaut eine einzige Zahl darin um: Platz für 40 statt 164 Sekunden am Stück, das spart 350 MB Arbeitsspeicher. Drei Dateien daraus liegen unverändert in `fremd/qwen/`, dort steht auch der Lizenztext.
 https://github.com/fusor-rs/qwen3-tts-wasm
 https://github.com/fusor-rs/fusor-ai
 

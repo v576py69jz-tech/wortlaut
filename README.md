@@ -49,7 +49,7 @@ Zahlen, Datum, Uhrzeit, Geld, Einheiten, Abkürzungen und Bibelstellen werden im
 | `teile/` | die Seiten, Abspielen, Speichern, Mikrofon, Steuerung der Rechenarbeiter |
 | `motor/` | Text, Dokumente, Rollen, Klang, Stimmen, die Sprachmodelle |
 | `fremd/` | ONNX Runtime Web, Helfer für Qwen, PDF.js und lamejs |
-| `tests/` | `npm test` prüft Text, Klang, Rollenerkennung und die Studiofunktionen, `tests/hoerprobe.html` prüft die Sprache mit einer Spracherkennung |
+| `tests/` | `npm test` prüft Text, Klang, Rollenerkennung und die Studiofunktionen, `tests/hoerprobe.html` prüft die Sprache mit einer Spracherkennung und misst den Arbeitsspeicher von Qwen, `tests/kern.html` liest den Rechenkern |
 
 Vor jedem Hochladen `node werkzeug/stand.mjs` ausführen, damit alle Geräte die neue Fassung holen.
 

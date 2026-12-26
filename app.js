@@ -1,16 +1,16 @@
 /* Wortlaut: Start, Menü und Modus. Jede Seite hat ihre eigene Datei in teile/, gerechnet wird in motor/. */
-import { schluessel, wegMit, alle } from './teile/lager.js?v=20261226-212656';
-import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=20261226-212656';
-import { belegt } from './teile/motoren.js?v=20261226-212656';
-import { $, frage } from './teile/helfer.js?v=20261226-212656';
-import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=20261226-212656';
-import { blattAn, oeffneBlatt, wechsle } from './teile/blatt.js?v=20261226-212656';
-import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=20261226-212656';
-import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=20261226-212656';
-import { klonenAn, zeigeKlon, klonVerlassen, klonRechnet } from './teile/klonen.js?v=20261226-212656';
-import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=20261226-212656';
-import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=20261226-212656';
-import { sicherungAn } from './teile/sicherung.js?v=20261226-212656';
+import { schluessel, wegMit, alle } from './teile/lager.js?v=20261226-215446';
+import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=20261226-215446';
+import { belegt, istApfel } from './teile/motoren.js?v=20261226-215446';
+import { $, frage } from './teile/helfer.js?v=20261226-215446';
+import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=20261226-215446';
+import { blattAn, oeffneBlatt, wechsle } from './teile/blatt.js?v=20261226-215446';
+import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=20261226-215446';
+import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=20261226-215446';
+import { klonenAn, zeigeKlon, klonVerlassen, klonRechnet } from './teile/klonen.js?v=20261226-215446';
+import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=20261226-215446';
+import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=20261226-215446';
+import { sicherungAn } from './teile/sicherung.js?v=20261226-215446';
 
 const SEITEN = { sprechen: 'sprechen', stuecke: 'stuecke', stueck: 'stuecke', stimmen: 'stimmen', bauen: 'stimmen', klonen: 'stimmen', aufnahmen: 'aufnahmen' };
 let vorher = null;
@@ -41,5 +41,5 @@ async function dienst() {
 
 if (!window.zuAlt) {
   setzeModus(z.modus, false); an(); sprechenAn(); blattAn(); stimmenAn(); klonenAn(); aufnahmenAn(); stueckeAn(); sicherungAn(); kern.eigene = await alle('stimmen').catch(() => []); await Promise.all([pruefeModelle(), kenneVorbilder()]); planen(); geh(); document.body.dataset.bereit = '1'; dienst(); raeumeAuf();
-  if (z.modell === 'qwen' && abgestuerzt() && (await frage({ text: 'Qwen war hier zu viel', mehr: 'Die Seite ist beim letzten Mal abgebrochen, während das Sprachmodell lief. Das leichte Modell braucht viel weniger Speicher.', ja: 'Leichtes Modell nehmen', nein: 'Nochmal mit Qwen' })).wahl === 'ja') wechsle('leicht');
+  const wobei = z.modell === 'qwen' && abgestuerzt(); if (wobei && (await frage({ text: 'Qwen war hier zu viel', mehr: `Safari hat Wortlaut beendet, und zwar ${wobei}. Das leichte Modell braucht viel weniger Speicher.`.replace('Safari', istApfel ? 'Safari' : 'Der Browser'), ja: 'Leichtes Modell nehmen', nein: 'Nochmal mit Qwen' })).wahl === 'ja') wechsle('leicht');
 }
