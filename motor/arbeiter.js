@@ -1,10 +1,10 @@
 /* Rechnet im Hintergrund, damit die Oberfläche flüssig bleibt. Je Modell läuft ein eigener Arbeiter:
    Wird er beendet, ist auch sein Speicher wieder frei. */
 import * as ort from '../fremd/ort/ort.wasm.min.mjs';
-import { Fertig } from './fertig.js?v=20261226-143902';
-import { Eigen } from './eigen.js?v=20261226-143902';
-import { zufall } from './zufall.js?v=20261226-143902';
-import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, hoeheRate, hall, funk, fluestern, mische, faerbung, blech } from './klang.js?v=20261226-143902';
+import { Fertig } from './fertig.js?v=20261226-144516';
+import { Eigen } from './eigen.js?v=20261226-144516';
+import { zufall } from './zufall.js?v=20261226-144516';
+import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, grundton, hoeheRate, hall, funk, fluestern, mische, faerbung, blech } from './klang.js?v=20261226-144516';
 
 const frage = new URL(import.meta.url).searchParams, art = new URL(self.location.href).searchParams.get('motor') || frage.get('motor') || 'fertig', kerne = Number(new URL(self.location.href).searchParams.get('kerne')) || 1;
 ort.env.wasm.wasmPaths = new URL('../fremd/ort/', import.meta.url).href; ort.env.wasm.numThreads = self.crossOriginIsolated ? kerne : 1; ort.env.logLevel = 'error';
@@ -38,8 +38,8 @@ async function sprechen(m, l) {
 async function klonen(m, l) {
   const sag = (x, t) => postMessage({ id: m.id, ...x }, t || []);
   await motor.lade((da, alles) => sag({ art: 'laden', da, alles }), l.ab.signal, true); sag({ art: 'bereit' }); await luft(); if (l.aus) throw new Abbruch();
-  const v = vorlage(umrechnen(m.pcm, m.rate, 24000), 24000), { daten, breite, laenge } = await motor.hoere(v); const probe = zu16(v), anlauf = await motor.anlauf({ id: 'neu' + m.id, abdruck: daten });
-  sag({ art: 'geklont', abdruck: daten, breite, laenge, vorlage: probe, anlauf });
+  const v = vorlage(umrechnen(m.pcm, m.rate, 24000), 24000, 22, m.pause), { daten, breite, laenge } = await motor.hoere(v); const probe = zu16(v), anlauf = await motor.anlauf({ id: 'neu' + m.id, abdruck: daten });
+  sag({ art: 'geklont', abdruck: daten, breite, laenge, vorlage: probe, anlauf, hz: grundton(v, 24000) });
 }
 onmessage = async ({ data: m }) => {
   if (m.tun === 'abbrechen') { if (lauf?.id === m.id) { lauf.aus = true; lauf.ab.abort(); } return; }

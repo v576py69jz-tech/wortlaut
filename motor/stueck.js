@@ -1,9 +1,9 @@
 /* Macht aus den Absätzen eines Dokuments ein Stück: Szenen, Reden, Regie, Geräusche und Rollen.
    Leitet je Rolle ein Stimmbild ab (wer spricht, wie alt, in welchem Ton) und besetzt sie passend.
    Läuft ohne Browser (tests/stueck.test.js). */
-import { saetze, sprechbar, stuecke, leseAussprache } from './text.js?v=20261226-143902';
-import { FERTIG, fuerMotor } from './stimmen.js?v=20261226-143902';
-import { abschnitte } from './regie.js?v=20261226-143902';
+import { saetze, sprechbar, stuecke, leseAussprache } from './text.js?v=20261226-144516';
+import { FERTIG, fuerMotor } from './stimmen.js?v=20261226-144516';
+import { abschnitte } from './regie.js?v=20261226-144516';
 
 /* ---------- Wörterlisten ---------- */
 const menge = s => new Set(s.toLowerCase().split(/[\s|]+/));
@@ -55,7 +55,7 @@ export function gliedere(absaetze, datei = '') {
   for (const [nr, p] of a.entries()) {
     if (p.weg) continue;
     if (p.liste) { if (!szene) neueSzene(''); szene.besetzung.push(...p.liste.map(n => bekannt.get(n.toLowerCase()).name)); continue; }
-    if (!p.label && p.t.length <= 90 && SZENE.test(p.t) && (p.b > .8 || p.mitte || p.kopf || p.gross > 1.08 || /^[^\p{Ll}]*$/u.test(p.t) || /^(?:Szene|Akt|Bild|Kapitel|Prolog|Epilog)(?:\s+\d+)?$/i.test(p.t) || !mittlere(p) && p.t.length < 40)) { neueSzene(TITEL_WORT(p.t.replace(/[:\s]+$/, ''))); continue; }
+    if (!p.label && p.t.length <= 90 && SZENE.test(p.t) && (p.b > .8 || p.mitte || p.kopf || p.gross > 1.08 || /^[^\p{Ll}]*$/u.test(p.t) || /^(?:Szene|Akt|Bild|Kapitel|Prolog|Epilog|Aufzug|Auftritt|Teil)(?:\s+(?:\d+|[IVX]+)\b)?(?:\s*[:.–-]\s*[^.!?]{1,60})?$/i.test(p.t) || !mittlere(p) && p.t.length < 40)) { neueSzene(TITEL_WORT(p.t.replace(/[:\s]+$/, ''))); continue; }
     if (p.label) { if (KEIN_NAME.test(p.label)) regieZeile(p.label + ': ' + p.t, p.f); else rede(p.label, null, p.t); continue; }
     if (art !== 'prosa' && links(p)) {
       const m = art === 'doppel' ? p.t.match(DOPPEL) : art === 'punkt' ? p.t.match(PUNKT) : art === 'strich' ? p.t.match(STRICH) : null;
@@ -146,7 +146,7 @@ export function besetze(rollen) {
 /* Die Stimmen, die am besten zu einer Rolle passen */
 export function vorschlaege(r, n = 5) {
   const b = r.bild, ton = b.toene.join(' '), figur = !b.erz && FIGUR.find(([x]) => x.test(r.name))?.[1];
-  return FERTIG.map((s, i) => ({ s, p: (s.id === figur ? -80 : s.gruppe === 'figuren' ? 200 : 0) + (b.g === '?' || s.g === b.g ? 0 : 100) + (s.alter === b.alter ? 0 : s.alter === 'kind' || b.alter === 'kind' ? 60 : 4) + (b.erz ? s.gruppe === 'erzaehlen' ? 0 : 7 : s.gruppe === 'erzaehlen' ? 3 : 0) + (NEIGUNG[s.id]?.test(ton) ? -1.6 : 0) + i * .04 })).sort((x, y) => x.p - y.p).slice(0, n).map(x => x.s);
+  return FERTIG.map((s, i) => ({ s, p: (s.id === figur ? -80 : s.gruppe === 'figuren' ? 200 : 0) + (b.g === '?' || s.g === b.g ? 0 : 100) + (s.alter === b.alter ? 0 : s.alter === 'kind' || b.alter === 'kind' ? 60 : s.alter === 'alt' || b.alter === 'alt' ? 9 : 2.5) + (b.erz ? s.gruppe === 'erzaehlen' ? 0 : 7 : s.gruppe === 'erzaehlen' ? 3 : 0) + (NEIGUNG[s.id]?.test(ton) ? -1.6 : 0) + i * .04 })).sort((x, y) => x.p - y.p).slice(0, n).map(x => x.s);
 }
 /* Farben: Erzähler ruhig, die Hauptrollen klar verschieden, kleine Rollen gedämpft */
 const BUNT = ['#D0AB63', '#D97B66', '#7FB3D5', '#8FBF7F', '#C58BC4', '#E3A7A0', '#5FB7AE', '#B7A3E0', '#E0C24F', '#C96F8E', '#A3C6E8', '#B98B5E', '#6E9FD0', '#CFE08A', '#E08F4F', '#9AD0C0'], RUHIG = ['#DDE7E4', '#B9CBC8', '#94ACA8', '#CBD5C9'], KLEIN = ['#A79C82', '#A88A84', '#8A9FAE', '#94A38C', '#A18FA3', '#B3A09D', '#7F9F9B', '#9D96B0', '#AFA57A', '#A27F8C'];

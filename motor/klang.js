@@ -144,16 +144,22 @@ export function pruefe(x, rate) {
 }
 /* Vorlage zum Klonen: Tiefbass weg, Stille kürzen, Pegel setzen, immer in einer Pause enden.
    Bricht die Vorlage mitten im Wort ab, stolpert das Modell am Anfang jedes Satzes. */
-export function vorlage(x, rate, hoechstens = 22) {
+export function vorlage(x, rate, hoechstens = 22, pause = .45) {
   let y = new Float32Array(x.length), l = 0, lx = 0; const a = Math.exp(-2 * Math.PI * 60 / rate);
   for (let i = 0; i < x.length; i++) { l = a * (l + x[i] - lx); lx = x[i]; y[i] = l; }
   const { f, n, e, max } = rahmen(y, rate); let ruhig = 0; while (ruhig < n && e[n - 1 - ruhig] < Math.max(max * .04, 3e-4)) ruhig++;
   const mitten = ruhig * f < .1 * rate;
-  y = zuschneiden(y, rate, { boden: 36, vorn: .05, hinten: .02 }); y = pausenKuerzen(y, rate, .45);
+  y = zuschneiden(y, rate, { boden: 36, vorn: .05, hinten: .02 }); y = pausenKuerzen(y, rate, pause);
   if (mitten || y.length > hoechstens * rate) { const p = schlussPause(y, rate, Math.min(hoechstens, y.length / rate)); if (p) y = zuschneiden(y.slice(0, p), rate, { boden: 36, vorn: 0, hinten: .02 }); }
   y = angleichen(y, rate, -19, 30); const aus = new Float32Array(y.length + Math.round(.08 * rate)); aus.set(y);
   const r = Math.min(Math.round(.02 * rate), y.length); for (let i = 0; i < r; i++) aus[y.length - 1 - i] *= i / r;
   return aus;
+}
+/* Mittlerer Grundton einer Stimme in Hertz, 0 wenn nichts Stimmhaftes da ist */
+export function grundton(x, rate) {
+  const s = Math.max(1, Math.round(rate / 8000)), r = rate / s, n = Math.floor(x.length / s), y = new Float32Array(n), t = filter('tief', 900, rate); for (let i = 0, k = 0; i < x.length && k < n; i++) { const v = t(x[i]); if (i % s === s - 1) y[k++] = v; } const L = Math.round(.045 * r), H = Math.round(.03 * r), von = Math.floor(r / 420), bis = Math.ceil(r / 58), aus = []; let max = 0; for (let i = 0; i < n; i++) max = Math.max(max, Math.abs(y[i]));
+  for (let a = 0; a + L + bis < n; a += H) { let e = 0; for (let i = 0; i < L; i++) e += y[a + i] ** 2; if (Math.sqrt(e / L) < max * .06) continue; const k = new Float32Array(bis + 1); let best = 0; for (let v = von; v <= bis; v++) { let c = 0, f = 0; for (let i = 0; i < L; i++) { c += y[a + i] * y[a + i + v]; f += y[a + i + v] ** 2; } k[v] = c / Math.sqrt(e * f + 1e-12); if (k[v] > best) best = k[v]; } if (best < .6) continue; for (let v = von + 1; v < bis; v++) if (k[v] > best * .9 && k[v] >= k[v - 1] && k[v] >= k[v + 1]) { aus.push(r / v); break; } }
+  if (aus.length < 5) return 0; aus.sort((a, b) => a - b); return Math.round(aus[aus.length >> 1]);
 }
 /* Lange Aufnahme: die Stelle, an der am dichtesten und gleichmäßigsten gesprochen wird. Gibt Anfang und Ende in Sekunden. */
 export function besteStelle(x, rate, sek = 24) {
