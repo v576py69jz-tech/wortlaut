@@ -1,11 +1,11 @@
 /* Seite „Stimmen“: anhören und aussuchen. Seite „Bauen“: eine Stimme beschreiben oder von Hand einstellen. */
-import { FERTIG, GRUPPEN, fuerMotor, grundtonVon, hoehenWort, beschreibe, gewichte, motorId, istQwen } from '../motor/stimmen.js?v=20261226-201940';
-import * as lager from './lager.js?v=20261226-201940';
-import { maleStimmbild } from './welle.js?v=20261226-201940';
-import { z, kern, zuLaden, spieler, erweitert, stimme, findeStimme, hoer, hoerStimme, halt, zeigeHoerer, PROBE } from './kern.js?v=20261226-201940';
-import { $, el, komma, zahl, setze, melde, frage, knopf, regler, auswahl, haken, css, wachse, reihe } from './helfer.js?v=20261226-201940';
-import { geaendert } from './sprechen.js?v=20261226-201940';
-import { fach, kettenRegler, kettenText } from './pult.js?v=20261226-201940';
+import { FERTIG, GRUPPEN, fuerMotor, grundtonVon, hoehenWort, beschreibe, gewichte, motorId, istQwen } from '../motor/stimmen.js?v=20261226-202059';
+import * as lager from './lager.js?v=20261226-202059';
+import { maleStimmbild } from './welle.js?v=20261226-202059';
+import { z, kern, zuLaden, spieler, erweitert, stimme, findeStimme, hoer, hoerStimme, halt, zeigeHoerer, PROBE } from './kern.js?v=20261226-202059';
+import { $, el, komma, zahl, setze, melde, frage, knopf, regler, auswahl, haken, css, wachse, reihe } from './helfer.js?v=20261226-202059';
+import { geaendert } from './sprechen.js?v=20261226-202059';
+import { fach, kettenRegler, kettenText } from './pult.js?v=20261226-202059';
 
 let gruppe = 'alle', offen = false;
 export const stimmenZu = () => { gruppe = 'alle'; offen = false; };
