@@ -1,4 +1,5 @@
 /* Nimmt unverändert auf (ohne Rauschfilter des Geräts, der verfälscht die Stimme) und meldet den Pegel */
+import { Satz } from './helfer.js?v=20261226-144915';
 const CODE = `registerProcessor('sammler', class extends AudioWorkletProcessor { process(e) { const x = e[0][0]; if (x && x.length) this.port.postMessage(x.slice(0)); return true; } });`;
 export async function nimmAuf(melde) {
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'NotSupportedError');
@@ -12,8 +13,11 @@ export async function nimmAuf(melde) {
   const zu = () => { s.port.onmessage = null; strom.getTracks().forEach(t => t.stop()); q.disconnect(); s.disconnect(); const r = ctx.sampleRate; ctx.close(); try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} return r; };
   return { stopp() { const rate = zu(), pcm = new Float32Array(n); let o = 0; for (const t of teile) { pcm.set(t, o); o += t.length; } return { pcm, rate }; }, verwerfen: zu };
 }
-/* Tonspur aus einer Datei, höchstens die ersten 90 Sekunden */
+/* Tonspur aus einer Datei, höchstens die ersten zehn Minuten. Ein Browser packt immer die ganze Datei aus,
+   deshalb werden lange MP3s vorher gekürzt, das geht dort an jeder Stelle. */
 export async function ausDatei(datei) {
-  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, ctx = new C(1, 1, 44100), b = await ctx.decodeAudioData(await datei.arrayBuffer()), n = Math.min(b.length, Math.round(b.sampleRate * 90)), pcm = new Float32Array(n);
+  if (datei.size > 400e6) throw new Satz('', 'Die Datei ist zu groß. Nimm einen Ausschnitt von ein paar Minuten.');
+  const mp3 = /mpeg|mp3/i.test(datei.type) || /\.mp3$/i.test(datei.name || ''), roh = await (mp3 && datei.size > 24e6 ? datei.slice(0, 24e6) : datei).arrayBuffer();
+  const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, ctx = new C(1, 1, 44100), b = await ctx.decodeAudioData(roh), n = Math.min(b.length, Math.round(b.sampleRate * 600)), pcm = new Float32Array(n);
   for (let k = 0; k < b.numberOfChannels; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) pcm[i] += d[i] / b.numberOfChannels; } return { pcm, rate: b.sampleRate };
 }

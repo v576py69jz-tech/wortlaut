@@ -1,7 +1,7 @@
 {
   "name": "Wortlaut",
   "short_name": "Wortlaut",
-  "description": "Text wird Stimme. Mehrere Rollen, eigene Stimme klonen, alles im Browser.",
+  "description": "Text wird Stimme: fertige und eigene Stimmen, ganze Stücke mit verteilten Rollen, alles im Browser.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
