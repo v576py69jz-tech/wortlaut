@@ -16,7 +16,7 @@ https://huggingface.co/KevinAHM/pocket-tts-onnx
 
 ## Programme
 
-**ONNX Runtime Web 1.24.3**, Copyright Microsoft Corporation, MIT. `fremd/ort/`
+**ONNX Runtime Web 1.24.3**, Copyright Microsoft Corporation, MIT. `fremd/ort/`, eine Stelle angepasst: Reicht der Speicher auf iPhone oder iPad nicht für die volle Reservierung, wird eine kleinere versucht (`ort-wasm-simd-threaded.mjs`).
 **lamejs**, Lizenz LGPL 3.0, https://github.com/zhuker/lamejs. `fremd/lame.min.js`
 
 ## Schriften

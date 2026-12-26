@@ -27,7 +27,7 @@ Zahlen, Datum, Uhrzeit, Geld, Einheiten, Abkürzungen und Bibelstellen werden im
 | `app.js`, `stil.css`, `index.html` | Oberfläche |
 | `teile/` | Abspielen, Speichern, Mikrofon, Steuerung der Rechenarbeiter |
 | `motor/` | Textaufbereitung, Klang, Laden der Modelle, beide Sprachmodelle |
-| `fremd/` | ONNX Runtime Web und lamejs, unverändert |
+| `fremd/` | ONNX Runtime Web und lamejs |
 | `tests/` | `npm test` prüft Text und Klang, `tests/hoerprobe.html` prüft die Sprache mit einer Spracherkennung |
 
 Vor jedem Hochladen `node werkzeug/stand.mjs` ausführen, damit alle Geräte die neue Fassung holen.

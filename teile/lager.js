@@ -3,11 +3,14 @@ let db;
 const auf = () => db ||= new Promise((ja, nein) => {
   const r = indexedDB.open('wortlaut', 1);
   r.onupgradeneeded = () => { for (const s of ['stimmen', 'aufnahmen', 'proben', 'toene']) r.result.createObjectStore(s, { keyPath: 'id' }); };
-  r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ja(r.result); }; r.onerror = () => { db = null; nein(r.error); };
+  r.onsuccess = () => { const d = r.result; d.onclose = () => { db = null; }; d.onversionchange = () => { d.close(); db = null; }; ja(d); }; r.onerror = () => { db = null; nein(r.error); };
 });
-async function mit(lager, art, tu) {
-  const d = await auf();
-  return new Promise((ja, nein) => { const t = d.transaction(lager, art), r = tu(t.objectStore(lager)); t.oncomplete = () => ja(r?.result); t.onerror = t.onabort = () => nein(t.error || new Error('Speichern ging nicht')); });
+/* Safari und Chrome kappen die Verbindung manchmal, wenn die Seite im Hintergrund war. Dann neu öffnen. */
+async function mit(lager, art, tu, nochmal = true) {
+  try {
+    const d = await auf();
+    return await new Promise((ja, nein) => { const t = d.transaction(lager, art), r = tu(t.objectStore(lager)); t.oncomplete = () => ja(r?.result); t.onerror = t.onabort = () => nein(t.error || new Error('Speichern ging nicht')); });
+  } catch (e) { if (!nochmal || e?.name === 'QuotaExceededError') throw e; db = null; await new Promise(r => setTimeout(r, 150)); return mit(lager, art, tu, false); }
 }
 export const alle = async l => (await mit(l, 'readonly', s => s.getAll())).sort((a, b) => (b.angelegt || 0) - (a.angelegt || 0));
 export const eins = (l, id) => mit(l, 'readonly', s => s.get(id));
