@@ -1,0 +1,161 @@
+/* Wortlaut. Farbwelt Petrol & Messing, Aufbau nach Lenns App-Stil:
+   Gemessen wird Sprechzeit. Die Klangfläche oben füllt sich, während gesprochen wird. */
+@font-face{font-family:Jost;src:url(schrift/jost.woff2) format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:Inter;src:url(schrift/inter.woff2) format('woff2');font-weight:400 600;font-display:swap}
+:root{
+  --dunkel:#082122;--dunkel2:#1B4548;--hell:#E8F0EE;--hell2:#AEC3C0;--akzent:#D0AB63;
+  --grund:#F8FAF9;--flaeche:#DFE9E7;--linie:#CEDBD8;--text:#0F2021;--leise:#52655F;--fehler:#A32A1E;--fehlerhell:#F4B0A5;--erfolg:#1F6B45;--messung:#1B4548;
+  --rand:clamp(20px,4.4vw,44px);--unten:env(safe-area-inset-bottom,0px);--oben:env(safe-area-inset-top,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--grund:#082122;--flaeche:#133738;--linie:#24494A;--text:#E8F0EE;--leise:#AEC3C0;--fehler:#F4B0A5;--erfolg:#A6D8B8;--messung:#AEC3C0;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{height:100%;background:var(--dunkel2);-webkit-text-size-adjust:100%}
+body{margin:0;height:100%;overflow:hidden;font:17px/1.45 Inter,system-ui,sans-serif;color:var(--text);background:var(--grund);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#app{position:fixed;inset:0 0 auto;height:var(--hoehe,100dvh);display:flex;flex-direction:column;background:var(--grund)}
+h1,h2,h3,button,.wichtig,.neben,#zeit,nav a[aria-current]{font-family:Jost,'Century Gothic',system-ui,sans-serif;font-weight:700}
+h1{font-size:clamp(42px,12.4vw,72px);line-height:1;letter-spacing:-.022em;margin:0;text-wrap:balance;overflow-wrap:break-word;hyphens:auto}
+h2{font-size:clamp(34px,8.6vw,44px);line-height:1.05;letter-spacing:-.018em;margin:0}
+h3{font-size:20px;line-height:1.25;margin:0}
+p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;border:0;background:none;padding:0 16px;min-height:48px;font-family:Jost,'Century Gothic',system-ui,sans-serif;font-weight:700;font-size:18px;touch-action:manipulation}
+button:disabled{cursor:default}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+textarea:focus,input:focus{outline:none}
+
+.seite{flex:1;min-height:0;display:flex;flex-direction:column}
+.rollt{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.kopf{position:relative;flex:none;background:var(--dunkel2);color:var(--hell);padding:calc(var(--oben) + 30px) var(--rand) 24px;overflow:hidden}
+.kopf>*{position:relative}.kopf p,#neben{color:var(--hell2);margin-top:10px;max-width:36em}
+.wichtig{display:flex;align-items:center;justify-content:center;width:100%;min-height:60px;background:var(--akzent);color:var(--dunkel);font-size:22px;line-height:1.15;padding:8px 20px;text-align:center;text-wrap:balance}
+.wichtig:disabled{background:var(--flaeche);color:var(--leise)}
+.neben{min-height:56px;background:var(--flaeche);color:var(--text);font-size:19px;padding:0 20px}
+.wichtig.ruhig{background:var(--flaeche);color:var(--text)}
+.link{font:500 16px/1 Inter,system-ui,sans-serif;color:var(--leise);min-height:44px;padding:0 0 0 16px}
+
+/* Klangfläche */
+#klang{position:relative;flex:none;background:var(--dunkel2);color:var(--hell);overflow:hidden;display:flex;flex-direction:column}
+#klang>*{position:relative}
+#pegel{position:absolute;inset:0;background:var(--dunkel);transform:scaleX(0);transform-origin:left}
+#worte{padding:calc(var(--oben) + 30px) var(--rand) 22px}
+#klang.fehler #neben{color:var(--fehlerhell)}
+#welle{height:clamp(76px,13vh,120px);cursor:pointer;touch-action:pan-y;margin:0}
+#welle canvas{display:block;width:100%;height:100%}
+#welle:focus-visible{outline-offset:-3px}
+#spieler{display:flex;align-items:center;gap:10px;padding:14px var(--rand) 18px}
+.spiel{flex:none;width:60px;height:60px;padding:0;background:var(--hell);color:var(--dunkel);display:grid;place-items:center}
+.spiel::before{content:'';width:22px;height:24px;background:currentColor;clip-path:polygon(8% 0,100% 50%,8% 100%)}
+.spiel[data-an]::before{width:20px;height:22px;clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
+.spiel[data-warte]::before{width:26px;height:6px;clip-path:none;animation:warte 1s steps(3,jump-none) infinite}
+@keyframes warte{from{transform:scaleX(.24);transform-origin:left}to{transform:scaleX(1);transform-origin:left}}
+#spiel.haupt{background:var(--akzent)}
+#zeit{flex:1;font-size:19px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:4px}
+.sichern{background:transparent;color:var(--hell);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--hell2) 55%,transparent);font-size:17px;padding:0 14px}
+
+/* Schreiben */
+#schreiben{flex:1;min-height:90px;display:flex;flex-direction:column;padding:10px 0 0}
+.ueber{display:flex;align-items:center;justify-content:space-between;padding:0 var(--rand);min-height:44px;flex:none}
+.ueber label,.feld>label,.regler label,legend{font-weight:600;font-size:16px}
+#text{flex:1;width:100%;border:0;background:none;resize:none;padding:2px var(--rand) 16px;font-size:20px;line-height:1.5}
+#text::placeholder,#aussprache::placeholder{color:var(--leise);opacity:1}
+
+/* Wer spricht */
+#wahl{flex:none}
+#wer{max-height:min(34vh,230px);overflow-y:auto;overscroll-behavior:contain}
+.zeile{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:56px;padding:8px var(--rand);text-align:left;font:400 17px/1.3 Inter,system-ui,sans-serif;border-top:1px solid var(--linie)}
+.zeile b{font-weight:600;overflow-wrap:anywhere}.zeile span{color:var(--leise);text-align:right;overflow-wrap:anywhere}
+.zeile span::after{content:'';display:inline-block;width:8px;height:8px;margin-left:10px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg) translate(-1px,1px)}
+#wahl .wichtig{min-height:64px}
+#wahl,#stimmen{padding-bottom:12px}
+
+/* Listen */
+.eintrag{display:flex;align-items:stretch;border-bottom:1px solid var(--linie);min-height:72px}
+.eintrag .hoer{flex:none;width:calc(var(--rand) + 46px);padding:0 0 0 var(--rand);display:grid;align-items:center;justify-items:start;color:var(--text)}
+.hoer::before{content:'';width:18px;height:20px;background:currentColor;clip-path:polygon(8% 0,100% 50%,8% 100%)}
+.hoer[data-an]::before{clip-path:polygon(0 0,34% 0,34% 100%,66% 100%,66% 0,100% 0,100% 100%,0 100%)}
+.hoer[data-warte]::before{width:22px;height:5px;clip-path:none;animation:warte 1s steps(3,jump-none) infinite}
+.eintrag .name{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:12px 8px 12px 0;text-align:left;font:400 16px/1.35 Inter,system-ui,sans-serif;color:var(--leise)}
+.eintrag .name b{font:700 21px/1.2 Jost,'Century Gothic',system-ui,sans-serif;color:var(--text);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.eintrag .rechts{flex:none;align-self:center;padding:0 var(--rand) 0 8px;color:var(--leise);font-size:16px;font-variant-numeric:tabular-nums}
+.eintrag.ist{background:var(--flaeche);border-color:var(--flaeche)}.eintrag.ist .rechts{color:var(--text)}
+#stimmliste,#aufliste{padding-top:10px}
+.eintrag .link{padding:0 var(--rand) 0 12px;min-height:0}
+.gruppe{padding:26px var(--rand) 8px;font-size:20px}
+.fuss{padding:28px var(--rand) 36px}
+.leer{padding:40px var(--rand);display:grid;gap:22px;justify-items:start;font-size:19px;color:var(--leise);max-width:36em}
+.offen{position:relative;background:var(--dunkel2);color:var(--hell);margin-bottom:10px;overflow:hidden}.offen>*{position:relative}
+.offen .fuell{position:absolute;inset:0;background:var(--dunkel);transform:scaleX(0);transform-origin:left}
+.offen .eintrag{border:0}.offen .hoer,.offen .name b{color:var(--hell)!important}.offen .name,.offen .rechts{color:var(--hell2)!important}
+.offen .welle2{height:84px;cursor:pointer;position:relative;touch-action:pan-y}.offen canvas{display:block;width:100%;height:100%}
+.offen .volltext{padding:16px var(--rand) 4px;white-space:pre-line;color:var(--hell2);max-height:180px;overflow-y:auto;overflow-wrap:anywhere}
+.offen .tun{display:flex;flex-wrap:wrap;gap:10px;padding:14px var(--rand) 20px}
+.offen .tun button{background:transparent;color:var(--hell);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--hell2) 55%,transparent);font-size:17px}
+
+/* Klonen */
+#fuellung{position:absolute;inset:0;background:var(--dunkel);transform:scaleY(var(--anteil,0));transform-origin:bottom;transition:transform .12s linear}
+#messen{min-height:min(40vh,330px);display:flex;flex-direction:column;justify-content:flex-end}
+#kloninhalt{padding:24px var(--rand) 36px}
+#kloninhalt .lesen{font-size:22px;line-height:1.5;margin:0 0 26px;max-width:30em}
+#kloninhalt .stapel{display:grid;gap:12px;max-width:560px}
+#kloninhalt .wert{display:flex;gap:10px;align-items:center;margin-bottom:20px}
+.gutes{color:var(--erfolg)}.schlechtes{color:var(--fehler)}
+.feld input[type=text],.feld textarea,.feld select,#fragefeld{display:block;width:100%;min-height:48px;border:0;border-bottom:3px solid var(--text);background:none;padding:6px 0;font-size:20px}
+.feld select{appearance:none;-webkit-appearance:none;background:linear-gradient(45deg,transparent 50%,var(--text) 50%) calc(100% - 15px) 55%/8px 8px no-repeat,linear-gradient(-45deg,transparent 50%,var(--text) 50%) calc(100% - 7px) 55%/8px 8px no-repeat;padding-right:32px}
+.feld select option{background:var(--grund);color:var(--text)}
+.feld.falsch input{border-color:var(--fehler)}.feld .hin{color:var(--fehler)}
+.haken{display:flex;align-items:center;gap:14px;min-height:56px;cursor:pointer;line-height:1.35}
+.haken input{appearance:none;-webkit-appearance:none;flex:none;width:30px;height:30px;margin:0;border:3px solid var(--text);display:grid;place-items:center;cursor:pointer}
+.haken input:checked{background:var(--messung);border-color:var(--messung)}
+.haken input:checked::after{content:'';width:8px;height:14px;border:solid var(--grund);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+
+/* Leiste */
+#leiste{flex:none;display:flex;justify-content:space-around;background:var(--flaeche);color:var(--text);padding:0 max(12px,calc(var(--rand) - 16px)) var(--unten)}
+#leiste a{flex:1;display:flex;align-items:center;justify-content:center;min-height:68px;text-decoration:none;font-weight:500;font-size:17px;white-space:nowrap}
+#leiste a[aria-current]{font-size:21px}
+
+/* Blatt */
+dialog{border:0;padding:0;background:var(--grund);color:var(--text);width:100%;max-width:none;max-height:none;margin:auto 0 0;overflow:hidden}
+dialog::backdrop{background:rgba(8,33,34,.6)}
+#blatt{height:min(92dvh,940px)}#blatt form{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:30px var(--rand) 0;display:flex;flex-direction:column;gap:26px}
+#blatt form>*{flex:none}
+#frage form{padding:30px var(--rand) calc(24px + var(--unten));display:grid;gap:20px}
+.regler{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline}.regler output{color:var(--leise);font-variant-numeric:tabular-nums;text-align:right}
+.regler input{grid-column:1/-1}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer;--w:50%}
+input[type=range]::-webkit-slider-runnable-track{height:12px;background:linear-gradient(90deg,var(--messung) var(--w),var(--flaeche) var(--w))}
+input[type=range]::-moz-range-track{height:12px;background:linear-gradient(90deg,var(--messung) var(--w),var(--flaeche) var(--w))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:32px;margin-top:-10px;background:var(--messung);border:0;border-radius:0}
+input[type=range]::-moz-range-thumb{width:16px;height:32px;background:var(--messung);border:0;border-radius:0}
+fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
+.dreier{display:grid;grid-template-columns:repeat(3,1fr)}.dreier legend,.dreier p{grid-column:1/-1}
+.dreier label{cursor:pointer;position:relative}.dreier input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.dreier span{display:grid;place-items:center;min-height:54px;background:var(--flaeche);font:700 18px Jost,sans-serif}
+.dreier input:checked+span{background:var(--messung);color:var(--grund)}.dreier input:focus-visible+span{outline:3px solid var(--text);outline-offset:2px}
+.dreier p,.feld p{color:var(--leise);font-size:16px;margin-top:8px}.feld p b{color:var(--text);font-weight:600}
+.feld .neben{margin-top:14px}
+#aussprache{resize:vertical;line-height:1.4}
+.blattfuss{display:grid;grid-template-columns:1fr 1.4fr;gap:0}
+#blatt .blattfuss{position:sticky;bottom:0;margin:0 calc(var(--rand)*-1);background:var(--grund);padding-bottom:var(--unten)}
+.blattfuss button{min-height:64px}
+#meldung{position:fixed;left:0;right:0;bottom:calc(68px + var(--unten));z-index:9;background:var(--dunkel);color:var(--hell);padding:18px var(--rand)}
+
+/* Beim Tippen auf dem Handy zählt jede Zeile */
+.tippt #leiste,.tippt #fein,.tippt #wer,.tippt #welle,.tippt #spieler,.tippt #neben{display:none!important}
+.tippt h1{font-size:28px}.tippt #worte{padding:calc(var(--oben) + 12px) var(--rand) 12px}
+
+/* iPad und Computer: Text links, Klang rechts */
+@media(min-width:820px){
+  h1{font-size:clamp(56px,6.2vw,88px)}
+  #sprechen{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) clamp(360px,38vw,520px)}
+  #klang{grid-area:1/2;min-height:0}#worte{padding-top:calc(var(--oben) + 44px)}
+  #welle{flex:1;height:auto;min-height:110px}#klang.leise{justify-content:flex-start}
+  #schreiben{grid-area:1/1/3/2;padding-top:calc(var(--oben) + 24px)}#text{font-size:23px;line-height:1.55;padding-bottom:40px;max-width:calc(38em + var(--rand)*2)}
+  #wahl{grid-area:2/2}#wer{max-height:36vh}.zeile{border-top-color:var(--linie)}
+  .kopf{padding-top:calc(var(--oben) + 48px);padding-bottom:36px}
+  #stimmliste{display:grid;grid-template-columns:1fr 1fr}#stimmliste .gruppe{grid-column:1/-1}
+  .fuss .wichtig,.leer .wichtig{max-width:460px}
+  dialog{margin:0 0 0 auto;width:min(560px,100%)}#blatt{height:100dvh}#frage{margin:auto;width:min(520px,92%)}
+  #messen{min-height:min(38vh,380px)}
+}
+@media(max-height:560px) and (min-width:820px){h1{font-size:48px}#worte{padding-top:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

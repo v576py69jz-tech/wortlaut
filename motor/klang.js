@@ -1,0 +1,132 @@
+/* Klangwerkzeuge: umrechnen, Lautheit angleichen, Tempo ändern, Stille schneiden, WAV schreiben.
+   Alles rechnet auf Mono-Float32. Läuft ohne Browser (tests/klang.test.js). */
+
+/* Abtastrate ändern, mit gefenstertem Sinc. Kein Rauschen, keine Spiegelfrequenzen. */
+export function umrechnen(x, von, nach) {
+  if (von === nach) return x;
+  const g = (a, b) => b ? g(b, a % b) : a, t = g(von, nach), L = nach / t, M = von / t;
+  if (L > 1200) { /* krumme Verhältnisse: einmal linear auf ein nahes glattes Verhältnis verzichten, direkt rechnen */ return direkt(x, von, nach); }
+  const halb = 16, grenz = Math.min(1, nach / von) * .94, breite = Math.ceil(halb / grenz), n = 2 * breite, bank = new Float32Array(L * n);
+  for (let p = 0; p < L; p++) {
+    let s = 0; const d = p / L;
+    for (let i = 0; i < n; i++) { const u = i - breite + 1 - d, w = Math.abs(u) < breite ? kaiser(u / breite) : 0, z = u * grenz, v = (Math.abs(z) < 1e-8 ? 1 : Math.sin(Math.PI * z) / (Math.PI * z)) * w; bank[p * n + i] = v; s += v; }
+    for (let i = 0; i < n; i++) bank[p * n + i] /= s;
+  }
+  const m = Math.floor(x.length * L / M), y = new Float32Array(m);
+  for (let k = 0, pos = 0, ph = 0; k < m; k++) {
+    let s = 0; const a = pos - breite + 1, o = ph * n;
+    for (let i = Math.max(0, -a), e = Math.min(n, x.length - a); i < e; i++) s += x[a + i] * bank[o + i];
+    y[k] = s; ph += M; while (ph >= L) { ph -= L; pos++; }
+  }
+  return y;
+}
+const BESSEL8 = bessel(8.6);
+function bessel(x) { let s = 1, t = 1; for (let k = 1; k < 30; k++) { t *= (x / 2 / k) ** 2; s += t; } return s; }
+const kaiser = u => bessel(8.6 * Math.sqrt(Math.max(0, 1 - u * u))) / BESSEL8;
+function direkt(x, von, nach) {
+  const q = von / nach, m = Math.floor(x.length / q), y = new Float32Array(m), grenz = Math.min(1, nach / von) * .94, breite = Math.ceil(16 / grenz);
+  for (let k = 0; k < m; k++) {
+    const p = k * q, a = Math.floor(p) - breite + 1; let s = 0, g = 0;
+    for (let i = a; i < a + 2 * breite; i++) { const u = i - p, z = u * grenz, v = (Math.abs(z) < 1e-8 ? 1 : Math.sin(Math.PI * z) / (Math.PI * z)) * (Math.abs(u) < breite ? kaiser(u / breite) : 0); g += v; if (i >= 0 && i < x.length) s += x[i] * v; }
+    y[k] = s / g;
+  }
+  return y;
+}
+
+/* Lautheit nach ITU-R BS.1770 (K-Gewichtung, mit Tor), in LUFS */
+export function lautheit(x, rate) {
+  const biquad = (b0, b1, b2, a1, a2) => { let x1 = 0, x2 = 0, y1 = 0, y2 = 0; return v => { const y = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; return y; }; };
+  const hoch = (() => { const f = 1681.974450955533, G = 3.999843853973347, Q = .7071752369554196, K = Math.tan(Math.PI * f / rate), V = 10 ** (G / 20), Vb = V ** .4996667741545416, a = 1 + K / Q + K * K; return biquad((V + Vb * K / Q + K * K) / a, 2 * (K * K - V) / a, (V - Vb * K / Q + K * K) / a, 2 * (K * K - 1) / a, (1 - K / Q + K * K) / a); })();
+  const tief = (() => { const f = 38.13547087602444, Q = .5003270373238773, K = Math.tan(Math.PI * f / rate), a = 1 + K / Q + K * K; return biquad(1, -2, 1, 2 * (K * K - 1) / a, (1 - K / Q + K * K) / a); })();
+  const block = Math.round(.1 * rate), e = []; let s = 0, n = 0;
+  for (let i = 0; i < x.length; i++) { const v = tief(hoch(x[i])); s += v * v; if (++n === block) { e.push(s / block); s = 0; n = 0; } }
+  if (n > block / 2) e.push(s / n);
+  const fenster = []; for (let i = 0; i < Math.max(1, e.length - 3); i++) { const f = e.slice(i, i + 4); fenster.push(f.reduce((a, b) => a + b, 0) / f.length); }
+  const L = p => -.691 + 10 * Math.log10(p + 1e-12), mittel = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+  const laut = fenster.filter(p => L(p) > -70); if (!laut.length) return -Infinity;
+  const tor = L(mittel(laut)) - 10; return L(mittel(laut.filter(p => L(p) > tor)));
+}
+/* Auf eine Ziel-Lautheit bringen, Spitzen weich begrenzen */
+export function angleichen(x, rate, ziel = -18, hoechstens = 18) {
+  const l = lautheit(x, rate); if (!Number.isFinite(l)) return x;
+  const g = 10 ** (Math.max(-hoechstens, Math.min(hoechstens, ziel - l)) / 20), y = new Float32Array(x.length), k = .82, D = .985;
+  for (let i = 0; i < x.length; i++) { const v = x[i] * g, a = Math.abs(v); y[i] = a <= k ? v : Math.sign(v) * (k + (D - k) * Math.tanh((a - k) / (D - k))); }
+  return y;
+}
+
+/* Leises vorn und hinten abschneiden, etwas Luft lassen, Kanten weich */
+export function zuschneiden(x, rate, { boden = 42, vorn = .03, hinten = .06 } = {}) {
+  const f = Math.max(1, Math.round(.01 * rate)), n = Math.floor(x.length / f); if (n < 3) return x;
+  const e = new Float32Array(n); let max = 0;
+  for (let i = 0; i < n; i++) { let s = 0; for (let j = i * f; j < (i + 1) * f; j++) s += x[j] * x[j]; e[i] = Math.sqrt(s / f); if (e[i] > max) max = e[i]; }
+  if (max < 1e-5) return new Float32Array(0);
+  const t = Math.max(max * 10 ** (-boden / 20), 2e-4); let a = 0, b = n - 1; while (a < b && e[a] < t) a++; while (b > a && e[b] < t) b--;
+  const von = Math.max(0, a * f - Math.round(vorn * rate)), bis = Math.min(x.length, (b + 1) * f + Math.round(hinten * rate)), y = x.slice(von, bis), r = Math.min(Math.round(.008 * rate), y.length >> 1);
+  for (let i = 0; i < r; i++) { y[i] *= i / r; y[y.length - 1 - i] *= i / r; }
+  return y;
+}
+
+/* Schneller oder langsamer, Tonhöhe bleibt (WSOLA) */
+export function tempo(x, rate, faktor) {
+  if (Math.abs(faktor - 1) < .01 || x.length < rate * .1) return x;
+  const N = Math.round(.03 * rate) & ~1, H = N >> 1, such = Math.round(.008 * rate), m = Math.floor(x.length / faktor), y = new Float32Array(m + N), fenster = new Float32Array(N);
+  for (let i = 0; i < N; i++) fenster[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+  let vor = 0;
+  for (let k = 0; k * H < m; k++) {
+    const soll = Math.round(k * H * faktor); let p = soll;
+    if (k) {
+      const w = vor + H; let best = -Infinity;
+      for (let d = -such; d <= such; d += 2) { const q = soll + d; if (q < 0 || q + H >= x.length) continue; let c = 0, e = 1e-9; for (let i = 0; i < H; i += 3) { const a = x[q + i], b = x[w + i] || 0; c += a * b; e += a * a; } c /= Math.sqrt(e); if (c > best) { best = c; p = q; } }
+    }
+    for (let i = 0; i < N; i++) y[k * H + i] += (x[p + i] || 0) * (k === 0 && i < H ? 1 : fenster[i]);
+    vor = p;
+  }
+  return y.slice(0, m);
+}
+
+export const stille = (s, rate) => new Float32Array(Math.max(0, Math.round(s * rate)));
+export function zu16(x) { const y = new Int16Array(x.length); for (let i = 0; i < x.length; i++) { const v = x[i]; y[i] = v <= -1 ? -32768 : v >= 1 ? 32767 : Math.round(v * 32767); } return y; }
+export function zuFloat(x) { const y = new Float32Array(x.length); for (let i = 0; i < x.length; i++) y[i] = x[i] / 32768; return y; }
+
+/* Lautstärke je Balken für die Klangfläche, 0 bis 1 */
+export function balken(x, n) {
+  const y = new Float32Array(n), f = x.length / n, max = x instanceof Int16Array ? 32768 : 1;
+  for (let i = 0; i < n; i++) { let s = 0, k = 0; const a = Math.floor(i * f), b = Math.max(a + 1, Math.floor((i + 1) * f)), schritt = Math.max(1, Math.floor((b - a) / 400)); for (let j = a; j < b && j < x.length; j += schritt) { const v = x[j] / max; s += v * v; k++; } y[i] = Math.min(1, Math.sqrt(s / Math.max(1, k)) * 3.4); }
+  return y;
+}
+
+export function wav(x16, rate) {
+  const b = new ArrayBuffer(44 + x16.length * 2), v = new DataView(b), t = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  t(0, 'RIFF'); v.setUint32(4, 36 + x16.length * 2, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); t(36, 'data'); v.setUint32(40, x16.length * 2, true);
+  new Int16Array(b, 44).set(x16); return b;
+}
+
+/* Wie gut taugt eine Aufnahme zum Klonen? Misst Sprechdauer, Pegel, Übersteuerung und Rauschabstand. */
+export function pruefe(x, rate) {
+  const f = Math.round(.02 * rate), n = Math.floor(x.length / f), e = []; let spitze = 0, zuLaut = 0;
+  for (let i = 0; i < n; i++) { let s = 0; for (let j = i * f; j < (i + 1) * f; j++) { const a = Math.abs(x[j]); s += a * a; if (a > spitze) spitze = a; if (a > .985) zuLaut++; } e.push(10 * Math.log10(s / f + 1e-10)); }
+  const sort = [...e].sort((a, b) => a - b), q = p => sort[Math.min(n - 1, Math.floor(p * n))] ?? -100, laut = q(.9), boden = q(.08), grenze = Math.max(boden + (laut - boden) * .4, laut - 25);
+  const sprache = e.filter(v => v > grenze).length * .02;
+  return { dauer: x.length / rate, sprache, pegel: laut, abstand: laut - boden, spitze, uebersteuert: zuLaut / Math.max(1, x.length) > .0004 };
+}
+/* Vorlage zum Klonen: Tiefbass weg, Stille kürzen, Pegel setzen, auf einer Pause enden */
+export function vorlage(x, rate, hoechstens = 22) {
+  let y = new Float32Array(x.length), l = 0, lx = 0; const a = Math.exp(-2 * Math.PI * 60 / rate);
+  for (let i = 0; i < x.length; i++) { l = a * (l + x[i] - lx); lx = x[i]; y[i] = l; }
+  y = zuschneiden(y, rate, { boden: 36, vorn: .05, hinten: .02 }); y = pausenKuerzen(y, rate, .45);
+  if (y.length > hoechstens * rate) y = zuschneiden(y.slice(0, bestePause(y, rate, hoechstens)), rate, { boden: 36, vorn: 0, hinten: .02 });
+  y = angleichen(y, rate, -19, 30); const aus = new Float32Array(y.length + Math.round(.08 * rate)); aus.set(y);
+  const r = Math.min(Math.round(.02 * rate), y.length); for (let i = 0; i < r; i++) aus[y.length - 1 - i] *= i / r;
+  return aus;
+}
+function rahmen(x, rate) { const f = Math.round(.02 * rate), n = Math.floor(x.length / f), e = new Float32Array(n); let max = 0; for (let i = 0; i < n; i++) { let s = 0; for (let j = i * f; j < (i + 1) * f; j++) s += x[j] * x[j]; e[i] = Math.sqrt(s / f); if (e[i] > max) max = e[i]; } return { f, n, e, max }; }
+function bestePause(x, rate, sek) { const { f, e } = rahmen(x, rate), bis = Math.floor(sek * rate / f); let p = bis, m = Infinity; for (let i = Math.floor(bis * .75); i < bis; i++) { const v = e[i] + (e[i - 1] || 0) + (e[i + 1] || 0); if (v < m) { m = v; p = i; } } return p * f; }
+export function pausenKuerzen(x, rate, max = .45) {
+  const { f, n, e, max: M } = rahmen(x, rate), t = Math.max(M * .022, 3e-4), darf = Math.round(max * rate / f), teile = []; let leise = 0, von = 0;
+  for (let i = 0; i <= n; i++) {
+    if (i < n && e[i] < t) { leise++; continue; }
+    if (leise > darf) { const a = i - leise + (darf >> 1), b = i - (darf >> 1); teile.push(x.subarray(von * f, a * f)); von = b; }
+    leise = 0;
+  }
+  teile.push(x.subarray(von * f)); const y = new Float32Array(teile.reduce((s, p) => s + p.length, 0)); let o = 0; for (const p of teile) { y.set(p, o); o += p.length; } return y;
+}
