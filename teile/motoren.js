@@ -9,7 +9,7 @@ export const istApfel = APFEL;
 export function beende(art) { for (const a of art ? [art] : Object.keys(arbeiter)) { arbeiter[a]?.w.terminate(); delete arbeiter[a]; } }
 function hol(art) {
   if (!arbeiter[art]) {
-    const w = new Worker(new URL('../motor/arbeiter.js?v=20261226-135021&motor=' + art + '&kerne=' + fest, import.meta.url), { type: 'module', name: 'wortlaut-' + art }); const a = arbeiter[art] = { w, offen: new Map() };
+    const w = new Worker(new URL('../motor/arbeiter.js?v=20261226-140528&motor=' + art + '&kerne=' + fest, import.meta.url), { type: 'module', name: 'wortlaut-' + art }); const a = arbeiter[art] = { w, offen: new Map() };
     w.onmessage = ({ data }) => a.offen.get(data.id)?.(data);
     w.onerror = e => { e.preventDefault?.(); for (const f of a.offen.values()) f({ art: 'fehler', name: 'ArbeiterFehler', text: e.message || 'Der Rechenteil ist abgestürzt' }); beende(art); };
   }
@@ -41,6 +41,6 @@ function pause() { clearTimeout(ruhe); ruhe = setTimeout(() => { if (!dran) been
 document.addEventListener('visibilitychange', () => { if (document.hidden && APFEL) { clearTimeout(ruhe); ruhe = setTimeout(() => { if (!dran && document.hidden) beende(); }, 20000); } });
 
 let mp3; export function alsMp3(x16, rate, titel) {
-  mp3 ||= new Worker(new URL('../motor/mp3.js?v=20261226-135021', import.meta.url)); const id = ++nr;
+  mp3 ||= new Worker(new URL('../motor/mp3.js?v=20261226-140528', import.meta.url)); const id = ++nr;
   return new Promise((ja, nein) => { const h = ({ data }) => { if (data.id !== id) return; mp3.removeEventListener('message', h); data.blob ? ja(data.blob) : nein(new Error(data.fehler)); }; mp3.addEventListener('message', h); const k = x16.slice(); mp3.postMessage({ id, x: k, rate, titel }, [k.buffer]); });
 }

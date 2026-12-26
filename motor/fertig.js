@@ -1,7 +1,7 @@
 /* Die zehn fertigen Stimmen. Modell: Supertonic 3 (Supertone Inc., OpenRAIL-M), 44,1 kHz, 31 Sprachen.
    Ablauf: Dauer schätzen, Text verstehen, aus Rauschen in wenigen Schritten Sprache formen, Klang erzeugen. */
-import { holeGruppen, hole, stil } from './laden.js?v=20261226-135021';
-import { mitGefuehl } from './text.js?v=20261226-135021';
+import { holeGruppen, hole, stil } from './laden.js?v=20261226-140528';
+import { mitGefuehl } from './text.js?v=20261226-140528';
 
 const KANAL = 144, STUECK = 3072, RATE = 44100;
 const ERSATZ = [[/[–—‑]/g, '-'], [/[“”„»«]/g, '"'], [/[‘’‚´`]/g, "'"], [/[_\[\]|/#→←]/g, ' '], [/[♥☆♡©\\*]/g, ''], [/ ([,.!?;:'])/g, '$1'], [/"{2,}/g, '"'], [/'{2,}/g, "'"], [/\s+/g, ' ']];
@@ -31,10 +31,11 @@ export class Fertig {
     if (b.gewichte) { let r = ausrollen(b.gewichte); delete b.gewichte; this.form = await auf(b.form, { externalData: [{ path: r.pfad, data: r.daten }] }); r = null; } else { this.form = await auf(b.formGross); delete b.formGross; }
     this.klang = await auf(b.klang || b.klangGross); this.bereit = true;
   }
+  /* „M1“ ist eine der zehn Stimmen, „M1*M3“ liegt genau dazwischen und klingt wie eine eigene Person */
   async stil(id) {
     if (!this.stile.has(id)) {
-      const j = JSON.parse(new TextDecoder().decode(await hole(stil(id)))), T = k => new this.ort.Tensor('float32', Float32Array.from(j[k].data.flat(Infinity)), j[k].dims);
-      this.stile.set(id, { ttl: T('style_ttl'), dp: T('style_dp') });
+      const lies = async n => { const j = JSON.parse(new TextDecoder().decode(await hole(stil(n)))); return k => ({ d: Float32Array.from(j[k].data.flat(Infinity)), f: j[k].dims }); }, q = await Promise.all(id.split('*').map(lies));
+      const T = k => { const v = q.map(f => f(k)), d = v[0].d.slice(); for (const u of v.slice(1)) for (let i = 0; i < d.length; i++) d[i] += u.d[i]; for (let i = 0; i < d.length; i++) d[i] /= v.length; return new this.ort.Tensor('float32', d, v[0].f); }; this.stile.set(id, { ttl: T('style_ttl'), dp: T('style_dp') });
     }
     return this.stile.get(id);
   }
@@ -46,10 +47,10 @@ export class Fertig {
     return [...t].map(z => this.zeichen[z.codePointAt(0)] ?? -1).filter(n => n >= 0);
   }
   /* Ein Stück Text sprechen. Liefert Float32 mit 44,1 kHz. */
-  async sprich(text, { stimme, sprache, schritte, tempo, zufall }, melde, pruefeAbbruch) {
+  async sprich(text, { stimme, sprache, schritte, tempo, zufall, dauer }, melde, pruefeAbbruch) {
     const { Tensor } = this.ort, st = await this.stil(stimme), ids = this.nummern(text, sprache), n = ids.length;
     const tIds = new Tensor('int64', BigInt64Array.from(ids, BigInt), [1, n]), tMaske = new Tensor('float32', new Float32Array(n).fill(1), [1, 1, n]);
-    const sek = (await this.dauer.run({ text_ids: tIds, style_dp: st.dp, text_mask: tMaske })).duration.data[0] / (1.05 * tempo);
+    const sek = dauer || (await this.dauer.run({ text_ids: tIds, style_dp: st.dp, text_mask: tMaske })).duration.data[0] / (1.05 * tempo);
     const emb = (await this.text.run({ text_ids: tIds, style_ttl: st.ttl, text_mask: tMaske })).text_emb;
     const proben = Math.floor(sek * RATE), T = Math.max(1, Math.ceil(proben / STUECK)); let x = new Float32Array(KANAL * T); for (let i = 0; i < x.length; i++) x[i] = zufall.normal();
     const lMaske = new Tensor('float32', new Float32Array(T).fill(1), [1, 1, T]), alle = new Tensor('float32', new Float32Array([schritte]), [1]);
@@ -59,6 +60,6 @@ export class Fertig {
     }
     await pruefeAbbruch(); melde((schritte + .5) / (schritte + 1.5));
     const w = (await this.klang.run({ latent: new Tensor('float32', x, [1, KANAL, T]) })).wav_tts.data;
-    return { pcm: w.slice(0, Math.min(w.length, proben)), rate: RATE };
+    return { pcm: w.slice(0, Math.min(w.length, proben)), rate: RATE, dauer: sek };
   }
 }

@@ -1,1 +1,1 @@
-{ "name": "wortlaut", "private": true, "type": "module", "scripts": { "test": "node tests/text.test.js && node tests/klang.test.js" } }
+{ "name": "wortlaut", "private": true, "type": "module", "scripts": { "test": "node tests/text.test.js && node tests/klang.test.js && node tests/stueck.test.js" } }

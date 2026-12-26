@@ -84,6 +84,33 @@ export function tempo(x, rate, faktor) {
   return y.slice(0, m);
 }
 
+/* ---------- Klangfarben für Rollen und Regie ---------- */
+/* Höher oder tiefer, samt Klangfarbe der Stimme: schneller abspielen und umrechnen. Die Dauer gleicht vorher das Tempo aus. */
+export const hoeheRate = (rate, halbtoene) => Math.round(rate * 2 ** (halbtoene / 12) / 300) * 300;
+const filter = (art, f, rate, q = .7071) => { const w = 2 * Math.PI * f / rate, c = Math.cos(w), a = Math.sin(w) / (2 * q), a0 = 1 + a, b1 = art === 'tief' ? 1 - c : -(1 + c), b0 = Math.abs(b1) / 2; let x1 = 0, x2 = 0, y1 = 0, y2 = 0; return v => { const y = (b0 * v + b1 * x1 + b0 * x2 + 2 * c * y1 - (1 - a) * y2) / a0; x2 = x1; x1 = v; y2 = y1; y1 = y; return y; }; };
+/* Gedankenstimme: vier leiser und dumpfer werdende Wiederholungen */
+export function hall(x, rate) {
+  const y = new Float32Array(x.length + Math.round(.8 * rate)); y.set(x); let q = x;
+  for (const [s, g] of [[.12, .4], [.25, .26], [.39, .16], [.55, .09]]) { const t = filter('tief', 2600, rate), h = filter('hoch', 220, rate), n = Math.round(s * rate), z = new Float32Array(q.length); for (let i = 0; i < q.length; i++) { z[i] = h(t(q[i])); y[i + n] += z[i] * g; } q = z; }
+  return y;
+}
+/* Wie aus Funkgerät oder Telefon */
+export function funk(x, rate) { const f = [filter('hoch', 380, rate), filter('hoch', 380, rate), filter('tief', 2900, rate), filter('tief', 2900, rate)], y = new Float32Array(x.length); for (let i = 0; i < x.length; i++) { let v = x[i]; for (const g of f) v = g(v); y[i] = Math.tanh(v * 5) * .3; } return y; }
+/* Flüstern: Der Klang des Mundes bleibt (lineare Vorhersage), statt der Stimmbänder klingt Luft */
+export function fluestern(x, rate) {
+  const N = Math.round(.03 * rate) & ~1, H = N >> 1, P = Math.min(48, 4 + Math.round(rate / 1000)), y = new Float32Array(x.length + N), w = new Float32Array(N), f = new Float64Array(N), r = new Float64Array(P + 1), a = new Float64Array(P + 1), b = new Float64Array(P + 1), von = Math.round(rate / 400), bis = Math.round(rate / 75); let s = 1234567, rest = 0;
+  for (let i = 0; i < N; i++) w[i] = .5 - .5 * Math.cos(2 * Math.PI * (i + .5) / N); const luft = () => { s = Math.imul(s, 1664525) + 1013904223 | 0; return s / 2147483648; };
+  for (let p = -H; p < x.length; p += H) {
+    for (let i = 0; i < N; i++) f[i] = (x[p + i] || 0) * w[i]; for (let k = 0; k <= P; k++) { let c = 0; for (let i = k; i < N; i++) c += f[i] * f[i - k]; r[k] = c; } if (r[0] < 1e-7) continue;
+    let st = 0; for (let k = von; k <= bis && k < N * .8; k += 2) { let c = 0; for (let i = k; i < N; i += 2) c += f[i] * f[i - k]; c = 2 * c / r[0] / (1 - k / N); if (c > st) st = c; } const stimmhaft = Math.max(0, Math.min(1, (st - .3) / .25)); rest += (stimmhaft - rest) * .6;
+    r[0] *= 1.0001; let e = r[0]; a.fill(0); a[0] = 1; for (let i = 1; i <= P; i++) { let k = r[i]; for (let j = 1; j < i; j++) k += a[j] * r[i - j]; k = -k / e; for (let j = 1; j < i; j++) b[j] = a[j] + k * a[i - j]; for (let j = 1; j < i; j++) a[j] = b[j]; a[i] = k; e *= 1 - k * k; }
+    const g = Math.sqrt(Math.max(0, e) * 3 / N / .375), z = new Float64Array(P); let zi = 0; for (let i = 0; i < N; i++) { let v = luft() * g; for (let j = 1; j <= P; j++) v -= a[j] * z[(zi - j + P) % P]; z[zi] = v; zi = (zi + 1) % P; const q = p + i; if (q >= 0 && q < y.length) y[q] += (v * rest + (x[q] || 0) * (1 - rest)) * w[i]; }
+  }
+  const h = filter('hoch', 320, rate), aus = y.slice(0, x.length); for (let i = 0; i < aus.length; i++) aus[i] = h(aus[i]); return aus;
+}
+/* Mehrere Stimmen gleichzeitig, leicht versetzt */
+export function mische(teile, rate) { const n = Math.max(...teile.map(t => t.length)) + Math.round(.12 * rate), y = new Float32Array(n), g = 1 / Math.sqrt(teile.length); teile.forEach((t, k) => { const v = Math.round((k * 37 % 90) / 1000 * rate); for (let i = 0; i < t.length; i++) y[i + v] += t[i] * g; }); return y; }
+
 export const stille = (s, rate) => new Float32Array(Math.max(0, Math.round(s * rate)));
 export function zu16(x) { const y = new Int16Array(x.length); for (let i = 0; i < x.length; i++) { const v = x[i]; y[i] = v <= -1 ? -32768 : v >= 1 ? 32767 : Math.round(v * 32767); } return y; }
 export function zuFloat(x) { const y = new Float32Array(x.length); for (let i = 0; i < x.length; i++) y[i] = x[i] / 32768; return y; }

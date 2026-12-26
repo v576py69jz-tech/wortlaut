@@ -1,11 +1,11 @@
 /* Wortlaut: Oberfläche. Rechnen tun die Arbeiter in motor/, hier wird geplant, gezeigt und gespeichert. */
-import { plan, schaetze, rollen } from './motor/text.js?v=20261226-135021';
-import { wav, pruefe, zu16 } from './motor/klang.js?v=20261226-135021';
-import { PAKETE, fehlt, belegt, wegwerfen, groesse } from './motor/laden.js?v=20261226-135021';
-import * as lager from './teile/lager.js?v=20261226-135021';
-import { Klang, Spieler } from './teile/spieler.js?v=20261226-135021';
-import { sicher, auftrag, abbrechen, laeuft, platzFuer, alsMp3, istApfel } from './teile/motoren.js?v=20261226-135021';
-import { nimmAuf, ausDatei } from './teile/mikro.js?v=20261226-135021';
+import { plan, schaetze, rollen } from './motor/text.js?v=20261226-140528';
+import { wav, pruefe, zu16 } from './motor/klang.js?v=20261226-140528';
+import { PAKETE, fehlt, belegt, wegwerfen, groesse } from './motor/laden.js?v=20261226-140528';
+import * as lager from './teile/lager.js?v=20261226-140528';
+import { Klang, Spieler } from './teile/spieler.js?v=20261226-140528';
+import { sicher, auftrag, abbrechen, laeuft, platzFuer, alsMp3, istApfel } from './teile/motoren.js?v=20261226-140528';
+import { nimmAuf, ausDatei } from './teile/mikro.js?v=20261226-140528';
 
 const RATE = 44100, $ = s => document.querySelector(s), el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
 const FERTIG = [
@@ -36,6 +36,7 @@ const titel = t => (t.replace(/^\s*[\p{Lu}][\p{L}\p{N} .'-]{0,34}(?:\([^)]*\))?:
 const dateiname = t => t.normalize('NFC').replace(/[^\p{L}\p{N} _-]+/gu, ' ').replace(/ +/g, ' ').trim().slice(0, 48) || 'Wortlaut';
 
 /* ---------- Stimmen und Rollen ---------- */
+const fuerMotor = s => ({ abdruck: s.abdruck, anlauf: s.anlauf });
 const stimme = id => FERTIG.find(s => s.id === id) || eigene.find(s => s.id === id) || FERTIG[0];
 const MANN = /^(Erzähler|Sprecher|Vater|Papa|Herr|Sohn|Bruder|Opa|Großvater|Onkel|König|Prinz|Lehrer|Arzt|Häuptling|Mann|Junge|Pilot|Soldat|Bote|Jäger|Helfer|Nachbar|Chef|Luca|Jona|Noah|Elia|Joshua|Micha|Sascha|Mika|Uwe|René|Ole|Arne|Malte|Helge)\b/i, FRAU = /^(Erzählerin|Sprecherin|Mutter|Mama|Frau|Tochter|Schwester|Oma|Großmutter|Tante|Königin|Prinzessin|Mädchen|Judith|Ruth|Esther|Miriam|Birgit|Ingrid|Doris|Iris|Karin|Kerstin)\b|(?:erin|ärztin|freundin)$|(?:a|ie|ne|ke|le|te)$/i;
 function besetze(namen) {
@@ -133,7 +134,7 @@ async function los() {
     const arten = braucht().sort((a, b) => (a === p.stuecke[0].stimme.art ? 0 : 1) - (b === p.stuecke[0].stimme.art ? 0 : 1));
     for (const art of arten) {
       const st = p.stuecke.map((s, nr) => ({ nr, text: s.text, stimme: s.stimme.id, art: s.stimme.art })).filter(s => s.art === art && !l.teile[s.nr]); if (!st.length) continue; platzFuer(art);
-      const stimmen = {}; if (art === 'eigen') for (const s of st) stimmen[s.stimme] ||= stimme(s.stimme).abdruck;
+      const stimmen = {}; if (art === 'eigen') for (const s of st) stimmen[s.stimme] ||= fuerMotor(stimme(s.stimme));
       await sicher(art, { tun: 'sprechen', stuecke: st, stimmen, e: { ...z.e, start: z.e.gleich ? 4711 : undefined } }, d => {
         if (l.aus) return;
         if (d.art === 'laden') stand = d; else if (d.art === 'bereit') { stand = d; dran = performance.now(); fehlend[art] = 0; }
@@ -181,7 +182,7 @@ async function hoerProbe(id) {
     if (laeuft()) { melde('Es wird gerade noch etwas anderes berechnet.'); return; } const s = stimme(id); await pruefeModelle();
     if (fehlend[s.art] > 2e6 && (await frage({ text: 'Einmal ' + mb(fehlend[s.art]) + ' MB laden?', mehr: s.art === 'fertig' ? 'Danach kannst du alle fertigen Stimmen ohne Internet nutzen.' : 'Danach kannst du eigene Stimmen ohne Internet nutzen.', ja: 'Laden' })).wahl !== 'ja') return;
     spieler.wecke().catch(() => {}); probeLaeuft = id; zeigeProben(); const n = $('#stimmneben'); stand.probe = true; wach(true);
-    try { platzFuer(s.art); await sicher(s.art, { tun: 'sprechen', stuecke: [{ nr: 0, text: s.probe || 'Hallo, das bin ich. So klinge ich, wenn der Computer für mich spricht.', stimme: id }], stimmen: s.art === 'eigen' ? { [id]: s.abdruck } : {}, e: { ...lager.VORGABE } }, d => { if (d.art === 'laden' && d.alles > 2e6) n.textContent = d.da >= d.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Noch ' + mb(d.alles - d.da) + ' MB laden.'; else if (d.art === 'bereit') n.textContent = s.name + ' holt Luft.'; else if (d.art === 'teil') t = { id, x: d.pcm }; }); lager.lege('proben', t).catch(() => {}); }
+    try { platzFuer(s.art); await sicher(s.art, { tun: 'sprechen', stuecke: [{ nr: 0, text: s.probe || 'Hallo, das bin ich. So klinge ich, wenn der Computer für mich spricht.', stimme: id }], stimmen: s.art === 'eigen' ? { [id]: fuerMotor(s) } : {}, e: { ...lager.VORGABE } }, d => { if (d.art === 'laden' && d.alles > 2e6) n.textContent = d.da >= d.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Noch ' + mb(d.alles - d.da) + ' MB laden.'; else if (d.art === 'bereit') n.textContent = s.name + ' holt Luft.'; else if (d.art === 'teil') t = { id, x: d.pcm }; }); lager.lege('proben', t).catch(() => {}); }
     catch (e) { if (e.name !== 'AbortError') { const f = deute(e); melde(f.kopf + '. ' + f.text); } } finally { probeLaeuft = null; stand.probe = false; wach(false); n.textContent = 'Tippe auf eine Stimme, um sie zu nehmen.'; zeigeProben(); pruefeModelle(); }
   }
   if (t) { spieler.setze(Klang.aus(t.x, RATE)); quelle = q; spieler.spiele(0); }
@@ -235,8 +236,8 @@ async function legAn(name) {
   const sag = (a, b, v) => { if (klon !== k) return; $('#klonkopf').textContent = a; $('#klonneben').textContent = b; $('#messen').style.setProperty('--anteil', v); };
   try {
     platzFuer('eigen'); const r = await auftrag('eigen', { tun: 'klonen', pcm: k.pcm.slice(), rate: k.rate }, d => { if (d.art === 'laden') sag(d.da >= d.alles ? 'Gleich geht es los' : 'Noch ' + mb(d.alles - d.da) + ' MB', d.da >= d.alles ? 'Das Modell wird vorbereitet.' : 'Das wird einmal geladen. Deine Aufnahme bleibt auf diesem Gerät.', .8 * d.da / d.alles); else if (d.art === 'bereit') sag('Hört dir zu', 'Aus der Aufnahme entsteht ein Stimmabdruck.', .85); });
-    const s = { id: 'e' + Date.now().toString(36), name, art: 'eigen', angelegt: Date.now(), abdruck: r.abdruck, breite: r.breite, laenge: r.laenge, vorlage: r.vorlage }; sag('Probiert die Stimme', 'Der erste Satz entsteht.', .92); let t = null;
-    await auftrag('eigen', { tun: 'sprechen', stuecke: [{ nr: 0, text: 'Hallo, das bin ich. So klinge ich, wenn der Computer für mich spricht.', stimme: s.id }], stimmen: { [s.id]: s.abdruck }, e: { ...lager.VORGABE } }, d => { if (d.art === 'schritt') $('#messen').style.setProperty('--anteil', .92 + .08 * d.anteil); if (d.art === 'teil') t = { id: s.id, x: d.pcm }; });
+    const s = { id: 'e' + Date.now().toString(36), name, art: 'eigen', angelegt: Date.now(), abdruck: r.abdruck, breite: r.breite, laenge: r.laenge, vorlage: r.vorlage, anlauf: r.anlauf }; sag('Probiert die Stimme', 'Der erste Satz entsteht.', .92); let t = null;
+    await auftrag('eigen', { tun: 'sprechen', stuecke: [{ nr: 0, text: 'Hallo, das bin ich. So klinge ich, wenn der Computer für mich spricht.', stimme: s.id }], stimmen: { [s.id]: fuerMotor(s) }, e: { ...lager.VORGABE } }, d => { if (d.art === 'schritt') $('#messen').style.setProperty('--anteil', .92 + .08 * d.anteil); if (d.art === 'teil') t = { id: s.id, x: d.pcm }; });
     await lager.lege('stimmen', s); if (t) await lager.lege('proben', t); eigene.unshift(s); klon = { lage: 'fertig', stimme: s }; if (location.hash === '#klonen') { zeigeKlon(); hoerProbe(s.id); }
   } catch (e) { klon = { ...k, lage: 'geprueft' }; if (e.name !== 'AbortError') { const f = deute(e); klon.urteil = { ...k.urteil, kopf: f.kopf, text: f.text }; } zeigeKlon(); } finally { wach(false); pruefeModelle(); }
 }
