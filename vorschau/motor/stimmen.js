@@ -2,55 +2,55 @@
    Mit Qwen entsteht jede fertige Stimme aus echten Hörbuchaufnahmen (quellen.js), das Rezept steht jeweils dahinter.
    Im leichten Modell spricht an ihrer Stelle eine passende Mischung der zehn Grundstimmen von Supertonic.
    Eine gebaute Stimme mischt bis zu vier fertige und verschiebt Höhe, Tempo und Klang. beschreibe() macht aus Worten so eine Stimme. */
-import { mischeKette } from './klang.js?v=p210606';
+import { mischeKette } from './klang.js?v=p211434';
 /* Kürzel, Name, Klang, Hörprobe, Gruppe, Alter, Geschlecht,
    Rezept für Qwen, Grundton in Hertz (gemessen), Wesen von 0 bis 9 (alt, hell, kräftig, lebhaft, warm, erzählend, sachlich), Regler,
    leichtes Modell: Grundstimmen und Regler */
 const LISTE = [
-  ['M5', 'Anton', 'warm und nah, erzählt gern', 'Es war einmal ein Haus am Rand der Stadt.', 'erzaehlen', 'mittel', 'm', 'hans:5+markus:5', 119, '5426793', {}, 'M5'],
-  ['F1', 'Clara', 'ruhig, etwas tiefer', 'Guten Abend. Setz dich, wir haben Zeit.', 'erzaehlen', 'mittel', 'w', 'ramona:5+claudia:5', 170, '5334684', {}, 'F1'],
-  ['theodor', 'Theodor', 'tief und gelassen, für lange Abende', 'Der Winter kam früh in jenem Jahr, und mit ihm die Stille.', 'erzaehlen', 'mittel', 'm', 'christian2:5+friedrich:5^-1.5~.15', 97, '6233793', {}, 'M5*M2@45', { hoehe: -.6, tempo: .95 }],
-  ['marlene', 'Marlene', 'weich, für Romane', 'Sie öffnete den Brief und begann zu lesen.', 'erzaehlen', 'mittel', 'w', 'fanti:5+hokuspokus:5', 185, '4425893', {}, 'F1*F5@60', { hoehe: .4, tempo: .97, klang: -.25 }],
-  ['justus', 'Justus', 'lebhaft, für Abenteuer', 'Das Boot kippte, und im nächsten Moment war überall Wasser!', 'erzaehlen', 'mittel', 'm', 'wolfgang:5+stefan:5', 129, '3578583', {}, 'M1*M5@35', { hoehe: .3, tempo: 1.02, leben: 1.05 }],
-  ['luise', 'Luise', 'klar und ruhig, passt fast immer', 'Am Morgen lag der See da wie ein Spiegel.', 'erzaehlen', 'mittel', 'w', 'salto:5+rebecca:5', 180, '4444685', {}, 'F5*F1@45', { hoehe: -.5, tempo: .97 }],
-  ['georg', 'Georg', 'sehr tief, für Dokus', 'Tief unter dem Eis beginnt eine andere Welt.', 'erzaehlen', 'mittel', 'm', 'boris:5+capybara:5', 92, '6153476', {}, 'M2*M3@40', { tempo: .96, klang: -.1 }],
-  ['frieda', 'Frieda', 'herzlich, für Märchen', 'Und als sie nicht gestorben sind, dann leben sie noch heute.', 'erzaehlen', 'mittel', 'w', 'sonia:5+hokuspokus2:5', 200, '5447892', {}, 'F5*F4@30', { hoehe: -.3 }],
-  ['richard', 'Richard', 'würdevoll, für Klassiker', 'Man schrieb das Jahr achtzehnhundertzwölf, und der Krieg war fern.', 'erzaehlen', 'mittel', 'm', 'rolf:5+seito2:5', 110, '7243684', {}, 'M2*M3@50', { hoehe: -1, tempo: .93 }],
+  ['M5', 'Anton', 'warm und nah, erzählt gern', 'Es war einmal ein Haus am Rand der Stadt.', 'erzaehlen', 'mittel', 'm', 'hans:5+markus:5', 125, '5426793', {}, 'M5'],
+  ['F1', 'Clara', 'ruhig, etwas tiefer', 'Guten Abend. Setz dich, wir haben Zeit.', 'erzaehlen', 'mittel', 'w', 'ramona:5+claudia:5', 178, '5334684', {}, 'F1'],
+  ['theodor', 'Theodor', 'tief und gelassen, für lange Abende', 'Der Winter kam früh in jenem Jahr, und mit ihm die Stille.', 'erzaehlen', 'mittel', 'm', 'christian2:5+friedrich:5^-1.5~.15', 100, '6233793', {}, 'M5*M2@45', { hoehe: -.6, tempo: .95 }],
+  ['marlene', 'Marlene', 'weich, für Romane', 'Sie öffnete den Brief und begann zu lesen.', 'erzaehlen', 'mittel', 'w', 'fanti:5+hokuspokus:5', 195, '4425893', {}, 'F1*F5@60', { hoehe: .4, tempo: .97, klang: -.25 }],
+  ['justus', 'Justus', 'lebhaft, für Abenteuer', 'Das Boot kippte, und im nächsten Moment war überall Wasser!', 'erzaehlen', 'mittel', 'm', 'wolfgang:5+stefan:5', 124, '3578583', {}, 'M1*M5@35', { hoehe: .3, tempo: 1.02, leben: 1.05 }],
+  ['luise', 'Luise', 'klar und ruhig, passt fast immer', 'Am Morgen lag der See da wie ein Spiegel.', 'erzaehlen', 'mittel', 'w', 'salto:5+rebecca:5', 174, '4444685', {}, 'F5*F1@45', { hoehe: -.5, tempo: .97 }],
+  ['georg', 'Georg', 'sehr tief, für Dokus', 'Tief unter dem Eis beginnt eine andere Welt.', 'erzaehlen', 'mittel', 'm', 'boris:5+capybara:5', 97, '6153476', {}, 'M2*M3@40', { tempo: .96, klang: -.1 }],
+  ['frieda', 'Frieda', 'herzlich, für Märchen', 'Und als sie nicht gestorben sind, dann leben sie noch heute.', 'erzaehlen', 'mittel', 'w', 'sonia:5+hokuspokus2:5', 195, '5447892', {}, 'F5*F4@30', { hoehe: -.3 }],
+  ['richard', 'Richard', 'würdevoll, für Klassiker', 'Man schrieb das Jahr achtzehnhundertzwölf, und der Krieg war fern.', 'erzaehlen', 'mittel', 'm', 'rolf:5+seito2:5', 115, '7243684', {}, 'M2*M3@50', { hoehe: -1, tempo: .93 }],
   ['hanna', 'Hanna', 'lebendig, für Kinderbücher', 'Der kleine Bär schaute nach links. Dann schaute er nach rechts. Nichts!', 'erzaehlen', 'mittel', 'w', 'alice:5+sowasvon:5', 195, '3658783', {}, 'F2*F1@45', { hoehe: .3, tempo: 1.02, leben: 1.05 }],
-  ['karl', 'Karl', 'trocken, für Krimis', 'Um halb drei klingelte das Telefon. Niemand war dran.', 'erzaehlen', 'mittel', 'm', 'alkahest:5+schrm:5', 103, '5454374', {}, 'M3*M5@40', { hoehe: -.5, klang: .1 }],
-  ['marit', 'Marit', 'kühl, für Spannung', 'Die Tür war offen. Sie war sich sicher, dass sie abgeschlossen hatte.', 'erzaehlen', 'mittel', 'w', 'eva:5+claudia:5', 168, '4353275', {}, 'F4*F1@50', { hoehe: -1.2, tempo: .97 }],
-  ['M3', 'David', 'sicher, für Nachrichten', 'Meine Damen und Herren, herzlich willkommen.', 'erzaehlen', 'mittel', 'm', 'ragnar:5+stefan:5', 113, '5565339', {}, 'M3'],
-  ['F3', 'Johanna', 'klar wie im Radio', 'Es ist neunzehn Uhr. Hier sind die Nachrichten.', 'erzaehlen', 'mittel', 'w', 'gillian:5+crln:5^.6', 188, '4665349', {}, 'F3'],
-  ['F5', 'Elisa', 'sanft und warm', 'Ganz ruhig. Atme erst einmal tief durch.', 'frauen', 'jung', 'w', 'tabea:5+rebecca2:5', 205, '2422952', {}, 'F5'],
-  ['F4', 'Vera', 'bestimmt, ausdrucksstark', 'Das machen wir jetzt, und zwar richtig.', 'frauen', 'mittel', 'w', 'crln:5+katharina:5', 185, '4586245', {}, 'F4'],
-  ['F2', 'Mia', 'hell, fröhlich, jung', 'Hey, schön, dass du da bist! Los geht es.', 'frauen', 'jung', 'w', 'julia:5+gaby:5', 235, '1859421', {}, 'F2'],
-  ['nora', 'Nora', 'freundlich, zum Erklären', 'Das ist einfacher, als du denkst. Schau mal.', 'frauen', 'mittel', 'w', 'sonia:5+sabinee:5', 205, '3555735', {}, 'F3*F5@45', { hoehe: .3 }],
-  ['paula', 'Paula', 'jung, lebhaft', 'Das glaubst du mir nie! Hör zu.', 'frauen', 'jung', 'w', 'margot:5+anne:5', 230, '1669432', { tempo: 1.03 }, 'F2*F3@40', { hoehe: -.4, tempo: 1.06, klang: .1, leben: 1.08 }],
+  ['karl', 'Karl', 'trocken, für Krimis', 'Um halb drei klingelte das Telefon. Niemand war dran.', 'erzaehlen', 'mittel', 'm', 'alkahest:5+schrm:5', 116, '5454374', {}, 'M3*M5@40', { hoehe: -.5, klang: .1 }],
+  ['marit', 'Marit', 'kühl, für Spannung', 'Die Tür war offen. Sie war sich sicher, dass sie abgeschlossen hatte.', 'erzaehlen', 'mittel', 'w', 'eva:5+claudia:5', 186, '4353275', {}, 'F4*F1@50', { hoehe: -1.2, tempo: .97 }],
+  ['M3', 'David', 'sicher, für Nachrichten', 'Meine Damen und Herren, herzlich willkommen.', 'erzaehlen', 'mittel', 'm', 'ragnar:5+stefan:5', 112, '5565339', {}, 'M3'],
+  ['F3', 'Johanna', 'klar wie im Radio', 'Es ist neunzehn Uhr. Hier sind die Nachrichten.', 'erzaehlen', 'mittel', 'w', 'gillian:5+crln:5^.6', 167, '4665349', {}, 'F3'],
+  ['F5', 'Elisa', 'sanft und warm', 'Ganz ruhig. Atme erst einmal tief durch.', 'frauen', 'jung', 'w', 'tabea:5+rebecca2:5', 211, '2422952', {}, 'F5'],
+  ['F4', 'Vera', 'bestimmt, ausdrucksstark', 'Das machen wir jetzt, und zwar richtig.', 'frauen', 'mittel', 'w', 'crln:5+katharina:5', 186, '4586245', {}, 'F4'],
+  ['F2', 'Mia', 'hell, fröhlich, jung', 'Hey, schön, dass du da bist! Los geht es.', 'frauen', 'jung', 'w', 'julia:5+gaby:5', 229, '1859421', {}, 'F2'],
+  ['nora', 'Nora', 'freundlich, zum Erklären', 'Das ist einfacher, als du denkst. Schau mal.', 'frauen', 'mittel', 'w', 'sonia:5+sabinee:5', 215, '3555735', {}, 'F3*F5@45', { hoehe: .3 }],
+  ['paula', 'Paula', 'jung, lebhaft', 'Das glaubst du mir nie! Hör zu.', 'frauen', 'jung', 'w', 'margot:5+anne:5', 211, '1669432', { tempo: 1.03 }, 'F2*F3@40', { hoehe: -.4, tempo: 1.06, klang: .1, leben: 1.08 }],
   ['sabine', 'Sabine', 'sachlich, erwachsen', 'Der Bericht liegt auf deinem Tisch.', 'frauen', 'mittel', 'w', 'yessy:5+ramona:5', 182, '5453347', {}, 'F1*F3@45', { hoehe: -1, klang: .1, kette: { koerper: .15 } }],
-  ['ida', 'Ida', 'schüchtern, leise', 'Ich wollte nur kurz fragen, ob das geht.', 'frauen', 'jung', 'w', 'elli2:4+tabea:6', 240, '1612721', { tempo: .98, laut: -2 }, 'F5*F2@45', { hoehe: .9, tempo: .97, klang: -.15, laut: -2 }],
+  ['ida', 'Ida', 'schüchtern, leise', 'Ich wollte nur kurz fragen, ob das geht.', 'frauen', 'jung', 'w', 'elli2:4+tabea:6', 229, '1612721', { tempo: .98, laut: -2 }, 'F5*F2@45', { hoehe: .9, tempo: .97, klang: -.15, laut: -2 }],
   ['helene', 'Helene', 'ältere Dame, gütig', 'Komm her, Kind, und trink erst einmal einen Tee.', 'frauen', 'alt', 'w', 'tabea:5+claudia:5^-2~.15', 170, '9332872', { tempo: .94, klang: -.1, kette: { zittern: .1 } }, 'F1*F5@35', { hoehe: -1.8, tempo: .92, klang: -.25 }],
-  ['gerda', 'Gerda', 'ältere Dame, resolut', 'Zu meiner Zeit hätte es das nicht gegeben.', 'frauen', 'alt', 'w', 'ramona:5+bettine:5^-2~.2', 155, '9364353', { tempo: .96, kette: { rau: .1 } }, 'F1*F4@55', { hoehe: -2.8, tempo: .95, klang: .2 }],
-  ['M1', 'Jonas', 'lebhaft, zugewandt', 'Hallo zusammen! Heute zeige ich euch etwas Neues.', 'maenner', 'mittel', 'm', 'bernd:5+claus2:5', 143, '3658543', {}, 'M1'],
-  ['M4', 'Emil', 'weich, jugendlich', 'Warte, ich erkläre dir das kurz. Es ist ganz einfach.', 'maenner', 'jung', 'm', 'lorda2:5+claus:5^1', 170, '1724631', {}, 'M4'],
-  ['M2', 'Konrad', 'tief und ernst', 'Vor langer Zeit stand an dieser Stelle ein Wald.', 'maenner', 'mittel', 'm', 'christian:5+boris:5', 103, '7262364', {}, 'M2'],
-  ['paul', 'Paul', 'freundlich, alltäglich', 'Bringst du auf dem Rückweg Brot mit?', 'maenner', 'mittel', 'm', 'marilianus:5+hans:5', 123, '4445543', {}, 'M1*M5@50', {}],
-  ['felix', 'Felix', 'jung, fröhlich', 'Los, wer zuerst am Wasser ist!', 'maenner', 'jung', 'm', 'claus:5+marilianus:5^1.5~-.2', 172, '1769521', { tempo: 1.03 }, 'M1*M4@45', { hoehe: .9, tempo: 1.05, klang: .15 }],
-  ['simon', 'Simon', 'nachdenklich, sanft', 'Manchmal frage ich mich, wie alles angefangen hat.', 'maenner', 'mittel', 'm', 'markus:5+seito:5', 111, '5312852', { tempo: .97 }, 'M4*M5@30', { hoehe: -1.4, tempo: .93, klang: -.2, kette: { hauch: .12 } }],
-  ['thomas', 'Thomas', 'klar, für Durchsagen', 'Bitte beachten Sie den geänderten Ablauf.', 'maenner', 'mittel', 'm', 'exiles:5+ragnar:5', 128, '4664338', {}, 'M3*M1@35', { hoehe: .5, klang: .3 }],
-  ['viktor', 'Viktor', 'streng, befehlend', 'Niemand verlässt diesen Raum.', 'maenner', 'mittel', 'm', 'rogthey:5+alkahest:5^-1~.15', 108, '6394125', { laut: 1, klang: .1 }, 'M3*M2@45', { hoehe: -1.8, klang: .3, laut: 1 }],
-  ['moritz', 'Moritz', 'Jugendlicher', 'Kein Plan, aber wir kriegen das hin.', 'maenner', 'jung', 'm', 'lorda2:5+hawe:5^2~-.2', 180, '0847421', { tempo: 1.03 }, 'M4*M1@25', { hoehe: 2, tempo: 1.05, klang: .1 }],
-  ['heinrich', 'Heinrich', 'Großvater, brummig', 'Na, dann erzähl mal, was hast du angestellt?', 'maenner', 'alt', 'm', 'kroeger:5+rolf:5^-1~.3', 95, '9133763', { tempo: .92, kette: { rau: .1 } }, 'M2*M5@40', { hoehe: -2, tempo: .89, klang: -.3, kette: { koerper: .4, rau: .12 } }],
-  ['walter', 'Walter', 'älterer Mann, trocken', 'Das habe ich kommen sehen. Wie immer.', 'maenner', 'alt', 'm', 'friedrich2:5+karlsson2:5', 115, '9454354', { tempo: .95, kette: { zittern: .1 } }, 'M3*M5@45', { hoehe: -.8, tempo: .92, klang: .25, kette: { koerper: -.4, rau: .14, zittern: .1 } }],
-  ['lotta', 'Lotta', 'kleines Mädchen', 'Darf ich auch mal? Bitte, bitte!', 'kinder', 'kind', 'w', 'elli:5+julia:5^3~-.5', 300, '0937721', { tempo: 1.02 }, 'F2*F5@30', { hoehe: 4.4, tempo: 1.02 }],
-  ['emma', 'Emma', 'Mädchen, aufgeweckt', 'Ich hab eine Idee, kommt mit!', 'kinder', 'kind', 'w', 'elli2:5+gaby:5^2~-.4', 285, '0859521', { tempo: 1.03 }, 'F2*F3@40', { hoehe: 2.6, tempo: 1.04, klang: .1 }],
-  ['finn', 'Finn', 'kleiner Junge', 'Guck mal, was ich gefunden habe!', 'kinder', 'kind', 'm', 'anne:5+sabinee:5^3~-.4', 265, '0848421', { tempo: 1.03 }, 'F4*F2@40', { hoehe: 3.6, tempo: 1.04, klang: .15 }],
-  ['ben', 'Ben', 'Junge, etwas älter', 'Das schaffe ich schon allein.', 'kinder', 'kind', 'm', 'sabinee:5+claus:5^2.5~-.3', 230, '1746421', { tempo: 1.02 }, 'M4*F2@55', { hoehe: 3, tempo: 1.03 }],
-  ['bruno', 'Bruno', 'Riese', 'Wer klopft da an meine Tür?', 'figuren', 'mittel', 'm', 'christian:5+boris:5^-3.5~.6', 80, '6093341', { tempo: .88, laut: 1, klang: -.2, kette: { bass: 2 } }, 'M2', { hoehe: -4.8, tempo: .84, klang: -.35, laut: 1, kette: { koerper: .7, bass: 2 } }],
-  ['fips', 'Fips', 'Kobold', 'Hihi, mich fängst du nie!', 'figuren', 'jung', 'm', 'claus:5+gaby:5^4~-.6', 260, '0979311', { tempo: 1.08, klang: .2, kette: { rau: .12 } }, 'M1*M4@50', { hoehe: 5.5, tempo: 1.1, klang: .3, leben: 1.08, kette: { koerper: -.6, rau: .15 } }],
-  ['walburga', 'Walburga', 'Hexe', 'Knusper, knusper, wer ist denn da?', 'figuren', 'alt', 'w', 'ramona:5+margot:5^-2~-.2', 170, '9669132', { tempo: .97, klang: .4, kette: { rau: .28, zittern: .2 } }, 'F4*F1@25', { hoehe: -3.6, tempo: .96, klang: .6, kette: { rau: .3, zittern: .2, koerper: -.2 } }],
-  ['schemen', 'Schemen', 'Geist, mit Nachhall', 'Ich war schon hier, bevor ihr kamt.', 'figuren', 'mittel', 'm', 'friedrich:5+seito:5^-1', 105, '6322352', { tempo: .88, klang: -.2, laut: -2, fx: 'h', kette: { hauch: .2 } }, 'M5*M2@50', { hoehe: -1, tempo: .86, klang: -.3, laut: -2, fx: 'h' }],
-  ['robo', 'Robo', 'Roboter', 'Ich habe die Aufgabe berechnet.', 'figuren', 'mittel', 'm', 'ragnar:5+jessika:5', 150, '4650139', { klang: .2, fx: 'b' }, 'M3*F3@50', { tempo: .98, klang: .2, fx: 'b' }],
-  ['funker', 'Leitstelle', 'wie aus dem Funkgerät', 'Hier Leitstelle, bitte kommen.', 'figuren', 'mittel', 'm', 'stefan:5+exiles:5', 122, '4664238', { tempo: 1.03, fx: 'r' }, 'M3*M1@20', { tempo: 1.04, fx: 'r' }]
+  ['gerda', 'Gerda', 'ältere Dame, resolut', 'Zu meiner Zeit hätte es das nicht gegeben.', 'frauen', 'alt', 'w', 'ramona:5+bettine:5^-2~.2', 151, '9364353', { tempo: .96, kette: { rau: .1 } }, 'F1*F4@55', { hoehe: -2.8, tempo: .95, klang: .2 }],
+  ['M1', 'Jonas', 'lebhaft, zugewandt', 'Hallo zusammen! Heute zeige ich euch etwas Neues.', 'maenner', 'mittel', 'm', 'bernd:5+claus2:5', 140, '3658543', {}, 'M1'],
+  ['M4', 'Emil', 'weich, jugendlich', 'Warte, ich erkläre dir das kurz. Es ist ganz einfach.', 'maenner', 'jung', 'm', 'lorda2:5+claus:5^1', 157, '1724631', {}, 'M4'],
+  ['M2', 'Konrad', 'tief und ernst', 'Vor langer Zeit stand an dieser Stelle ein Wald.', 'maenner', 'mittel', 'm', 'christian:5+boris:5', 95, '7262364', {}, 'M2'],
+  ['paul', 'Paul', 'freundlich, alltäglich', 'Bringst du auf dem Rückweg Brot mit?', 'maenner', 'mittel', 'm', 'marilianus:5+hans:5', 125, '4445543', {}, 'M1*M5@50', {}],
+  ['felix', 'Felix', 'jung, fröhlich', 'Los, wer zuerst am Wasser ist!', 'maenner', 'jung', 'm', 'claus:5+marilianus:5^1.5~-.2', 154, '1769521', { tempo: 1.03 }, 'M1*M4@45', { hoehe: .9, tempo: 1.05, klang: .15 }],
+  ['simon', 'Simon', 'nachdenklich, sanft', 'Manchmal frage ich mich, wie alles angefangen hat.', 'maenner', 'mittel', 'm', 'markus:5+seito:5', 120, '5312852', { tempo: .97 }, 'M4*M5@30', { hoehe: -1.4, tempo: .93, klang: -.2, kette: { hauch: .12 } }],
+  ['thomas', 'Thomas', 'klar, für Durchsagen', 'Bitte beachten Sie den geänderten Ablauf.', 'maenner', 'mittel', 'm', 'exiles:5+ragnar:5', 138, '4664338', {}, 'M3*M1@35', { hoehe: .5, klang: .3 }],
+  ['viktor', 'Viktor', 'streng, befehlend', 'Niemand verlässt diesen Raum.', 'maenner', 'mittel', 'm', 'rogthey:5+alkahest:5^-1~.15', 96, '6394125', { laut: 1, klang: .1 }, 'M3*M2@45', { hoehe: -1.8, klang: .3, laut: 1 }],
+  ['moritz', 'Moritz', 'Jugendlicher', 'Kein Plan, aber wir kriegen das hin.', 'maenner', 'jung', 'm', 'lorda2:5+hawe:5^3.2~-.3', 155, '0847421', { tempo: 1.03 }, 'M4*M1@25', { hoehe: 2, tempo: 1.05, klang: .1 }],
+  ['heinrich', 'Heinrich', 'Großvater, brummig', 'Na, dann erzähl mal, was hast du angestellt?', 'maenner', 'alt', 'm', 'kroeger:5+rolf:5^-1~.3', 90, '9133763', { tempo: .92, kette: { rau: .1 } }, 'M2*M5@40', { hoehe: -2, tempo: .89, klang: -.3, kette: { koerper: .4, rau: .12 } }],
+  ['walter', 'Walter', 'älterer Mann, trocken', 'Das habe ich kommen sehen. Wie immer.', 'maenner', 'alt', 'm', 'friedrich2:5+karlsson2:5', 111, '9454354', { tempo: .95, kette: { zittern: .1 } }, 'M3*M5@45', { hoehe: -.8, tempo: .92, klang: .25, kette: { koerper: -.4, rau: .14, zittern: .1 } }],
+  ['lotta', 'Lotta', 'kleines Mädchen', 'Darf ich auch mal? Bitte, bitte!', 'kinder', 'kind', 'w', 'elli:5+julia:5^3~-.5', 286, '0937721', { tempo: 1.02 }, 'F2*F5@30', { hoehe: 4.4, tempo: 1.02 }],
+  ['emma', 'Emma', 'Mädchen, aufgeweckt', 'Ich hab eine Idee, kommt mit!', 'kinder', 'kind', 'w', 'elli2:5+gaby:5^2~-.4', 250, '0859521', { tempo: 1.03 }, 'F2*F3@40', { hoehe: 2.6, tempo: 1.04, klang: .1 }],
+  ['finn', 'Finn', 'kleiner Junge', 'Guck mal, was ich gefunden habe!', 'kinder', 'kind', 'm', 'anne:5+sabinee:5^3~-.4', 250, '0848421', { tempo: 1.03 }, 'F4*F2@40', { hoehe: 3.6, tempo: 1.04, klang: .15 }],
+  ['ben', 'Ben', 'Junge, etwas älter', 'Das schaffe ich schon allein.', 'kinder', 'kind', 'm', 'sabinee:5+claus:5^2.5~-.3', 200, '1746421', { tempo: 1.02 }, 'M4*F2@55', { hoehe: 3, tempo: 1.03 }],
+  ['bruno', 'Bruno', 'Riese', 'Wer klopft da an meine Tür?', 'figuren', 'mittel', 'm', 'christian:5+boris:5^-3.5~.6', 71, '6093341', { tempo: .88, laut: 1, klang: -.2, kette: { bass: 2 } }, 'M2', { hoehe: -4.8, tempo: .84, klang: -.35, laut: 1, kette: { koerper: .7, bass: 2 } }],
+  ['fips', 'Fips', 'Kobold', 'Hihi, mich fängst du nie!', 'figuren', 'jung', 'm', 'claus:5+gaby:5^4~-.6', 222, '0979311', { tempo: 1.08, klang: .2, kette: { rau: .12 } }, 'M1*M4@50', { hoehe: 5.5, tempo: 1.1, klang: .3, leben: 1.08, kette: { koerper: -.6, rau: .15 } }],
+  ['walburga', 'Walburga', 'Hexe', 'Knusper, knusper, wer ist denn da?', 'figuren', 'alt', 'w', 'ramona:5+margot:5^-2~-.2', 185, '9669132', { tempo: .97, klang: .4, kette: { rau: .28, zittern: .2 } }, 'F4*F1@25', { hoehe: -3.6, tempo: .96, klang: .6, kette: { rau: .3, zittern: .2, koerper: -.2 } }],
+  ['schemen', 'Schemen', 'Geist, mit Nachhall', 'Ich war schon hier, bevor ihr kamt.', 'figuren', 'mittel', 'm', 'friedrich:5+seito:5^-1', 110, '6322352', { tempo: .88, klang: -.2, laut: -2, fx: 'h', kette: { hauch: .2 } }, 'M5*M2@50', { hoehe: -1, tempo: .86, klang: -.3, laut: -2, fx: 'h' }],
+  ['robo', 'Robo', 'Roboter', 'Ich habe die Aufgabe berechnet.', 'figuren', 'mittel', 'm', 'ragnar:5+jessika:5', 154, '4650139', { klang: .2, fx: 'b' }, 'M3*F3@50', { tempo: .98, klang: .2, fx: 'b' }],
+  ['funker', 'Leitstelle', 'wie aus dem Funkgerät', 'Hier Leitstelle, bitte kommen.', 'figuren', 'mittel', 'm', 'stefan:5+exiles:5', 121, '4664238', { tempo: 1.03, fx: 'r' }, 'M3*M1@20', { tempo: 1.04, fx: 'r' }]
 ];
 export const FERTIG = LISTE.map(([id, name, wie, probe, gruppe, alter, g, rezept, hz, wesen, reg, leicht, leichtReg]) => ({ id, name, wie, probe, gruppe, alter, g, art: 'fertig', rezept, hz, wesen: [...wesen].map(x => x / 9), reg: reg || {}, leicht: { id: leicht, reg: leichtReg || {} } }));
 const EINHEIT = Object.fromEntries(FERTIG.map(s => [s.id, s])), GRUND = { F1: 175, F2: 211, F3: 184, F4: 194, F5: 177, M1: 128, M2: 91, M3: 106, M4: 135, M5: 92 };
@@ -71,7 +71,7 @@ export const artFuer = (s, sprache = 'de') => modell === 'qwen' && QWEN_SPRACHEN
 export function hertz(id, hoehe = 0, qwen = istQwen()) { const { teile } = gewichte(id); if (!teile.length || teile.some(([a]) => !EINHEIT[a])) return null; return mittel(teile, a => { const s = EINHEIT[a]; return qwen ? s.hz : mittel(gewichte(s.leicht.id).teile, g => GRUND[g]) * 2 ** ((s.leicht.reg.hoehe || 0) / 12); }) * 2 ** (hoehe / 12); }
 /* Qwen ahmt ein Vorbild nach. Rezept, Höhe und Körpergröße stecken schon im Vorbild und damit im Namen, alles andere kommt danach auf den Ton.
    Ändern sich Rezepte, muss VORBILD hochgezählt werden, sonst gelten die alten Vorbilder auf den Geräten weiter. */
-export const VORBILD = 'h3'; const vorbildId = s => { const r = s.reg || {}; return s.art === 'eigen' ? s.id : [motorId(s), ...(s.art === 'fertig' ? [0, 0, 0] : [r.hoehe || 0, r.kette?.koerper || 0, r.natur ? 1 : 0]), VORBILD].map((x, i) => i && i < 4 ? rund(x) : x).join('~'); };
+export const VORBILD = 'h4'; const vorbildId = s => { const r = s.reg || {}; return s.art === 'eigen' ? s.id : [motorId(s), ...(s.art === 'fertig' ? [0, 0, 0] : [r.hoehe || 0, r.kette?.koerper || 0, r.natur ? 1 : 0]), VORBILD].map((x, i) => i && i < 4 ? rund(x) : x).join('~'); };
 /* Was hinter dem Namen steckt: Zutaten mit Anteil und Rezept, danach die gemeinsame Verschiebung */
 export function vorbildPlan(id) { const [m, hoehe, koerper, natur] = id.split('~'); return { teile: gewichte(m).teile.map(([k, anteil]) => ({ anteil, rezept: (EINHEIT[k] || EINHEIT.F1).rezept })), hoehe: Number(hoehe) || 0, koerper: Number(koerper) || 0, natur: natur === '1' }; }
 /* Was der Motor wissen muss, um mit dieser Stimme zu sprechen. d ist der Ausdruck aus der Regie. */
