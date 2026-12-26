@@ -1,16 +1,16 @@
 /* Wortlaut: Start, Menü und Modus. Jede Seite hat ihre eigene Datei in teile/, gerechnet wird in motor/. */
-import { schluessel, wegMit, alle } from './teile/lager.js?v=p205924';
-import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=p205924';
-import { belegt } from './teile/motoren.js?v=p205924';
-import { $, frage } from './teile/helfer.js?v=p205924';
-import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=p205924';
-import { blattAn, oeffneBlatt, wechsle } from './teile/blatt.js?v=p205924';
-import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=p205924';
-import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=p205924';
-import { klonenAn, zeigeKlon, klonVerlassen, klonRechnet } from './teile/klonen.js?v=p205924';
-import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=p205924';
-import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=p205924';
-import { sicherungAn } from './teile/sicherung.js?v=p205924';
+import { schluessel, wegMit, alle } from './teile/lager.js?v=p210606';
+import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=p210606';
+import { belegt } from './teile/motoren.js?v=p210606';
+import { $, frage } from './teile/helfer.js?v=p210606';
+import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=p210606';
+import { blattAn, oeffneBlatt, wechsle } from './teile/blatt.js?v=p210606';
+import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=p210606';
+import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=p210606';
+import { klonenAn, zeigeKlon, klonVerlassen, klonRechnet } from './teile/klonen.js?v=p210606';
+import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=p210606';
+import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=p210606';
+import { sicherungAn } from './teile/sicherung.js?v=p210606';
 
 const SEITEN = { sprechen: 'sprechen', stuecke: 'stuecke', stueck: 'stuecke', stimmen: 'stimmen', bauen: 'stimmen', klonen: 'stimmen', aufnahmen: 'aufnahmen' };
 let vorher = null;

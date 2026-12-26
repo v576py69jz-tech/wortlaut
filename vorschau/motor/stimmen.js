@@ -2,7 +2,7 @@
    Mit Qwen entsteht jede fertige Stimme aus echten Hörbuchaufnahmen (quellen.js), das Rezept steht jeweils dahinter.
    Im leichten Modell spricht an ihrer Stelle eine passende Mischung der zehn Grundstimmen von Supertonic.
    Eine gebaute Stimme mischt bis zu vier fertige und verschiebt Höhe, Tempo und Klang. beschreibe() macht aus Worten so eine Stimme. */
-import { mischeKette } from './klang.js?v=p205924';
+import { mischeKette } from './klang.js?v=p210606';
 /* Kürzel, Name, Klang, Hörprobe, Gruppe, Alter, Geschlecht,
    Rezept für Qwen, Grundton in Hertz (gemessen), Wesen von 0 bis 9 (alt, hell, kräftig, lebhaft, warm, erzählend, sachlich), Regler,
    leichtes Modell: Grundstimmen und Regler */
@@ -20,15 +20,15 @@ const LISTE = [
   ['karl', 'Karl', 'trocken, für Krimis', 'Um halb drei klingelte das Telefon. Niemand war dran.', 'erzaehlen', 'mittel', 'm', 'alkahest:5+schrm:5', 103, '5454374', {}, 'M3*M5@40', { hoehe: -.5, klang: .1 }],
   ['marit', 'Marit', 'kühl, für Spannung', 'Die Tür war offen. Sie war sich sicher, dass sie abgeschlossen hatte.', 'erzaehlen', 'mittel', 'w', 'eva:5+claudia:5', 168, '4353275', {}, 'F4*F1@50', { hoehe: -1.2, tempo: .97 }],
   ['M3', 'David', 'sicher, für Nachrichten', 'Meine Damen und Herren, herzlich willkommen.', 'erzaehlen', 'mittel', 'm', 'ragnar:5+stefan:5', 113, '5565339', {}, 'M3'],
-  ['F3', 'Johanna', 'klar wie im Radio', 'Es ist neunzehn Uhr. Hier sind die Nachrichten.', 'erzaehlen', 'mittel', 'w', 'jessika:5+yessy:5^.6', 192, '4665349', {}, 'F3'],
+  ['F3', 'Johanna', 'klar wie im Radio', 'Es ist neunzehn Uhr. Hier sind die Nachrichten.', 'erzaehlen', 'mittel', 'w', 'gillian:5+crln:5^.6', 188, '4665349', {}, 'F3'],
   ['F5', 'Elisa', 'sanft und warm', 'Ganz ruhig. Atme erst einmal tief durch.', 'frauen', 'jung', 'w', 'tabea:5+rebecca2:5', 205, '2422952', {}, 'F5'],
   ['F4', 'Vera', 'bestimmt, ausdrucksstark', 'Das machen wir jetzt, und zwar richtig.', 'frauen', 'mittel', 'w', 'crln:5+katharina:5', 185, '4586245', {}, 'F4'],
   ['F2', 'Mia', 'hell, fröhlich, jung', 'Hey, schön, dass du da bist! Los geht es.', 'frauen', 'jung', 'w', 'julia:5+gaby:5', 235, '1859421', {}, 'F2'],
-  ['nora', 'Nora', 'freundlich, zum Erklären', 'Das ist einfacher, als du denkst. Schau mal.', 'frauen', 'mittel', 'w', 'sonia:5+jessika:5', 195, '3555735', {}, 'F3*F5@45', { hoehe: .3 }],
+  ['nora', 'Nora', 'freundlich, zum Erklären', 'Das ist einfacher, als du denkst. Schau mal.', 'frauen', 'mittel', 'w', 'sonia:5+sabinee:5', 205, '3555735', {}, 'F3*F5@45', { hoehe: .3 }],
   ['paula', 'Paula', 'jung, lebhaft', 'Das glaubst du mir nie! Hör zu.', 'frauen', 'jung', 'w', 'margot:5+anne:5', 230, '1669432', { tempo: 1.03 }, 'F2*F3@40', { hoehe: -.4, tempo: 1.06, klang: .1, leben: 1.08 }],
   ['sabine', 'Sabine', 'sachlich, erwachsen', 'Der Bericht liegt auf deinem Tisch.', 'frauen', 'mittel', 'w', 'yessy:5+ramona:5', 182, '5453347', {}, 'F1*F3@45', { hoehe: -1, klang: .1, kette: { koerper: .15 } }],
   ['ida', 'Ida', 'schüchtern, leise', 'Ich wollte nur kurz fragen, ob das geht.', 'frauen', 'jung', 'w', 'elli2:4+tabea:6', 240, '1612721', { tempo: .98, laut: -2 }, 'F5*F2@45', { hoehe: .9, tempo: .97, klang: -.15, laut: -2 }],
-  ['helene', 'Helene', 'ältere Dame, gütig', 'Komm her, Kind, und trink erst einmal einen Tee.', 'frauen', 'alt', 'w', 'hokuspokus2:5+eva:5^-1.5~.1', 172, '9332872', { tempo: .94, klang: -.1, kette: { zittern: .1 } }, 'F1*F5@35', { hoehe: -1.8, tempo: .92, klang: -.25 }],
+  ['helene', 'Helene', 'ältere Dame, gütig', 'Komm her, Kind, und trink erst einmal einen Tee.', 'frauen', 'alt', 'w', 'tabea:5+claudia:5^-2~.15', 170, '9332872', { tempo: .94, klang: -.1, kette: { zittern: .1 } }, 'F1*F5@35', { hoehe: -1.8, tempo: .92, klang: -.25 }],
   ['gerda', 'Gerda', 'ältere Dame, resolut', 'Zu meiner Zeit hätte es das nicht gegeben.', 'frauen', 'alt', 'w', 'ramona:5+bettine:5^-2~.2', 155, '9364353', { tempo: .96, kette: { rau: .1 } }, 'F1*F4@55', { hoehe: -2.8, tempo: .95, klang: .2 }],
   ['M1', 'Jonas', 'lebhaft, zugewandt', 'Hallo zusammen! Heute zeige ich euch etwas Neues.', 'maenner', 'mittel', 'm', 'bernd:5+claus2:5', 143, '3658543', {}, 'M1'],
   ['M4', 'Emil', 'weich, jugendlich', 'Warte, ich erkläre dir das kurz. Es ist ganz einfach.', 'maenner', 'jung', 'm', 'lorda2:5+claus:5^1', 170, '1724631', {}, 'M4'],
@@ -71,7 +71,7 @@ export const artFuer = (s, sprache = 'de') => modell === 'qwen' && QWEN_SPRACHEN
 export function hertz(id, hoehe = 0, qwen = istQwen()) { const { teile } = gewichte(id); if (!teile.length || teile.some(([a]) => !EINHEIT[a])) return null; return mittel(teile, a => { const s = EINHEIT[a]; return qwen ? s.hz : mittel(gewichte(s.leicht.id).teile, g => GRUND[g]) * 2 ** ((s.leicht.reg.hoehe || 0) / 12); }) * 2 ** (hoehe / 12); }
 /* Qwen ahmt ein Vorbild nach. Rezept, Höhe und Körpergröße stecken schon im Vorbild und damit im Namen, alles andere kommt danach auf den Ton.
    Ändern sich Rezepte, muss VORBILD hochgezählt werden, sonst gelten die alten Vorbilder auf den Geräten weiter. */
-export const VORBILD = 'h2'; const vorbildId = s => { const r = s.reg || {}; return s.art === 'eigen' ? s.id : [motorId(s), ...(s.art === 'fertig' ? [0, 0, 0] : [r.hoehe || 0, r.kette?.koerper || 0, r.natur ? 1 : 0]), VORBILD].map((x, i) => i && i < 4 ? rund(x) : x).join('~'); };
+export const VORBILD = 'h3'; const vorbildId = s => { const r = s.reg || {}; return s.art === 'eigen' ? s.id : [motorId(s), ...(s.art === 'fertig' ? [0, 0, 0] : [r.hoehe || 0, r.kette?.koerper || 0, r.natur ? 1 : 0]), VORBILD].map((x, i) => i && i < 4 ? rund(x) : x).join('~'); };
 /* Was hinter dem Namen steckt: Zutaten mit Anteil und Rezept, danach die gemeinsame Verschiebung */
 export function vorbildPlan(id) { const [m, hoehe, koerper, natur] = id.split('~'); return { teile: gewichte(m).teile.map(([k, anteil]) => ({ anteil, rezept: (EINHEIT[k] || EINHEIT.F1).rezept })), hoehe: Number(hoehe) || 0, koerper: Number(koerper) || 0, natur: natur === '1' }; }
 /* Was der Motor wissen muss, um mit dieser Stimme zu sprechen. d ist der Ausdruck aus der Regie. */

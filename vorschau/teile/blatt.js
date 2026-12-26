@@ -1,13 +1,13 @@
 /* Feineinstellung (nur im Modus Erweitert): gilt für den Text oder für das geöffnete Stück */
-import * as lager from './lager.js?v=p205924';
-import { belegt, wegwerfen } from '../motor/laden.js?v=p205924';
-import { leseAussprache } from '../motor/text.js?v=p205924';
-import { fuerMotor, istQwen, stelleModell, QWEN_SPRACHEN } from '../motor/stimmen.js?v=p205924';
-import { beende } from './motoren.js?v=p205924';
-import { vertoner } from './vertoner.js?v=p205924';
-import { z, kern, merken, pruefeModelle, hoer, stimme, spieler } from './kern.js?v=p205924';
-import { fach, kettenRegler, kettenText, kacheln } from './pult.js?v=p205924';
-import { $, el, komma, gross, reihe, frage, knopf, regler, auswahl, haken, melde } from './helfer.js?v=p205924';
+import * as lager from './lager.js?v=p210606';
+import { belegt, wegwerfen } from '../motor/laden.js?v=p210606';
+import { leseAussprache } from '../motor/text.js?v=p210606';
+import { fuerMotor, istQwen, stelleModell, QWEN_SPRACHEN } from '../motor/stimmen.js?v=p210606';
+import { beende } from './motoren.js?v=p210606';
+import { vertoner } from './vertoner.js?v=p210606';
+import { z, kern, merken, pruefeModelle, hoer, stimme, spieler } from './kern.js?v=p210606';
+import { fach, kettenRegler, kettenText, kacheln } from './pult.js?v=p210606';
+import { $, el, komma, gross, reihe, frage, knopf, regler, auswahl, haken, melde } from './helfer.js?v=p210606';
 
 export const SPRACHEN = { de: 'Deutsch', en: 'Englisch', fr: 'Französisch', es: 'Spanisch', it: 'Italienisch', pt: 'Portugiesisch', nl: 'Niederländisch', pl: 'Polnisch', cs: 'Tschechisch', da: 'Dänisch', sv: 'Schwedisch', fi: 'Finnisch', et: 'Estnisch', lv: 'Lettisch', lt: 'Litauisch', hu: 'Ungarisch', ro: 'Rumänisch', bg: 'Bulgarisch', hr: 'Kroatisch', sl: 'Slowenisch', sk: 'Slowakisch', el: 'Griechisch', tr: 'Türkisch', ru: 'Russisch', uk: 'Ukrainisch', ar: 'Arabisch', hi: 'Hindi', id: 'Indonesisch', vi: 'Vietnamesisch', ja: 'Japanisch', ko: 'Koreanisch' };
 const VORLAGEN = [['Standard', {}], ['Hörbuch', { tempo: .95, pauseSatz: .45, pauseAbsatz: 1.2, leben: .95, kette: { bass: 1.5, dichte: .25 } }], ['Podcast', { tempo: 1.05, pauseSatz: .2, pauseAbsatz: .5, ziel: -16, kette: { mitte: 1.5, dichte: .5 } }], ['Andacht', { tempo: .9, pauseSatz: .7, pauseAbsatz: 1.7, leben: .9, kette: { raum: .12 } }], ['Kinderbuch', { tempo: .95, pauseSatz: .5, pauseAbsatz: 1.2, leben: 1.08, regie: 1.3 }], ['Durchsage', { tempo: .9, pauseSatz: .6, kette: { mitte: 3, dichte: .6, raum: .2 } }], ['Lernen', { tempo: .8, pauseSatz: 1.2, pauseAbsatz: 2 }]];
