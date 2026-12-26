@@ -1,8 +1,8 @@
 /* Feineinstellung (nur im Modus Erweitert): gilt für den Text oder für das geöffnete Stück */
-import * as lager from './lager.js?v=20261226-144915';
-import { belegt, wegwerfen } from '../motor/laden.js?v=20261226-144915';
-import { z, kern, merken, pruefeModelle } from './kern.js?v=20261226-144915';
-import { $, el, komma, mb, frage } from './helfer.js?v=20261226-144915';
+import * as lager from './lager.js?v=20261226-145103';
+import { belegt, wegwerfen } from '../motor/laden.js?v=20261226-145103';
+import { z, kern, merken, pruefeModelle } from './kern.js?v=20261226-145103';
+import { $, el, komma, mb, frage } from './helfer.js?v=20261226-145103';
 
 export const SPRACHEN = { de: 'Deutsch', en: 'Englisch', fr: 'Französisch', es: 'Spanisch', it: 'Italienisch', pt: 'Portugiesisch', nl: 'Niederländisch', pl: 'Polnisch', cs: 'Tschechisch', da: 'Dänisch', sv: 'Schwedisch', fi: 'Finnisch', et: 'Estnisch', lv: 'Lettisch', lt: 'Litauisch', hu: 'Ungarisch', ro: 'Rumänisch', bg: 'Bulgarisch', hr: 'Kroatisch', sl: 'Slowenisch', sk: 'Slowakisch', el: 'Griechisch', tr: 'Türkisch', ru: 'Russisch', uk: 'Ukrainisch', ar: 'Arabisch', hi: 'Hindi', id: 'Indonesisch', vi: 'Vietnamesisch', ja: 'Japanisch', ko: 'Koreanisch' };
 const sek = v => v ? komma(v, 2) + ' Sekunden' : 'keine', REGLER = { tempo: v => v === 1 ? 'Normal' : komma(v, 2) + '-fach', pauseSatz: sek, pauseWechsel: sek, pauseAbsatz: sek };

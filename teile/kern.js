@@ -1,11 +1,11 @@
 /* Gemeinsamer Stand der Oberfläche: Einstellungen, Stimmen, Abspieler. Jede Seite greift hierauf zu. */
-import { FERTIG, fuerMotor, sprache } from '../motor/stimmen.js?v=20261226-144915';
-import { PAKETE, fehlt, groesse } from '../motor/laden.js?v=20261226-144915';
-import { kennung } from '../motor/stueck.js?v=20261226-144915';
-import * as lager from './lager.js?v=20261226-144915';
-import { Klang, Spieler } from './spieler.js?v=20261226-144915';
-import { sicher, vorrang, belegt, abbrechen, platzFuer } from './motoren.js?v=20261226-144915';
-import { RATE, mb, melde, frage, wach, deute } from './helfer.js?v=20261226-144915';
+import { FERTIG, fuerMotor, sprache } from '../motor/stimmen.js?v=20261226-145103';
+import { PAKETE, fehlt, groesse } from '../motor/laden.js?v=20261226-145103';
+import { kennung } from '../motor/stueck.js?v=20261226-145103';
+import * as lager from './lager.js?v=20261226-145103';
+import { Klang, Spieler } from './spieler.js?v=20261226-145103';
+import { sicher, vorrang, belegt, abbrechen, platzFuer } from './motoren.js?v=20261226-145103';
+import { RATE, mb, melde, frage, wach, deute } from './helfer.js?v=20261226-145103';
 
 export const z = lager.merke(), spieler = new Spieler(), kern = { eigene: [], fehlend: { fertig: 0, eigen: 0, klonen: 0 }, quelle: null, rechnet: null, band: null, sag: null };
 export const merken = () => lager.sichere(z);

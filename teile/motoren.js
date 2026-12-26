@@ -9,7 +9,7 @@ export const istApfel = APFEL;
 export function beende(art) { for (const a of art ? [art] : Object.keys(arbeiter)) { const x = arbeiter[a]; if (!x) continue; delete arbeiter[a]; x.w.terminate(); for (const f of [...x.offen.values()]) f({ art: 'abgebrochen' }); } }
 function hol(art) {
   if (!arbeiter[art]) {
-    const w = new Worker(new URL('../motor/arbeiter.js?v=20261226-144915&motor=' + art + '&kerne=' + fest, import.meta.url), { type: 'module', name: 'wortlaut-' + art }); const a = arbeiter[art] = { w, offen: new Map() };
+    const w = new Worker(new URL('../motor/arbeiter.js?v=20261226-145103&motor=' + art + '&kerne=' + fest, import.meta.url), { type: 'module', name: 'wortlaut-' + art }); const a = arbeiter[art] = { w, offen: new Map() };
     w.onmessage = ({ data }) => a.offen.get(data.id)?.(data);
     w.onerror = e => { e.preventDefault?.(); for (const f of [...a.offen.values()]) f({ art: 'fehler', name: 'ArbeiterFehler', text: e.message || 'Der Rechenteil ist abgestürzt' }); beende(art); };
   }
@@ -51,7 +51,7 @@ const helfer = {}; function hilf(datei, art, m, transfer) {
   const w = helfer[datei] ||= new Worker(new URL(datei, import.meta.url), art ? { type: art } : undefined), id = ++nr;
   return new Promise((ja, nein) => { const zu = () => { w.removeEventListener('message', h); w.removeEventListener('error', f); }, h = ({ data }) => { if (data.id !== id) return; zu(); data.blob ? ja(data.blob) : nein(new Error(data.fehler)); }, f = e => { zu(); delete helfer[datei]; w.terminate(); nein(new Error(e.message || 'Helfer abgestürzt')); }; w.addEventListener('message', h); w.addEventListener('error', f); w.postMessage({ ...m, id }, transfer || []); });
 }
-const MP3 = '../motor/mp3.js?v=20261226-144915', PULT = '../motor/pult.js?v=20261226-144915';
+const MP3 = '../motor/mp3.js?v=20261226-145103', PULT = '../motor/pult.js?v=20261226-145103';
 export function alsMp3(x16, rate, titel) { const k = x16.slice(); return hilf(MP3, null, { x: k, rate, titel }, [k.buffer]); }
 /* Ein Sprechstück als MP3-Bilder ohne Kopf: { b: Bytes, n: Zahl der Bilder } */
 export const mp3Teil = (x16, rate) => hilf(MP3, null, { x: x16, rate, teil: true }, [x16.buffer]);
