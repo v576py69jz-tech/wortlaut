@@ -2,7 +2,7 @@
    Mit Qwen entsteht jede fertige Stimme aus echten Hörbuchaufnahmen (quellen.js), das Rezept steht jeweils dahinter.
    Im leichten Modell spricht an ihrer Stelle eine passende Mischung der zehn Grundstimmen von Supertonic.
    Eine gebaute Stimme mischt bis zu vier fertige und verschiebt Höhe, Tempo und Klang. beschreibe() macht aus Worten so eine Stimme. */
-import { mischeKette } from './klang.js?v=p205425';
+import { mischeKette } from './klang.js?v=p205924';
 /* Kürzel, Name, Klang, Hörprobe, Gruppe, Alter, Geschlecht,
    Rezept für Qwen, Grundton in Hertz (gemessen), Wesen von 0 bis 9 (alt, hell, kräftig, lebhaft, warm, erzählend, sachlich), Regler,
    leichtes Modell: Grundstimmen und Regler */
@@ -14,13 +14,13 @@ const LISTE = [
   ['justus', 'Justus', 'lebhaft, für Abenteuer', 'Das Boot kippte, und im nächsten Moment war überall Wasser!', 'erzaehlen', 'mittel', 'm', 'wolfgang:5+stefan:5', 129, '3578583', {}, 'M1*M5@35', { hoehe: .3, tempo: 1.02, leben: 1.05 }],
   ['luise', 'Luise', 'klar und ruhig, passt fast immer', 'Am Morgen lag der See da wie ein Spiegel.', 'erzaehlen', 'mittel', 'w', 'salto:5+rebecca:5', 180, '4444685', {}, 'F5*F1@45', { hoehe: -.5, tempo: .97 }],
   ['georg', 'Georg', 'sehr tief, für Dokus', 'Tief unter dem Eis beginnt eine andere Welt.', 'erzaehlen', 'mittel', 'm', 'boris:5+capybara:5', 92, '6153476', {}, 'M2*M3@40', { tempo: .96, klang: -.1 }],
-  ['frieda', 'Frieda', 'herzlich, für Märchen', 'Und als sie nicht gestorben sind, dann leben sie noch heute.', 'erzaehlen', 'mittel', 'w', 'bettine:5+hokuspokus2:5', 185, '5447892', {}, 'F5*F4@30', { hoehe: -.3 }],
+  ['frieda', 'Frieda', 'herzlich, für Märchen', 'Und als sie nicht gestorben sind, dann leben sie noch heute.', 'erzaehlen', 'mittel', 'w', 'sonia:5+hokuspokus2:5', 200, '5447892', {}, 'F5*F4@30', { hoehe: -.3 }],
   ['richard', 'Richard', 'würdevoll, für Klassiker', 'Man schrieb das Jahr achtzehnhundertzwölf, und der Krieg war fern.', 'erzaehlen', 'mittel', 'm', 'rolf:5+seito2:5', 110, '7243684', {}, 'M2*M3@50', { hoehe: -1, tempo: .93 }],
   ['hanna', 'Hanna', 'lebendig, für Kinderbücher', 'Der kleine Bär schaute nach links. Dann schaute er nach rechts. Nichts!', 'erzaehlen', 'mittel', 'w', 'alice:5+sowasvon:5', 195, '3658783', {}, 'F2*F1@45', { hoehe: .3, tempo: 1.02, leben: 1.05 }],
   ['karl', 'Karl', 'trocken, für Krimis', 'Um halb drei klingelte das Telefon. Niemand war dran.', 'erzaehlen', 'mittel', 'm', 'alkahest:5+schrm:5', 103, '5454374', {}, 'M3*M5@40', { hoehe: -.5, klang: .1 }],
   ['marit', 'Marit', 'kühl, für Spannung', 'Die Tür war offen. Sie war sich sicher, dass sie abgeschlossen hatte.', 'erzaehlen', 'mittel', 'w', 'eva:5+claudia:5', 168, '4353275', {}, 'F4*F1@50', { hoehe: -1.2, tempo: .97 }],
   ['M3', 'David', 'sicher, für Nachrichten', 'Meine Damen und Herren, herzlich willkommen.', 'erzaehlen', 'mittel', 'm', 'ragnar:5+stefan:5', 113, '5565339', {}, 'M3'],
-  ['F3', 'Johanna', 'klar wie im Radio', 'Es ist neunzehn Uhr. Hier sind die Nachrichten.', 'erzaehlen', 'mittel', 'w', 'jessika:5+gillian:5', 182, '4665349', {}, 'F3'],
+  ['F3', 'Johanna', 'klar wie im Radio', 'Es ist neunzehn Uhr. Hier sind die Nachrichten.', 'erzaehlen', 'mittel', 'w', 'jessika:5+yessy:5^.6', 192, '4665349', {}, 'F3'],
   ['F5', 'Elisa', 'sanft und warm', 'Ganz ruhig. Atme erst einmal tief durch.', 'frauen', 'jung', 'w', 'tabea:5+rebecca2:5', 205, '2422952', {}, 'F5'],
   ['F4', 'Vera', 'bestimmt, ausdrucksstark', 'Das machen wir jetzt, und zwar richtig.', 'frauen', 'mittel', 'w', 'crln:5+katharina:5', 185, '4586245', {}, 'F4'],
   ['F2', 'Mia', 'hell, fröhlich, jung', 'Hey, schön, dass du da bist! Los geht es.', 'frauen', 'jung', 'w', 'julia:5+gaby:5', 235, '1859421', {}, 'F2'],
@@ -71,7 +71,7 @@ export const artFuer = (s, sprache = 'de') => modell === 'qwen' && QWEN_SPRACHEN
 export function hertz(id, hoehe = 0, qwen = istQwen()) { const { teile } = gewichte(id); if (!teile.length || teile.some(([a]) => !EINHEIT[a])) return null; return mittel(teile, a => { const s = EINHEIT[a]; return qwen ? s.hz : mittel(gewichte(s.leicht.id).teile, g => GRUND[g]) * 2 ** ((s.leicht.reg.hoehe || 0) / 12); }) * 2 ** (hoehe / 12); }
 /* Qwen ahmt ein Vorbild nach. Rezept, Höhe und Körpergröße stecken schon im Vorbild und damit im Namen, alles andere kommt danach auf den Ton.
    Ändern sich Rezepte, muss VORBILD hochgezählt werden, sonst gelten die alten Vorbilder auf den Geräten weiter. */
-export const VORBILD = 'h1'; const vorbildId = s => { const r = s.reg || {}; return s.art === 'eigen' ? s.id : [motorId(s), ...(s.art === 'fertig' ? [0, 0, 0] : [r.hoehe || 0, r.kette?.koerper || 0, r.natur ? 1 : 0]), VORBILD].map((x, i) => i && i < 4 ? rund(x) : x).join('~'); };
+export const VORBILD = 'h2'; const vorbildId = s => { const r = s.reg || {}; return s.art === 'eigen' ? s.id : [motorId(s), ...(s.art === 'fertig' ? [0, 0, 0] : [r.hoehe || 0, r.kette?.koerper || 0, r.natur ? 1 : 0]), VORBILD].map((x, i) => i && i < 4 ? rund(x) : x).join('~'); };
 /* Was hinter dem Namen steckt: Zutaten mit Anteil und Rezept, danach die gemeinsame Verschiebung */
 export function vorbildPlan(id) { const [m, hoehe, koerper, natur] = id.split('~'); return { teile: gewichte(m).teile.map(([k, anteil]) => ({ anteil, rezept: (EINHEIT[k] || EINHEIT.F1).rezept })), hoehe: Number(hoehe) || 0, koerper: Number(koerper) || 0, natur: natur === '1' }; }
 /* Was der Motor wissen muss, um mit dieser Stimme zu sprechen. d ist der Ausdruck aus der Regie. */

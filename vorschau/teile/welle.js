@@ -1,5 +1,5 @@
 /* Alles, was gezeichnet wird: Klangwelle, Stimmbild, Szenenband. Und Flächen, an denen man ziehen kann. */
-import { RATE, css } from './helfer.js?v=p205425';
+import { RATE, css } from './helfer.js?v=p205924';
 
 const ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Bringt die Zeichenfläche auf die Auflösung des Bildschirms */
