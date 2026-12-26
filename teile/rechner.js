@@ -2,8 +2,8 @@
    Die Freigabe für mehrere Kerne kommt bei Wortlaut über den Service Worker, weil GitHub Pages die nötigen Kopfzeilen nicht schickt.
    Safari lässt einen Arbeiter aber manchmal am Service Worker vorbei laden und lehnt dann wortlos ab, was er nachlädt.
    Deshalb holt die Seite alle Bausteine und gibt sie den Arbeitern fertig verpackt mit. */
-import { RAYON_ERROR, RAYON_INIT, RAYON_READY } from '../../fremd/qwen/protocol.js';
-export { SPAWN_COMPUTE } from '../../fremd/qwen/protocol.js';
+import { RAYON_ERROR, RAYON_INIT, RAYON_READY } from '../fremd/qwen/protocol.js';
+export { SPAWN_COMPUTE } from '../fremd/qwen/protocol.js';
 
 const kisten = new Map(), IMPORT = /^(import\b[^'";\n]*?from\s*|import\s*|importScripts\()(['"])(\.[^'"]+)\2/gm;
 /* Ein Baustein samt allem, was er einbindet, als Adresse im Arbeitsspeicher. selbst: Er darf seine eigene Adresse kennen, weil er damit Helfer startet */
@@ -20,7 +20,7 @@ export function packe(url, selbst) {
 /* Einen Arbeiter starten. Geht das Verpacken nicht, lädt er seine Bausteine wie üblich selbst */
 export async function neuerArbeiter(url, felder, art = 'module') {
   let start = new URL(url, import.meta.url).href; const f = { ...felder };
-  try { const [a, ort, helfer] = await Promise.all([packe(url), f.motor && f.motor !== 'qwen' && packe('../../fremd/ort/ort-wasm-simd-threaded.mjs', true), f.motor === 'qwen' && packe('../../fremd/qwen/thread-host.js', true)]); start = a; if (ort) f.ort = ort; if (helfer) f.helfer = helfer; } catch (e) { console.warn('Arbeiter lädt selbst nach:', e); }
+  try { const [a, ort, helfer] = await Promise.all([packe(url), f.motor && f.motor !== 'qwen' && packe('../fremd/ort/ort-wasm-simd-threaded.mjs', true), f.motor === 'qwen' && packe('../fremd/qwen/thread-host.js', true)]); start = a; if (ort) f.ort = ort; if (helfer) f.helfer = helfer; } catch (e) { console.warn('Arbeiter lädt selbst nach:', e); }
   return new Worker(start, { ...(art === 'module' ? { type: art } : {}), name: 'wortlaut?' + new URLSearchParams(f) });
 }
 

@@ -1,15 +1,16 @@
 /* Rechnet im Hintergrund, damit die Oberfläche flüssig bleibt. Je Modell läuft ein eigener Arbeiter:
    Wird er beendet, ist auch sein Speicher wieder frei. */
 import * as ort from '../fremd/ort/ort.wasm.min.mjs';
-import { Fertig } from './fertig.js?v=20261226-230218';
-import { Eigen } from './eigen.js?v=20261226-230218';
-import { Qwen } from './qwen.js?v=20261226-230218';
-import { zufall } from './zufall.js?v=20261226-230218';
-import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, grundton, hoeheRate, hall, funk, fluestern, mische, faerbung, blech, formeKette, raum } from './klang.js?v=20261226-230218';
+import { Fertig } from './fertig.js?v=20261226-235519';
+import { Eigen } from './eigen.js?v=20261226-235519';
+import { Qwen } from './qwen.js?v=20261226-235519';
+import { zufall } from './zufall.js?v=20261226-235519';
+import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, grundton, hoeheRate, hall, funk, fluestern, mische, faerbung, blech, formeKette, raum } from './klang.js?v=20261226-235519';
 
-const frage = new URL(import.meta.url).searchParams, art = new URL(self.location.href).searchParams.get('motor') || frage.get('motor') || 'fertig', kerne = Number(new URL(self.location.href).searchParams.get('kerne')) || 1, sparsam = new URL(self.location.href).searchParams.has('sparsam');
-ort.env.wasm.wasmPaths = new URL('../fremd/ort/', import.meta.url).href; ort.env.wasm.numThreads = self.crossOriginIsolated ? kerne : 1; ort.env.logLevel = 'error';
-const RATE = 44100, genau = (new URL(self.location.href).searchParams.get('genau') || '').split(',').filter(Boolean), motor = art === 'qwen' ? new Qwen(self.crossOriginIsolated ? kerne : 1, sparsam, new URL(self.location.href).searchParams.has('voll')) : art === 'eigen' ? new Eigen(ort, genau) : new Fertig(ort);
+/* Die Angaben stehen im Namen, denn die Adresse eines verpackten Arbeiters kann keine tragen */
+const f = new URLSearchParams(self.name.split('?')[1] || ''), art = f.get('motor') || 'fertig', kerne = Number(f.get('kerne')) || 1, sparsam = f.has('sparsam'), ORT = new URL('../fremd/ort/', import.meta.url).href;
+ort.env.wasm.wasmPaths = f.has('ort') ? { mjs: f.get('ort'), wasm: ORT + 'ort-wasm-simd-threaded.wasm' } : ORT; ort.env.wasm.numThreads = self.crossOriginIsolated ? kerne : 1; ort.env.logLevel = 'error';
+const RATE = 44100, genau = (f.get('genau') || '').split(',').filter(Boolean), motor = art === 'qwen' ? new Qwen(self.crossOriginIsolated ? kerne : 1, sparsam, { helfer: f.get('helfer'), voll: f.has('voll'), schlicht: f.has('schlicht') }) : art === 'eigen' ? new Eigen(ort, genau) : new Fertig(ort);
 /* Bei eigenen Stimmen bringen mehr Schritte nichts (gemessen), bei den fertigen schon */
 const SCHRITTE = { fertig: { schnell: 5, normal: 8, fein: 16 }, eigen: { schnell: 1, normal: 1, fein: 1 }, qwen: { normal: 1 } };
 let lauf = null;

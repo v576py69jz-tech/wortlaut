@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="preload" href="schrift/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="schrift/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=20261226-230218">
+<link rel="stylesheet" href="stil.css?v=20261226-235519">
 <script>
 /* Alte Browser können die Sprachmodelle nicht rechnen. Das sagt die Seite, statt leer zu bleiben. */
 if (navigator.standalone) document.documentElement.classList.add('daheim');
@@ -24,7 +24,7 @@ try { var gemerkt = JSON.parse(localStorage.getItem('wortlaut') || '{}'); if (ge
 window.zuAlt = !(function () { try { new RegExp('(?<=a)b'); return typeof WebAssembly === 'object' && 'BigInt64Array' in window && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } })();
 addEventListener('DOMContentLoaded', function () { if (window.zuAlt) { document.getElementById('aussage').textContent = 'Browser zu alt'; document.getElementById('neben').textContent = 'Wortlaut braucht iOS oder iPadOS 16.4, Safari 16.4 oder einen aktuellen Chrome, Edge oder Firefox.'; document.getElementById('los').disabled = true; } });
 </script>
-<script type="module" src="app.js?v=20261226-230218"></script>
+<script type="module" src="app.js?v=20261226-235519"></script>
 </head>
 <body>
 <div id="app">
@@ -86,7 +86,7 @@ addEventListener('DOMContentLoaded', function () { if (window.zuAlt) { document.
   </section>
 </main>
 
-<nav id="bereiche" aria-label="Stimmen" hidden><a href="#stimmen">Aussuchen</a><a href="#klonen">Klonen</a><a href="#bauen">Bauen</a></nav>
+<nav id="bereiche" aria-label="Stimmen" hidden><div class="bahn"><a href="#stimmen">Aussuchen</a><a href="#klonen">Klonen</a><a href="#bauen">Bauen</a></div></nav>
 <button id="rad" type="button" aria-label="Einstellungen"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M10.11 4.12L10.36 1.12L13.64 1.12L13.89 4.12L16.23 5.09L18.54 3.15L20.85 5.46L18.91 7.77L19.88 10.11L22.88 10.36L22.88 13.64L19.88 13.89L18.91 16.23L20.85 18.54L18.54 20.85L16.23 18.91L13.89 19.88L13.64 22.88L10.36 22.88L10.11 19.88L7.77 18.91L5.46 20.85L3.15 18.54L5.09 16.23L4.12 13.89L1.12 13.64L1.12 10.36L4.12 10.11L5.09 7.77L3.15 5.46L5.46 3.15L7.77 5.09ZM15.6 12A3.6 3.6 0 1 0 8.4 12A3.6 3.6 0 1 0 15.6 12Z"/></svg></button>
 
 <main id="stimmen" class="seite" hidden>
@@ -123,7 +123,7 @@ addEventListener('DOMContentLoaded', function () { if (window.zuAlt) { document.
   <div class="block"><h3 id="lichtkopf">Hell oder dunkel</h3><div id="licht" class="umschalter" role="radiogroup" aria-labelledby="lichtkopf"></div></div>
   <div class="block"><h3 id="modellkopf">Sprachmodell</h3><div id="modell" role="radiogroup" aria-labelledby="modellkopf"></div><p class="leise" id="modelltext"></p></div>
   <div class="block"><h3>Speicher und Sicherung</h3><p id="platz"></p><p class="leise">Texte, Aufnahmen und Stimmen bleiben in diesem Browser und werden nirgends hochgeladen. Sichere Wichtiges, denn mit den Browserdaten verschwindet es.</p>
-  <div class="zwei"><button type="button" id="sicherung" class="neben">Alles sichern</button><button type="button" id="einlesen" class="neben">Sicherung einlesen</button></div><p class="leise">So kommen deine Stimmen und Stücke auf ein anderes Gerät: hier sichern, Datei schicken, dort einlesen.</p><button type="button" id="modellweg" class="neben" hidden>Sprachmodelle löschen</button><p class="leise"><span id="stand">Stand 26.12.2026, 23:02 Uhr</span>. <a href="LIZENZEN.md">Lizenzen</a></p></div>
+  <div class="zwei"><button type="button" id="sicherung" class="neben">Alles sichern</button><button type="button" id="einlesen" class="neben">Sicherung einlesen</button></div><p class="leise">So kommen deine Stimmen und Stücke auf ein anderes Gerät: hier sichern, Datei schicken, dort einlesen.</p><button type="button" id="modellweg" class="neben" hidden>Sprachmodelle löschen</button><p class="leise"><span id="stand">Stand 26.12.2026, 23:55 Uhr</span>. <a href="LIZENZEN.md">Lizenzen</a></p></div>
 </div><div class="blattfuss eins"><button class="wichtig" value="ok">Fertig</button></div></form></dialog>
 <dialog id="frage" aria-labelledby="fragetext"><form method="dialog"><h2 id="fragetext" tabindex="-1" autofocus></h2><p id="fragemehr"></p><input id="fragefeld" type="text" aria-labelledby="fragetext" hidden><textarea id="fragelang" rows="7" aria-labelledby="fragetext" hidden></textarea><div class="blattfuss"><button value="nein" class="neben">Abbrechen</button><button value="ja" id="frageja" class="wichtig">Löschen</button></div></form></dialog>
 <input id="datei" type="file" hidden>
