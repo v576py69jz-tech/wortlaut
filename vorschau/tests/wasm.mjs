@@ -32,8 +32,10 @@ export function befehle(b, von, bis) {
   }
   if (p !== bis) throw new Error('Lesefehler bei ' + von + ': ' + p + ' statt ' + bis); return aus;
 }
-export function suche(b, zahlen, umkreis = 14) {
+/* halb: Zahl, die in einer Hälfte einer 64-Bit-Zahl steckt. re: Ausdruck, der auf die Befehle ringsum passen muss */
+export function suche(b, zahlen, umkreis = 14, { halb, re } = {}) {
+  const passt = x => zahlen.includes(x[2]) || halb && x[1] === 'i64.const' && x[2] > 4294967295 && (x[2] % 4294967296 === halb || Math.floor(x[2] / 4294967296) === halb);
   const m = lies(b), aus = []; m.fehler = 0;
-  for (const [i, [a, e]] of m.fns.entries()) { let l; try { l = befehle(b, a, e); } catch { m.fehler++; continue; } for (let k = 0; k < l.length; k++) if ((l[k][1] === 'i32.const' || l[k][1] === 'i64.const') && zahlen.includes(l[k][2])) aus.push({ fn: i + m.importe, laenge: e - a, k, von: a, text: l.slice(Math.max(0, k - umkreis), k + umkreis + 1).map(x => (x === l[k] ? '>>' : '') + x[1] + (x[2] !== undefined ? ' ' + x[2] : '')).join('; '), at: l[k][0] }); }
-  return { m, treffer: aus };
+  for (const [i, [a, e]] of m.fns.entries()) { let l; try { l = befehle(b, a, e); } catch { m.fehler++; continue; } for (let k = 0; k < l.length; k++) if ((l[k][1] === 'i32.const' || l[k][1] === 'i64.const') && passt(l[k])) aus.push({ fn: i + m.importe, laenge: e - a, k, von: a, text: l.slice(Math.max(0, k - umkreis), k + umkreis + 1).map(x => (x === l[k] ? '>>' : '') + x[1] + (x[2] !== undefined ? ' ' + x[2] : '')).join('; '), at: l[k][0] }); }
+  return { m, treffer: re ? aus.filter(t => re.test(t.text)) : aus };
 }
