@@ -1,14 +1,14 @@
 /* Seite „Klonen“: aufnehmen, Datei wählen oder Link einfügen, prüfen, Stimme anlegen */
-import { pruefe, zu16, besteStelle, vorlage, umrechnen, grundton } from '../motor/klang.js?v=p005853';
-import { istQwen } from '../motor/stimmen.js?v=p005853';
-import * as lager from './lager.js?v=p005853';
-import { nimmAuf, ausDatei } from './mikro.js?v=p005853';
-import { Klang } from './spieler.js?v=p005853';
-import { auftrag, abbrechen, belegt, platzFuer, vorrang } from './motoren.js?v=p005853';
-import { schneide } from './schnitt.js?v=p005853';
-import { geaendert } from './sprechen.js?v=p005853';
-import { z, kern, spieler, pruefeModelle, spiele, halt, hoerStimme, zeigeHoerer } from './kern.js?v=p005853';
-import { $, el, mb, lang, uhr, setze, melde, frage, wach, deute, knopf, waehleDatei, Satz } from './helfer.js?v=p005853';
+import { pruefe, zu16, besteStelle, vorlage, umrechnen, grundton } from '../motor/klang.js?v=p005951';
+import { istQwen } from '../motor/stimmen.js?v=p005951';
+import * as lager from './lager.js?v=p005951';
+import { nimmAuf, ausDatei } from './mikro.js?v=p005951';
+import { Klang } from './spieler.js?v=p005951';
+import { auftrag, abbrechen, belegt, platzFuer, vorrang } from './motoren.js?v=p005951';
+import { schneide } from './schnitt.js?v=p005951';
+import { geaendert } from './sprechen.js?v=p005951';
+import { z, kern, spieler, pruefeModelle, spiele, halt, hoerStimme, zeigeHoerer } from './kern.js?v=p005951';
+import { $, el, mb, lang, uhr, setze, melde, frage, wach, deute, knopf, waehleDatei, Satz } from './helfer.js?v=p005951';
 
 const LESETEXT = 'Heute Morgen war es noch dunkel, als ich losging. Die Straße war leer, nur beim Bäcker brannte schon Licht. Ich habe zwei Brötchen gekauft und bin den langen Weg am Fluss entlang gelaufen. Kennst du das, wenn alles still ist und man plötzlich richtig gut nachdenken kann?', GENUG = 15;
 let klon = null;

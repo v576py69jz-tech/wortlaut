@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="preload" href="schrift/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="schrift/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=p005853">
+<link rel="stylesheet" href="stil.css?v=p005951">
 <script>
 /* Alte Browser können die Sprachmodelle nicht rechnen. Das sagt die Seite, statt leer zu bleiben. */
 if (navigator.standalone) document.documentElement.classList.add('daheim');
@@ -24,7 +24,7 @@ try { var gemerkt = JSON.parse(localStorage.getItem('wortlaut') || '{}'); if (ge
 window.zuAlt = !(function () { try { new RegExp('(?<=a)b'); return typeof WebAssembly === 'object' && 'BigInt64Array' in window && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } })();
 addEventListener('DOMContentLoaded', function () { if (window.zuAlt) { document.getElementById('aussage').textContent = 'Browser zu alt'; document.getElementById('neben').textContent = 'Wortlaut braucht iOS oder iPadOS 16.4, Safari 16.4 oder einen aktuellen Chrome, Edge oder Firefox.'; document.getElementById('los').disabled = true; } });
 </script>
-<script type="module" src="app.js?v=p005853"></script>
+<script type="module" src="app.js?v=p005951"></script>
 </head>
 <body>
 <div id="app">

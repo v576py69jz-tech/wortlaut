@@ -1,10 +1,10 @@
 /* Das Zahnrad: Farbwelt, hell oder dunkel, Sprachmodell nach Aufwand, Speicher und Sicherung */
-import { belegt, wegwerfen } from '../motor/laden.js?v=p005853';
-import { stelleModell } from '../motor/stimmen.js?v=p005853';
-import { beende } from './motoren.js?v=p005853';
-import { vertoner } from './vertoner.js?v=p005853';
-import { z, kern, merken, pruefeModelle } from './kern.js?v=p005853';
-import { $, el, gross, frage, css } from './helfer.js?v=p005853';
+import { belegt, wegwerfen } from '../motor/laden.js?v=p005951';
+import { stelleModell } from '../motor/stimmen.js?v=p005951';
+import { beende } from './motoren.js?v=p005951';
+import { vertoner } from './vertoner.js?v=p005951';
+import { z, kern, merken, pruefeModelle } from './kern.js?v=p005951';
+import { $, el, gross, frage, css } from './helfer.js?v=p005951';
 
 /* Die Farbwerte selbst stehen in stil.css. Jede Kachel trägt ihre Farbwelt und zeigt sie dadurch von allein. */
 const FARBEN = [['petrol', 'Petrol & Messing'], ['loden', 'Loden & Camel'], ['marine', 'Marine & Silber'], ['bordeaux', 'Bordeaux & Rosé'], ['anthrazit', 'Anthrazit & Kupfer'], ['espresso', 'Espresso & Eisblau']], LICHT = [['', 'Automatisch'], ['hell', 'Hell'], ['dunkel', 'Dunkel']];

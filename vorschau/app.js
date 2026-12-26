@@ -1,17 +1,17 @@
 /* Wortlaut: Start, Menü und Modus. Jede Seite hat ihre eigene Datei in teile/, gerechnet wird in motor/. */
-import { schluessel, wegMit, alle } from './teile/lager.js?v=p005853';
-import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=p005853';
-import { belegt, istApfel } from './teile/motoren.js?v=p005853';
-import { $, frage } from './teile/helfer.js?v=p005853';
-import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=p005853';
-import { blattAn, oeffneBlatt } from './teile/blatt.js?v=p005853';
-import { einstellungenAn, wechsle } from './teile/einstellungen.js?v=p005853';
-import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=p005853';
-import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=p005853';
-import { zeigeKlon, klonVerlassen, klonNeu, klonRechnet } from './teile/klonen.js?v=p005853';
-import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=p005853';
-import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=p005853';
-import { sicherungAn } from './teile/sicherung.js?v=p005853';
+import { schluessel, wegMit, alle } from './teile/lager.js?v=p005951';
+import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=p005951';
+import { belegt, istApfel } from './teile/motoren.js?v=p005951';
+import { $, frage } from './teile/helfer.js?v=p005951';
+import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=p005951';
+import { blattAn, oeffneBlatt } from './teile/blatt.js?v=p005951';
+import { einstellungenAn, wechsle } from './teile/einstellungen.js?v=p005951';
+import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=p005951';
+import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=p005951';
+import { zeigeKlon, klonVerlassen, klonNeu, klonRechnet } from './teile/klonen.js?v=p005951';
+import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=p005951';
+import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=p005951';
+import { sicherungAn } from './teile/sicherung.js?v=p005951';
 
 const SEITEN = { sprechen: 'sprechen', stuecke: 'stuecke', stueck: 'stuecke', stimmen: 'stimmen', bauen: 'stimmen', klonen: 'stimmen', aufnahmen: 'aufnahmen' };
 /* Seiten, auf denen Auto und Erweitert etwas bewirken */

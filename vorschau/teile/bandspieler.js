@@ -1,9 +1,9 @@
 /* Spielt ein vertontes Stück. Es läuft über ein <audio>, damit es bei gesperrtem Bildschirm weitergeht.
    Eine Strecke reicht bis zum Ende der Szene oder bis zur ersten Lücke, danach folgt die nächste. */
-import { mp3Leer } from './motoren.js?v=p005853';
-import { zeile } from './vertoner.js?v=p005853';
-import { wav } from '../motor/klang.js?v=p005853';
-import { RATE } from './helfer.js?v=p005853';
+import { mp3Leer } from './motoren.js?v=p005951';
+import { zeile } from './vertoner.js?v=p005951';
+import { wav } from '../motor/klang.js?v=p005951';
+import { RATE } from './helfer.js?v=p005951';
 
 export const BILD = 1152 / 44100; export const alsBilder = s => Math.max(0, Math.round(s / BILD));
 /* Die MP3-Bytes für die Sprechstücke von a bis b, mit allen Pausen. lang(i): Bilder des Stücks oder null, wenn es fehlt. */
