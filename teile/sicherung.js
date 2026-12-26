@@ -1,9 +1,9 @@
 /* Alles in eine Datei und wieder zurück, damit Stimmen und Stücke von einem Gerät aufs andere kommen.
    Aufbau: „WORTLAUT1“, Länge des Verzeichnisses (4 Bytes), Verzeichnis (JSON), dann die Rohdaten hintereinander. */
-import * as lager from './lager.js?v=20261226-202059';
-import { z, kern, merken } from './kern.js?v=20261226-202059';
-import { sicherZeile } from './ausgabe.js?v=20261226-202059';
-import { $, el, mb, melde, frage, knopf, haken, waehleDatei, zahl, reihe } from './helfer.js?v=20261226-202059';
+import * as lager from './lager.js?v=20261226-203730';
+import { z, kern, merken } from './kern.js?v=20261226-203730';
+import { sicherZeile } from './ausgabe.js?v=20261226-203730';
+import { $, el, mb, melde, frage, knopf, haken, waehleDatei, zahl, reihe } from './helfer.js?v=20261226-203730';
 
 const MARKE = 'WORTLAUT1', FELD = { Int16Array, Uint8Array, Float32Array, Int32Array, Uint16Array, Uint32Array, Float64Array, Int8Array };
 /* Zahlenfelder wandern in die Rohdaten, im Verzeichnis bleibt, wo sie liegen */

@@ -1,16 +1,16 @@
 /* Wortlaut: Start, Menü und Modus. Jede Seite hat ihre eigene Datei in teile/, gerechnet wird in motor/. */
-import { schluessel, wegMit, alle } from './teile/lager.js?v=20261226-202059';
-import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=20261226-202059';
-import { belegt } from './teile/motoren.js?v=20261226-202059';
-import { $, frage } from './teile/helfer.js?v=20261226-202059';
-import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=20261226-202059';
-import { blattAn, oeffneBlatt, wechsle } from './teile/blatt.js?v=20261226-202059';
-import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=20261226-202059';
-import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=20261226-202059';
-import { klonenAn, zeigeKlon, klonVerlassen, klonRechnet } from './teile/klonen.js?v=20261226-202059';
-import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=20261226-202059';
-import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=20261226-202059';
-import { sicherungAn } from './teile/sicherung.js?v=20261226-202059';
+import { schluessel, wegMit, alle } from './teile/lager.js?v=20261226-203730';
+import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=20261226-203730';
+import { belegt } from './teile/motoren.js?v=20261226-203730';
+import { $, frage } from './teile/helfer.js?v=20261226-203730';
+import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=20261226-203730';
+import { blattAn, oeffneBlatt, wechsle } from './teile/blatt.js?v=20261226-203730';
+import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=20261226-203730';
+import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=20261226-203730';
+import { klonenAn, zeigeKlon, klonVerlassen, klonRechnet } from './teile/klonen.js?v=20261226-203730';
+import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=20261226-203730';
+import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=20261226-203730';
+import { sicherungAn } from './teile/sicherung.js?v=20261226-203730';
 
 const SEITEN = { sprechen: 'sprechen', stuecke: 'stuecke', stueck: 'stuecke', stimmen: 'stimmen', bauen: 'stimmen', klonen: 'stimmen', aufnahmen: 'aufnahmen' };
 let vorher = null;
@@ -28,7 +28,7 @@ function an() {
   $('#fein').onclick = () => oeffneBlatt({ e: z.e, nach: () => geaendert(true) }); neueAufnahme(() => { if (!$('#aufnahmen').hidden) zeigeAufnahmen(); }); addEventListener('hashchange', geh);
   for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d) d.close(''); });
   /* Tastatur auf dem Handy: Das Textfeld bekommt den ganzen Platz darüber */
-  const t = $('#text'), vv = window.visualViewport, app = $('#app'), passe = () => { if (!vv) return; const tippt = document.activeElement === t && innerWidth < 820 && (vv.height < innerHeight - 120 || vv.height < 520); app.style.setProperty('--hoehe', vv.height + 'px'); app.style.top = vv.offsetTop + 'px'; app.classList.toggle('tippt', tippt); };
+  const t = $('#text'), vv = window.visualViewport, app = $('#app'), passe = () => { if (!vv) return; const tippt = document.activeElement === t && innerWidth < 820 && (vv.height < innerHeight - 120 || vv.height < 520); const ruhe = navigator.standalone && vv.height > innerHeight - 2; ruhe ? app.style.removeProperty('--hoehe') : app.style.setProperty('--hoehe', vv.height + 'px'); app.style.top = ruhe ? '' : vv.offsetTop + 'px'; app.classList.toggle('tippt', tippt); };
   vv?.addEventListener('resize', passe); vv?.addEventListener('scroll', passe); t.addEventListener('focus', () => setTimeout(passe, 60)); t.addEventListener('blur', () => setTimeout(passe, 60)); const neu = () => { maleWelle(); maleStueck(); if (!$('#stimmen').hidden) zeigeStimmen(); }; matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change', neu); document.fonts?.ready.then(maleWelle);
 }
 /* Töne von Stücken, die es nicht mehr gibt (Löschen wurde unterbrochen), belegen nur Platz */
