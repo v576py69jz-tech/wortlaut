@@ -1,7 +1,7 @@
 /* Kleine Helfer, die jede Seite braucht */
-import { wav } from '../motor/klang.js?v=20261226-224005';
-import { istQwen } from '../motor/stimmen.js?v=20261226-224005';
-import { alsMp3, istApfel } from './motoren.js?v=20261226-224005';
+import { wav } from '../motor/klang.js?v=20261226-230218';
+import { istQwen } from '../motor/stimmen.js?v=20261226-230218';
+import { alsMp3, istApfel } from './motoren.js?v=20261226-230218';
 
 export const RATE = 44100, $ = s => document.querySelector(s), el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
 export const komma = (n, s = 1) => n.toLocaleString('de-DE', { maximumFractionDigits: s }), mb = b => Math.max(1, Math.round(b / 1e6)), gross = b => b >= 995e6 ? komma(b / 1e9, 2) + ' GB' : mb(b) + ' MB';
@@ -29,7 +29,7 @@ export function deute(e) {
   if (e.name === 'QuotaExceededError') return { kopf: 'Kein Platz mehr', text: 'Der Browser darf nichts mehr speichern. Lösche alte Aufnahmen oder Stücke und versuch es nochmal.' };
   if (e.name === 'VorbildFehler') return navigator.onLine === false ? { kopf: 'Kein Internet', text: 'Diese Stimme wird beim ersten Mal kurz geladen. Verbinde dich und versuch es nochmal.' } : { kopf: 'Stimme nicht erreichbar', text: 'Das Hörbucharchiv, aus dem diese Stimme kommt, antwortet gerade nicht. Versuch es gleich nochmal oder nimm eine andere Stimme.' };
   if (e.name === 'NetzFehler' || /fetch|network|Load failed/i.test(t)) return navigator.onLine === false ? { kopf: 'Kein Internet', text: 'Das Sprachmodell muss einmal geladen werden. Verbinde dich und versuch es nochmal.' } : { kopf: 'Laden klappt nicht', text: 'Der Server mit den Sprachmodellen antwortet gerade nicht. Versuch es in ein paar Minuten nochmal.' };
-  if (/memory|allocat|RangeError|OOM|abort/i.test(e.name + t)) return { kopf: 'Zu wenig Speicher', text: istQwen() ? 'Schließ andere Tabs und Apps. Hilft das nicht, nimm das leichte Sprachmodell. Du findest es bei den Aufnahmen ganz unten.' : 'Schließ andere Tabs und Apps und versuch es nochmal.' };
+  if (/memory|allocat|RangeError|OOM|abort/i.test(e.name + t)) return { kopf: 'Zu wenig Speicher', text: istQwen() ? 'Schließ andere Tabs und Apps. Hilft das nicht, nimm ein kleineres Sprachmodell. Du findest es in den Einstellungen, beim Zahnrad oben rechts.' : 'Schließ andere Tabs und Apps und versuch es nochmal.' };
   return { kopf: 'Das ging schief', text: 'Versuch es nochmal. Hilft das nicht, lade die Seite neu. (' + t.slice(0, 120) + ')' };
 }
 /* Ein Fehler, der schon in verständlichen Worten sagt, was los ist */

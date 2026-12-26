@@ -1,22 +1,22 @@
 /* Seite „Stücke“: Dokument laden, Rollen besetzen, das ganze Stück vertonen, anhören und sichern */
-import { gliedere, rollenVon, besetze, faerbe, vorschlaege, bildText, ablauf, dauerVon, ohneRegie } from '../motor/stueck.js?v=20261226-224005';
-import { ausPdf, ausWord, ausText, entziffere } from '../motor/dokument.js?v=20261226-224005';
-import { fuerMotor, artFuer, grundtonVon, hoehenWort, sprache } from '../motor/stimmen.js?v=20261226-224005';
-import { packe } from '../motor/zip.js?v=20261226-224005';
-import * as lager from './lager.js?v=20261226-224005';
-import { vertoner, vorhanden } from './vertoner.js?v=20261226-224005';
-import { BandSpieler, bytes, BILD, alsBilder } from './bandspieler.js?v=20261226-224005';
-import { maleStimmbild, maleBand, ziehbar } from './welle.js?v=20261226-224005';
-import { mp3Kopf } from './motoren.js?v=20261226-224005';
-import { z, kern, spieler, erweitert, stimme, findeStimme, hoer, pruefeModelle, zuLaden as bytesFuer, zeigeHoerer } from './kern.js?v=20261226-224005';
-import { oeffneBlatt } from './blatt.js?v=20261226-224005';
-import { feinText } from './sprechen.js?v=20261226-224005';
-import { bildVon } from './stimmseite.js?v=20261226-224005';
-import { fach, kettenRegler, kettenText, stimmungText, Schritte } from './pult.js?v=20261226-224005';
-import { zeigeZeile, aendereSzene, heileToene } from './regiebuch.js?v=20261226-224005';
-import { sicherZeile, untertitelZeilen } from './ausgabe.js?v=20261226-224005';
-import { liesSicherung } from './sicherung.js?v=20261226-224005';
-import { $, el, uhr, komma, mb, gross, setze, melde, frage, deute, reihe, uebergib, dateiname, knopf, regler, auswahl, haken, waehleDatei, zahl, Satz } from './helfer.js?v=20261226-224005';
+import { gliedere, rollenVon, besetze, faerbe, vorschlaege, bildText, ablauf, dauerVon, ohneRegie } from '../motor/stueck.js?v=20261226-230218';
+import { ausPdf, ausWord, ausText, entziffere } from '../motor/dokument.js?v=20261226-230218';
+import { fuerMotor, artFuer, grundtonVon, hoehenWort, sprache } from '../motor/stimmen.js?v=20261226-230218';
+import { packe } from '../motor/zip.js?v=20261226-230218';
+import * as lager from './lager.js?v=20261226-230218';
+import { vertoner, vorhanden } from './vertoner.js?v=20261226-230218';
+import { BandSpieler, bytes, BILD, alsBilder } from './bandspieler.js?v=20261226-230218';
+import { maleStimmbild, maleBand, ziehbar } from './welle.js?v=20261226-230218';
+import { mp3Kopf } from './motoren.js?v=20261226-230218';
+import { z, kern, spieler, erweitert, guete, stimme, findeStimme, hoer, pruefeModelle, zuLaden as bytesFuer, zeigeHoerer } from './kern.js?v=20261226-230218';
+import { oeffneBlatt } from './blatt.js?v=20261226-230218';
+import { feinText } from './sprechen.js?v=20261226-230218';
+import { bildVon } from './stimmseite.js?v=20261226-230218';
+import { fach, kettenRegler, kettenText, stimmungText, Schritte } from './pult.js?v=20261226-230218';
+import { zeigeZeile, aendereSzene, heileToene } from './regiebuch.js?v=20261226-230218';
+import { sicherZeile, untertitelZeilen } from './ausgabe.js?v=20261226-230218';
+import { liesSicherung } from './sicherung.js?v=20261226-230218';
+import { $, el, uhr, komma, mb, gross, setze, melde, frage, deute, reihe, uebergib, dateiname, knopf, regler, auswahl, haken, waehleDatei, zahl, Satz } from './helfer.js?v=20261226-230218';
 
 const band = kern.band = new BandSpieler(), minuten = s => s < 1.5 ? '1 Sekunde' : s < 90 ? Math.max(1, Math.round(s)) + ' Sekunden' : Math.round(s / 60) + ' Minuten', VORGABE = { ...lager.VORGABE, pauseWechsel: .45 };
 let akt = null, reiter = 'rollen', panne = null, fertigeDatei = null, beruehrt = 0;
@@ -52,7 +52,7 @@ async function lege(absaetze, name) {
 
 /* ---------- Ein Stück ---------- */
 /* Die Aussprache-Liste gilt überall, alles andere je Stück */
-const wirksam = s => ({ ...s.e, aussprache: z.e.aussprache, sprache: s.e.sprache === 'auto' ? s.sprache || 'de' : s.e.sprache });
+const wirksam = s => ({ ...s.e, qualitaet: guete(s.e), aussprache: z.e.aussprache, sprache: s.e.sprache === 'auto' ? s.sprache || 'de' : s.e.sprache });
 const ganzDa = () => akt.teile.every((_, i) => da(i)), da = i => { const s = akt.teile[i]; return s.stumm || akt.da.has(s.k); };
 function rechne() {
   const { s } = akt, vor = akt.teile?.[band.ist(s.id) ? band.i : 0]; let ersatz = null; for (const r of s.st.rollen) { const w = s.wahl[r.name]; if (!w || !w.bau && !findeStimme(w.id)) { ersatz ||= besetze(s.st.rollen); const v = ersatz[r.name], belegt = new Set(s.st.rollen.filter(x => x !== r).map(x => s.wahl[x.name]?.id)); s.wahl[r.name] = belegt.has(v.id) && !v.bau ? { id: (vorschlaege(r, 12).find(x => !belegt.has(x.id)) || v).id } : v; } s.farben[r.name] ||= '#A79C82'; }

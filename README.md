@@ -14,6 +14,7 @@ Text wird Stimme, direkt im Browser: https://v576py69jz-tech.github.io/wortlaut/
   - Regiebuch für Stücke: Zeilen und Szenen einfügen, verschieben, umbenennen, Tondateien für Geräusche und Musik, Rückgängig
   - Aufnahmen bearbeiten: Stellen herausschneiden, entrauschen, Klang, Lautheit, Vergleich mit vorher
   - Ausgabe als MP3 (128 bis 320 kbit/s), WAV, Untertitel (SRT, VTT), Text mit Zeiten und einzelne Abschnitte
+- **Einstellungen (Zahnrad):** sechs Farbwelten, hell oder dunkel, Sprachmodell in drei Stufen nach Aufwand, Speicher und Sicherung
 - **Umziehen:** Stimmen, Stücke und Aufnahmen in eine Datei sichern und auf einem anderen Gerät einlesen
 - **Aufnahmen** bleiben gespeichert und lassen sich als MP3 (192 kbit/s) oder WAV sichern
 

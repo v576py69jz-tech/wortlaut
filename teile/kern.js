@@ -1,13 +1,13 @@
 /* Gemeinsamer Stand der Oberfläche: Einstellungen, Stimmen, Abspieler. Jede Seite greift hierauf zu. */
-import { FERTIG, QWEN_SPRACHEN, fuerMotor, sprache, stelleModell, istQwen } from '../motor/stimmen.js?v=20261226-224005';
-import { mischeKette } from '../motor/klang.js?v=20261226-224005';
-import { kennung } from '../motor/stueck.js?v=20261226-224005';
-import { sprechbar, leseAussprache } from '../motor/text.js?v=20261226-224005';
-import * as lager from './lager.js?v=20261226-224005';
-import { Klang, Spieler } from './spieler.js?v=20261226-224005';
-import { vorrang, belegt, abbrechen } from './motoren.js?v=20261226-224005';
-import { kern, pruefeModelle, zuLaden, sprecheMit } from './vorbild.js?v=20261226-224005';
-import { RATE, gross, melde, frage, wach, deute } from './helfer.js?v=20261226-224005';
+import { FERTIG, QWEN_SPRACHEN, fuerMotor, sprache, stelleModell, istQwen } from '../motor/stimmen.js?v=20261226-230218';
+import { mischeKette } from '../motor/klang.js?v=20261226-230218';
+import { kennung } from '../motor/stueck.js?v=20261226-230218';
+import { sprechbar, leseAussprache } from '../motor/text.js?v=20261226-230218';
+import * as lager from './lager.js?v=20261226-230218';
+import { Klang, Spieler } from './spieler.js?v=20261226-230218';
+import { vorrang, belegt, abbrechen } from './motoren.js?v=20261226-230218';
+import { kern, pruefeModelle, zuLaden, sprecheMit } from './vorbild.js?v=20261226-230218';
+import { RATE, gross, melde, frage, wach, deute } from './helfer.js?v=20261226-230218';
 
 export const z = lager.merke(), spieler = new Spieler(); export { kern, pruefeModelle, zuLaden, sprecheMit }; stelleModell(z.modell);
 export const merken = () => lager.sichere(z);
@@ -16,13 +16,15 @@ export const findeStimme = id => FERTIG.find(s => s.id === id) || kern.eigene.fi
 export const stimme = id => findeStimme(id) || FERTIG.find(s => s.id === 'F1');
 export const PROBE = 'Hallo, das bin ich. So klinge ich, wenn ich dir etwas vorlese.';
 
+/* In der Stufe „Schnell“ rechnet das kleine Modell gröber, solange niemand die Schritte selbst eingestellt hat */
+export const guete = e => z.guete === 'schnell' && !istQwen() && !e.schritte && ['normal', 'auto'].includes(e.qualitaet) ? 'schnell' : e.qualitaet;
 /* Auto: Wortlaut entscheidet selbst. Erweitert: Es gilt, was eingestellt ist. Die Aussprache-Liste gilt immer. */
 export function einstellung(text = '') {
   /* einzeln: Jeder Satz wird ein eigener Abschnitt, damit man ihn einzeln einstellen kann */
   const e = erweitert() ? { ...z.e, einzeln: true } : { ...lager.VORGABE, aussprache: z.e.aussprache, qualitaet: 'auto' };
   if (e.sprache === 'auto') e.sprache = sprache(text);
   /* Rechnet das Gerät schnell genug, gibt es im Auto-Modus gleich die feine Qualität */
-  if (istQwen() && !e.schritte) e.qualitaet = 'normal'; if (e.qualitaet === 'auto') e.qualitaet = z.takt && z.takt < .035 ? 'fein' : 'normal'; return e;
+  e.qualitaet = guete(e); if (istQwen() && !e.schritte) e.qualitaet = 'normal'; if (e.qualitaet === 'auto') e.qualitaet = z.takt && z.takt < .035 ? 'fein' : 'normal'; return e;
 }
 const SCHRITTE = { schnell: 5, normal: 8, fein: 16 };
 export function merkeTakt(art, qualitaet, rechnen, ton) { if (art !== 'fertig' || ton < 4) return; const t = rechnen / ton / SCHRITTE[qualitaet]; z.takt = z.takt ? z.takt * .6 + t * .4 : t; merken(); }

@@ -1,9 +1,9 @@
 /* Alles in eine Datei und wieder zurück, damit Stimmen und Stücke von einem Gerät aufs andere kommen.
    Aufbau: „WORTLAUT1“, Länge des Verzeichnisses (4 Bytes), Verzeichnis (JSON), dann die Rohdaten hintereinander. */
-import * as lager from './lager.js?v=20261226-224005';
-import { z, kern, merken } from './kern.js?v=20261226-224005';
-import { sicherZeile } from './ausgabe.js?v=20261226-224005';
-import { $, el, mb, melde, frage, knopf, haken, waehleDatei, zahl, reihe } from './helfer.js?v=20261226-224005';
+import * as lager from './lager.js?v=20261226-230218';
+import { z, kern, merken } from './kern.js?v=20261226-230218';
+import { sicherZeile } from './ausgabe.js?v=20261226-230218';
+import { $, el, mb, melde, frage, knopf, haken, waehleDatei, zahl, reihe } from './helfer.js?v=20261226-230218';
 
 const MARKE = 'WORTLAUT1', FELD = { Int16Array, Uint8Array, Float32Array, Int32Array, Uint16Array, Uint32Array, Float64Array, Int8Array };
 /* Zahlenfelder wandern in die Rohdaten, im Verzeichnis bleibt, wo sie liegen */
@@ -31,7 +31,7 @@ async function sichereAlles() {
   const [st, au, ei] = await Promise.all(['stuecke', 'aufnahmen', 'stimmen'].map(l => lager.schluessel(l, '').catch(() => []))), d = $('#rblatt'), f = d.querySelector('form'), mitte = el('div', 'rollenmitte'), h = el('h2', '', 'Alles sichern'), was = { stuecke: st.length > 0, ton: false, aufnahmen: false }; h.id = 'rname'; if (!st.length && !au.length && !ei.length) { melde('Hier gibt es noch nichts zu sichern.'); return; }
   const los = sicherZeile('Sicherung erstellen', '', async sag => { const b = await packe(was, sag); los.stand(mb(b.size) + ' MB'); return { blob: b, name: 'Wortlaut ' + new Date().toLocaleDateString('de-DE') + '.wortlaut' }; }), neu = () => los.vergiss(), zeilen = el('div', 'zeilen'); zeilen.append(los);
   const ton = haken({ text: 'Auch den fertigen Ton der Stücke. Die Datei wird dann groß, dafür muss das andere Gerät nichts neu rechnen.', an: false, nach: v => { was.ton = v; neu(); } }); ton.hidden = !st.length;
-  mitte.append(h, el('p', 'leise', ei.length ? zahl(ei.length, 'eigene Stimme ist', 'eigene Stimmen sind') + ' immer dabei. Gib die Datei nur Leuten, denen du auch die Stimmen geben würdest.' : 'Einstellungen und Aussprache sind immer dabei.'), ...(st.length ? [haken({ text: zahl(st.length, 'Stück', 'Stücke') + ' mit Besetzung und Regie', an: true, nach: v => { was.stuecke = v; ton.hidden = !v; neu(); } }), ton] : []), ...(au.length ? [haken({ text: zahl(au.length, 'Aufnahme', 'Aufnahmen') + ' mit Ton', an: false, nach: v => { was.aufnahmen = v; neu(); } })] : []), zeilen); const fuss = el('div', 'blattfuss eins'); fuss.append(knopf('Fertig', () => d.close('weg'), 'wichtig')); f.replaceChildren(mitte, fuss); $('#geraet').close(); d.showModal();
+  mitte.append(h, el('p', 'leise', ei.length ? zahl(ei.length, 'eigene Stimme ist', 'eigene Stimmen sind') + ' immer dabei. Gib die Datei nur Leuten, denen du auch die Stimmen geben würdest.' : 'Einstellungen und Aussprache sind immer dabei.'), ...(st.length ? [haken({ text: zahl(st.length, 'Stück', 'Stücke') + ' mit Besetzung und Regie', an: true, nach: v => { was.stuecke = v; ton.hidden = !v; neu(); } }), ton] : []), ...(au.length ? [haken({ text: zahl(au.length, 'Aufnahme', 'Aufnahmen') + ' mit Ton', an: false, nach: v => { was.aufnahmen = v; neu(); } })] : []), zeilen); const fuss = el('div', 'blattfuss eins'); fuss.append(knopf('Fertig', () => d.close('weg'), 'wichtig')); f.replaceChildren(mitte, fuss); $('#einstell').close(); d.showModal();
 }
 export async function liesSicherung(datei) {
   let s; try { s = await oeffne(datei); } catch (e) { console.error(e); } if (!s) { melde('Das ist keine Sicherung von Wortlaut.'); return false; }
@@ -40,4 +40,4 @@ export async function liesSicherung(datei) {
   const e = s.v.einstellungen || {}; z.rollen = { ...e.rollen, ...z.rollen }; const namen = new Set(z.vorlagen.map(x => x.name)); z.vorlagen.push(...(e.vorlagen || []).filter(x => x?.name && !namen.has(x.name))); const da = new Set(z.e.aussprache.split('\n').map(x => x.split('=')[0].trim())); z.e.aussprache = [z.e.aussprache, ...(e.aussprache || '').split('\n').filter(x => x.includes('=') && !da.has(x.split('=')[0].trim()))].filter(Boolean).join('\n'); merken();
   kern.eigene = await lager.alle('stimmen'); dispatchEvent(new Event('eingelesen')); dispatchEvent(new Event('hashchange')); melde('Eingelesen: ' + (teile.length ? reihe(teile) : 'Einstellungen') + '.'); return true;
 }
-export function sicherungAn() { $('#sicherung').onclick = sichereAlles; $('#einlesen').onclick = async () => { const f = await waehleDatei(''); if (f && await liesSicherung(f)) $('#geraet').close(); }; }
+export function sicherungAn() { $('#sicherung').onclick = sichereAlles; $('#einlesen').onclick = async () => { const f = await waehleDatei(''); if (f && await liesSicherung(f)) $('#einstell').close(); }; }
