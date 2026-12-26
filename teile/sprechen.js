@@ -1,17 +1,17 @@
 /* Seite „Sprechen“: Text schreiben, Stimmen verteilen, sprechen lassen */
-import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=20261226-173226';
-import { rollenVon, besetze, kennung, zusatz } from '../motor/stueck.js?v=20261226-173226';
-import { staerke, zusammen, ausStelle } from '../motor/regie.js?v=20261226-173226';
-import { fuerMotor, FERTIG } from '../motor/stimmen.js?v=20261226-173226';
-import * as lager from './lager.js?v=20261226-173226';
-import { Klang } from './spieler.js?v=20261226-173226';
-import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-173226';
-import { sicher, abbrechen, belegt, platzFuer, alsMp3, vorrang } from './motoren.js?v=20261226-173226';
-import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, abdruck, pruefeModelle, merkeTakt, halt, hoer, zeigeHoerer } from './kern.js?v=20261226-173226';
-import { stellenRegler, stimmungText } from './pult.js?v=20261226-173226';
-import { oeffneAusgabe } from './ausgabe.js?v=20261226-173226';
-import { RATE, $, el, komma, mb, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute, zahl, knopf, auswahl, haken } from './helfer.js?v=20261226-173226';
-import { SPRACHEN, vorlageVon } from './blatt.js?v=20261226-173226';
+import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=20261226-174930';
+import { rollenVon, besetze, kennung, zusatz } from '../motor/stueck.js?v=20261226-174930';
+import { staerke, zusammen, ausStelle } from '../motor/regie.js?v=20261226-174930';
+import { fuerMotor, artFuer, FERTIG } from '../motor/stimmen.js?v=20261226-174930';
+import * as lager from './lager.js?v=20261226-174930';
+import { Klang } from './spieler.js?v=20261226-174930';
+import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-174930';
+import { abbrechen, belegt, alsMp3, vorrang } from './motoren.js?v=20261226-174930';
+import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, sprecheMit, zuLaden, pruefeModelle, merkeTakt, halt, hoer, zeigeHoerer } from './kern.js?v=20261226-174930';
+import { stellenRegler, stimmungText } from './pult.js?v=20261226-174930';
+import { oeffneAusgabe } from './ausgabe.js?v=20261226-174930';
+import { RATE, $, el, komma, gross, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute, zahl, knopf, auswahl, haken } from './helfer.js?v=20261226-174930';
+import { SPRACHEN, vorlageVon } from './blatt.js?v=20261226-174930';
 
 let p = null, e = null, besetzung = {}, lage = 'leer', stand = {}, haupt = null, lauf = null, vorrat = new Map(); const beiEnde = [];
 export const neueAufnahme = f => beiEnde.push(f);
@@ -27,13 +27,13 @@ function verteile(r) {
 }
 const VORRAT = ['F1', 'M5', 'F2', 'M1', 'F4', 'M2', 'F5', 'M4', 'F3', 'M3', 'nora', 'paul', 'paula', 'simon', 'sabine', 'felix'];
 export function planen() {
-  const r = rollen(z.text); e = einstellung(z.text); if (!erweitert() && haupt?.text === z.text) e.qualitaet = haupt.guete; if (r) verteile(r); const wer = n => { const w = n ? wahlVon(n) : { id: findeStimme(z.stimme) ? z.stimme : 'F1' }, s = stimme(w.id); return { id: s.id, art: s.art === 'eigen' ? 'eigen' : 'fertig', w }; };
-  /* Geklonte Stimmen können nur Deutsch */
+  const r = rollen(z.text); e = einstellung(z.text); if (!erweitert() && haupt?.text === z.text) e.qualitaet = haupt.guete; if (r) verteile(r); const wer = n => { const w = n ? wahlVon(n) : { id: findeStimme(z.stimme) ? z.stimme : 'F1' }, s = stimme(w.id); return { id: s.id, art: artFuer(s, e.sprache), w }; };
+  /* Im leichten Modell können geklonte Stimmen nur Deutsch */
   p = plan(z.text, e, wer); if (e.sprache !== 'de' && p.stuecke.some(s => s.stimme.art === 'eigen')) { e.sprache = 'de'; p = plan(z.text, e, wer); }
   /* Jeder Abschnitt hat einen festen Namen aus Rolle und Text, daran hängt, was von Hand eingestellt ist */
   const oft = new Map(), mehr = zusatz(e); for (const [i, s] of p.stuecke.entries()) {
-    const n = kennung((s.rolle || '') + '|' + s.text), o = oft.get(n) || 0; oft.set(n, o + 1); s.nr = i; s.name = n + '.' + o; const st = s.st = erweitert() ? z.stellen[s.name] : null; if (st?.stimme && findeStimme(st.stimme)) { const x = stimme(st.stimme); s.stimme = { id: x.id, art: x.art === 'eigen' ? 'eigen' : 'fertig', w: { id: x.id } }; } if (st?.pause != null) s.pause = st.pause;
-    s.v = fuerMotor(stimme(s.stimme.id), zusammen(staerke(s.d, e.regie ?? 1), ausStelle(st)), s.stimme.w); s.start = parseInt(kennung([s.name, st?.fassung || 0, z.wurf].join('/')).slice(0, 6), 36); s.k = kennung(JSON.stringify([s.v, s.text, e.sprache, e.tempo, e.qualitaet, mehr, s.start]));
+    const n = kennung((s.rolle || '') + '|' + s.text), o = oft.get(n) || 0; oft.set(n, o + 1); s.nr = i; s.name = n + '.' + o; const st = s.st = erweitert() ? z.stellen[s.name] : null; if (st?.stimme && findeStimme(st.stimme)) { const x = stimme(st.stimme); s.stimme = { id: x.id, art: artFuer(x, e.sprache), w: { id: x.id } }; } if (st?.pause != null) s.pause = st.pause;
+    s.v = fuerMotor(stimme(s.stimme.id), zusammen(staerke(s.d, e.regie ?? 1), ausStelle(st)), s.stimme.w, s.stimme.art); s.start = parseInt(kennung([s.name, st?.fassung || 0, z.wurf].join('/')).slice(0, 6), 36); s.k = kennung(JSON.stringify([s.v, s.text, e.sprache, e.tempo, e.qualitaet, mehr, s.start]));
   }
   p.dauer = schaetze(p, e.tempo); p.key = JSON.stringify(p.stuecke.map(s => [s.k, s.pause])); if (!lauf) lage = lage === 'fehler' ? lage : !p.stuecke.length ? 'leer' : haupt?.key === p.key ? 'fertig' : 'text';
 }
@@ -49,7 +49,7 @@ export function zeige() {
   if ($('#sprechen').hidden || !p) return; const k = $('#klang'), los = $('#los'), n = $('#neben'), rechnet = !!lauf, da = haupt && haupt.klang.laenge > 0, passt = da && haupt.key === p.key, namen = haupt ? [...new Set(haupt.grenzen.map(g => stimme(g.stimme).name))] : [];
   let a, b = '', anteil = 0; k.classList.toggle('fehler', lage === 'fehler');
   if (lage === 'fehler') { a = stand.kopf; b = stand.text; }
-  else if (rechnet && stand.art === 'laden' && stand.alles) { a = stand.da >= stand.alles ? 'Gleich geht es los' : 'Noch ' + mb(stand.alles - stand.da) + ' MB'; b = stand.da >= stand.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Das Sprachmodell wird einmal geladen. Danach geht es ohne Internet.'; anteil = stand.da / stand.alles; }
+  else if (rechnet && stand.art === 'laden' && stand.alles) { a = stand.da >= stand.alles ? 'Gleich geht es los' : 'Noch ' + gross(stand.alles - stand.da); b = stand.da >= stand.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Das Sprachmodell wird einmal geladen. Danach geht es ohne Internet.'; anteil = stand.da / stand.alles; }
   else if (rechnet) { const r = restzeit(); a = r === null ? 'Gleich geht es los' : 'Noch ' + lang(Math.max(1, r)); b = da ? 'Du kannst schon reinhören.' : 'Die Stimme wird vorbereitet.'; }
   else if (lage === 'fertig' || (da && lage === 'leer')) { a = lang(haupt.klang.dauer); b = 'Gesprochen von ' + reihe(namen) + '.'; }
   else if (lage === 'text') { a = lang(Math.max(1, p.dauer)); b = (p.namen ? 'So lang wird die Aufnahme ungefähr, mit ' + p.namen.length + (p.namen.length === 1 ? ' Rolle.' : ' Rollen.') : 'So lang wird die Aufnahme ungefähr.') + (!erweitert() && e.sprache !== 'de' ? ' Der Text ist ' + SPRACHEN[e.sprache] + '.' : ''); }
@@ -61,9 +61,9 @@ export function zeige() {
   const spielt = spieltHaupt() && spieler.an, s = $('#spiel'); s.toggleAttribute('data-an', spielt && !spieler.wartet); s.toggleAttribute('data-warte', spielt && spieler.wartet); s.setAttribute('aria-label', spielt ? 'Anhalten' : 'Abspielen'); s.classList.toggle('haupt', !!passt || (rechnet && da));
   if (da) { const t = spieltHaupt() ? spieler.zeit : 0; setze($('#zeit'), uhr(t) + ' / ' + (haupt.klang.fertig ? '' : '~') + uhr(gesamt())); const w = $('#welle'); w.setAttribute('aria-valuemax', Math.round(gesamt())); w.setAttribute('aria-valuenow', Math.round(t)); w.setAttribute('aria-valuetext', uhr(t) + ' von ' + uhr(gesamt())); }
   for (const x of document.querySelectorAll('#spieler .sichern')) x.hidden = !haupt?.klang.fertig;
-  const laden = p.stuecke.length ? braucht().reduce((s, x) => s + kern.fehlend[x], 0) : 0;
+  const laden = zuLaden(p.stuecke.map(s => s.v));
   const neu = !rechnet && !passt && haupt && erweitert() ? p.stuecke.filter(s => !vorrat.has(s.k)).length : -1; $('#spieler').classList.toggle('kurz', erweitert());
-  setze(los, rechnet ? 'Abbrechen' : lage === 'fehler' ? 'Nochmal versuchen' : passt ? 'Nochmal anders sprechen lassen' : laden > 2e6 ? 'Einmal laden und sprechen lassen (' + mb(laden) + ' MB)' : neu === 0 ? 'Neu zusammensetzen' : neu > 0 && neu < p.stuecke.length ? zahl(neu, 'Abschnitt neu sprechen', 'Abschnitte neu sprechen') : 'Sprechen lassen');
+  setze(los, rechnet ? 'Abbrechen' : lage === 'fehler' ? 'Nochmal versuchen' : passt ? 'Nochmal anders sprechen lassen' : laden > 2e6 ? 'Einmal laden und sprechen lassen (' + gross(laden) + ')' : neu === 0 ? 'Neu zusammensetzen' : neu > 0 && neu < p.stuecke.length ? zahl(neu, 'Abschnitt neu sprechen', 'Abschnitte neu sprechen') : 'Sprechen lassen');
   los.disabled = window.zuAlt || (!rechnet && !p.stuecke.length); los.classList.toggle('ruhig', rechnet || !!passt); $('#leeren').hidden = !z.text || listeAn();
 }
 export const feinText = e => [vorlageVon(e), e.sprache === 'auto' || e.sprache === 'de' ? '' : SPRACHEN[e.sprache]].filter(Boolean).join(', ');
@@ -94,8 +94,8 @@ async function los(leise) {
     st.forEach((s, i) => { const x = alt.get(s.k); if (x) nimm(i, x); }); reihen();
     await vorrang(async () => {
       for (const art of braucht().sort((a, b) => (a === st[0].v.art ? 0 : 1) - (b === st[0].v.art ? 0 : 1))) {
-        if (l.aus) throw new DOMException('', 'AbortError'); const teile = st.map((s, nr) => ({ s, nr })).filter(x => x.s.v.art === art && !l.teile[x.nr]); if (!teile.length) continue; platzFuer(art); const stimmen = {}; let rechnen = 0, ton = 0; if (art === 'eigen') for (const x of teile) stimmen[x.s.v.stimme] ||= abdruck(x.s.v.stimme);
-        await sicher(art, { tun: 'sprechen', stuecke: teile.map(x => zumMotor(x.nr, x.s.text, x.s.v, hier, x.s.start)), stimmen, e: hier }, d => {
+        if (l.aus) throw new DOMException('', 'AbortError'); const teile = st.map((s, nr) => ({ s, nr })).filter(x => x.s.v.art === art && !l.teile[x.nr]); if (!teile.length) continue; let rechnen = 0, ton = 0;
+        await sprecheMit(art, teile.map(x => zumMotor(x.nr, x.s.text, x.s.v, hier, x.s.start)), hier, d => {
           if (l.aus) return;
           if (d.art === 'laden') stand = d; else if (d.art === 'bereit') { stand = d; dran = performance.now(); kern.fehlend[art] = 0; }
           else if (d.art === 'schritt') l.anteil[d.nr] = d.anteil;

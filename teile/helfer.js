@@ -1,9 +1,10 @@
 /* Kleine Helfer, die jede Seite braucht */
-import { wav } from '../motor/klang.js?v=20261226-173226';
-import { alsMp3, istApfel } from './motoren.js?v=20261226-173226';
+import { wav } from '../motor/klang.js?v=20261226-174930';
+import { istQwen } from '../motor/stimmen.js?v=20261226-174930';
+import { alsMp3, istApfel } from './motoren.js?v=20261226-174930';
 
 export const RATE = 44100, $ = s => document.querySelector(s), el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
-export const komma = (n, s = 1) => n.toLocaleString('de-DE', { maximumFractionDigits: s }), mb = b => Math.max(1, Math.round(b / 1e6));
+export const komma = (n, s = 1) => n.toLocaleString('de-DE', { maximumFractionDigits: s }), mb = b => Math.max(1, Math.round(b / 1e6)), gross = b => b >= 995e6 ? komma(b / 1e9, 2) + ' GB' : mb(b) + ' MB';
 export const uhr = s => { s = Math.max(0, Math.round(s)); return (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(s % 60).padStart(2, '0'); };
 export const zahl = (n, eins, viele) => n + ' ' + (n === 1 ? eins : viele);
 export const lang = s => s < 1.5 ? '1 Sekunde' : s < 90 ? Math.round(s) + ' Sekunden' : s < 600 ? uhr(s) + ' Minuten' : Math.round(s / 60) + ' Minuten';
@@ -27,7 +28,7 @@ export function deute(e) {
   if (e.name === 'Satz') return { kopf: e.kopf, text: t };
   if (e.name === 'QuotaExceededError') return { kopf: 'Kein Platz mehr', text: 'Der Browser darf nichts mehr speichern. Lösche alte Aufnahmen oder Stücke und versuch es nochmal.' };
   if (e.name === 'NetzFehler' || /fetch|network|Load failed/i.test(t)) return navigator.onLine === false ? { kopf: 'Kein Internet', text: 'Das Sprachmodell muss einmal geladen werden. Verbinde dich und versuch es nochmal.' } : { kopf: 'Laden klappt nicht', text: 'Der Server mit den Sprachmodellen antwortet gerade nicht. Versuch es in ein paar Minuten nochmal.' };
-  if (/memory|allocat|RangeError|OOM|abort/i.test(e.name + t)) return { kopf: 'Zu wenig Speicher', text: 'Schließ andere Tabs und Apps und versuch es nochmal.' };
+  if (/memory|allocat|RangeError|OOM|abort/i.test(e.name + t)) return { kopf: 'Zu wenig Speicher', text: istQwen() ? 'Schließ andere Tabs und Apps. Hilft das nicht, nimm das leichte Sprachmodell. Du findest es bei den Aufnahmen ganz unten.' : 'Schließ andere Tabs und Apps und versuch es nochmal.' };
   return { kopf: 'Das ging schief', text: 'Versuch es nochmal. Hilft das nicht, lade die Seite neu. (' + t.slice(0, 120) + ')' };
 }
 /* Ein Fehler, der schon in verständlichen Worten sagt, was los ist */

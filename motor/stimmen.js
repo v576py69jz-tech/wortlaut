@@ -1,7 +1,7 @@
 /* Die Stimmen: zehn fertige, dazu selbst gebaute und geklonte.
    Eine gebaute Stimme mischt zwei fertige („M1*M3@30“ heißt 70 % Jonas, 30 % David) und verschiebt Höhe, Tempo und Klang.
    beschreibe() macht aus Worten so eine Stimme. Läuft ohne Browser (tests/stueck.test.js). */
-import { mischeKette } from './klang.js?v=20261226-173226';
+import { mischeKette } from './klang.js?v=20261226-174930';
 /* Kürzel, Name, Klang, Hörprobe, Gruppe, Alter. Die ersten zehn sind die Grundstimmen, alle anderen sind daraus gebaut. */
 const LISTE = [
   ['M5', 'Anton', 'warm, erzählend', 'Es war einmal ein Haus am Rand der Stadt.', 'erzaehlen', 'mittel'],
@@ -54,12 +54,20 @@ export const mischId = (a, b, n) => !b || !n || a === b ? a : n >= 100 ? b : `${
 export function hertz(id, hoehe = 0) { const { teile } = gewichte(id); if (!teile.length || teile.some(([a]) => !WESEN[a])) return null; return teile.reduce((s, [a, w]) => s + WESEN[a][0] * w, 0) * 2 ** (hoehe / 12); }
 const kurz = id => FERTIG.find(s => s.id === id)?.name || id;
 export function mischName(id, hoehe = 0) { const t = teileVon(id); if (!t) return ''; return (t[1] ? kurz(t[0]) + '/' + kurz(t[1]) : kurz(t[0])) + (hoehe >= .8 ? ', höher' : hoehe <= -.8 ? ', tiefer' : ''); }
+const rund = x => Math.round(x * 1000) / 1000;
+/* Welches Sprachmodell spricht: „qwen“ (Qwen3-TTS) oder „leicht“ (Supertonic, für geklonte Stimmen Pocket TTS) */
+let modell = 'leicht'; export const stelleModell = m => { modell = m; }, istQwen = () => modell === 'qwen';
+export const QWEN_SPRACHEN = ['de', 'en', 'fr', 'es', 'it', 'pt', 'ru', 'ja', 'ko'];
+export const artFuer = (s, sprache = 'de') => modell === 'qwen' && QWEN_SPRACHEN.includes(sprache) ? 'qwen' : s.art === 'eigen' ? 'eigen' : 'fertig';
+/* Qwen ahmt ein Vorbild nach. Mischung, Höhe und Körpergröße stecken schon im Vorbild und damit im Namen, alles andere kommt danach auf den Ton. */
+const vorbildId = s => { const r = s.reg || {}; return s.art === 'eigen' ? s.id : [motorId(s), r.hoehe || 0, r.kette?.koerper || 0, r.leben || 1, r.natur ? 1 : 0].map((x, i) => i ? rund(x) : x).join('~'); };
+export const vorbildMotor = id => { const [stimme, ...n] = id.split('~'), [hoehe, koerper, leben, natur] = n.map(Number); return { stimme, hoehe: hoehe || 0, tempo: 1, klang: 0, laut: 0, fx: '', leben: leben || 1, ...(natur ? { natur: 1 } : {}), ...(koerper ? { kette: { koerper } } : {}) }; };
 /* Was der Motor wissen muss, um mit dieser Stimme zu sprechen. d ist der Ausdruck aus der Regie. */
 export const grundtonVon = s => s.art === 'eigen' ? s.hz ? s.hz * 2 ** ((s.reg?.hoehe || 0) / 12) : null : hertz(motorId(s), s.reg?.hoehe || 0);
-const rund = x => Math.round(x * 1000) / 1000;
-export function fuerMotor(s, d = {}, mehr = {}) {
+export function fuerMotor(s, d = {}, mehr = {}, art = artFuer(s)) {
   const r = { hoehe: 0, tempo: 1, klang: 0, laut: 0, fx: '', ...s.reg }, fx = [...new Set((r.fx || '') + (d.fx || '') + (mehr.fx || ''))].join('');
-  return { art: s.art === 'eigen' ? 'eigen' : 'fertig', stimme: s.art === 'eigen' ? s.id : motorId(s), hoehe: rund(r.hoehe + (d.hoehe || 0) + (mehr.hoehe || 0)), tempo: rund(r.tempo * (d.tempo || 1) * (mehr.tempo || 1)), klang: rund(Math.max(-1, Math.min(1, r.klang + (mehr.klang || 0)))), laut: rund(r.laut + (d.laut || 0) + (mehr.laut || 0)), fx, ...(s.art === 'eigen' && (d.ausdruck || r.ausdruck) ? { ausdruck: d.ausdruck || r.ausdruck } : {}), ...(s.art !== 'eigen' && (d.leben || r.leben) ? { leben: d.leben || r.leben } : {}), ...(r.natur || mehr.natur ? { natur: 1 } : {}), ...((k => k ? { kette: k } : {})(mischeKette(r.kette, d.kette, mehr.kette))) };
+  const qwen = art === 'qwen', drin = qwen && s.art !== 'eigen', kette = drin && r.kette?.koerper ? { ...r.kette, koerper: 0 } : r.kette;
+  return { art, stimme: qwen ? vorbildId(s) : s.art === 'eigen' ? s.id : motorId(s), hoehe: rund((drin ? 0 : r.hoehe) + (d.hoehe || 0) + (mehr.hoehe || 0)), tempo: rund(r.tempo * (d.tempo || 1) * (mehr.tempo || 1)), klang: rund(Math.max(-1, Math.min(1, r.klang + (mehr.klang || 0)))), laut: rund(r.laut + (d.laut || 0) + (mehr.laut || 0)), fx, ...(art === 'eigen' && (d.ausdruck || r.ausdruck) ? { ausdruck: d.ausdruck || r.ausdruck } : {}), ...(art === 'fertig' && (d.leben || r.leben) ? { leben: d.leben || r.leben } : {}), ...(r.natur || mehr.natur ? { natur: 1 } : {}), ...((k => k ? { kette: k } : {})(mischeKette(kette, d.kette, mehr.kette))) };
 }
 export function hoehenWort(hz, g) { if (hz == null) return 'Eigene Stimme'; if (hz > 226) return 'Kinderstimme'; const w = g ? g === 'w' : hz > 150; return w ? hz > 200 ? 'Helle Frauenstimme' : hz > 170 ? 'Frauenstimme' : 'Tiefe Frauenstimme' : hz > 165 ? 'Hohe Stimme' : hz > 124 ? 'Helle Männerstimme' : hz > 96 ? 'Männerstimme' : hz > 74 ? 'Tiefe Männerstimme' : 'Sehr tiefe Stimme'; }
 

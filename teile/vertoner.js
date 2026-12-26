@@ -1,10 +1,10 @@
 /* Vertont ein ganzes Stück im Hintergrund, Stapel für Stapel. Jedes fertige Sprechstück liegt sofort als MP3 im Browser.
    Unterbrechen, Seite schließen, später weitermachen: Es geht immer dort weiter, wo noch etwas fehlt. */
-import * as lager from './lager.js?v=20261226-173226';
-import { sicher, abbrechenHinten, platzFuer, imHintergrund, istApfel, mp3Teil, offenes, beende } from './motoren.js?v=20261226-173226';
-import { dauerVon } from '../motor/stueck.js?v=20261226-173226';
-import { zumMotor, abdruck, merkeTakt, pruefeModelle, kern } from './kern.js?v=20261226-173226';
-import { RATE, wach } from './helfer.js?v=20261226-173226';
+import * as lager from './lager.js?v=20261226-174930';
+import { abbrechenHinten, imHintergrund, istApfel, mp3Teil, offenes, beende } from './motoren.js?v=20261226-174930';
+import { dauerVon } from '../motor/stueck.js?v=20261226-174930';
+import { zumMotor, sprecheMit, merkeTakt, pruefeModelle, kern } from './kern.js?v=20261226-174930';
+import { RATE, wach } from './helfer.js?v=20261226-174930';
 
 const STAPEL = 10;
 /* Was schon da ist: Kennung → Zahl der MP3-Bilder (je 26 Millisekunden). Beides steht im Schlüssel. */
@@ -29,7 +29,9 @@ export class Vertoner extends EventTarget {
   #stapel(j) {
     const o = this.offen(j).filter(x => (j.fehl.get(x.k) || 0) < 2); if (!o.length) return []; const start = o.findIndex(x => x.nr >= j.ab), r = start > 0 ? [...o.slice(start), ...o.slice(0, start)] : o;
     /* Auf iPhone und iPad erst alles mit dem Modell, das gerade geladen ist */
-    const geladen = istApfel && offenes().find(a => r.some(x => x.v.art === a)), art = geladen || r[0].v.art; return r.filter(x => x.v.art === art).slice(0, STAPEL);
+    const geladen = istApfel && offenes().find(a => r.some(x => x.v.art === a)), art = geladen || r[0].v.art; const st = r.filter(x => x.v.art === art).slice(0, STAPEL);
+    /* Qwen muss sich in jede Stimme neu einhören, deshalb kommen gleiche hintereinander */
+    if (art === 'qwen') { const erst = new Map(st.map(x => [x.v.stimme, 0])); [...erst.keys()].forEach((k, i) => erst.set(k, i)); st.sort((a, b) => erst.get(a.v.stimme) - erst.get(b.v.stimme)); } return st;
   }
   async #lauf(j) {
     while (!j.aus) {
@@ -43,11 +45,11 @@ export class Vertoner extends EventTarget {
     }
   }
   async #rechne(j, st) {
-    const art = st[0].v.art, stimmen = {}, wege = []; if (art === 'eigen') for (const x of st) stimmen[x.v.stimme] ||= abdruck(x.v.stimme); platzFuer(art); let seit = 0, rechnen = 0, ton = 0;
-    await sicher(art, { tun: 'sprechen', stuecke: st.map((x, i) => ({ ...zumMotor(i, x.text, x.v, j.e, x.start), chor: x.chor })), stimmen, e: j.e }, d => {
+    const art = st[0].v.art, wege = []; let seit = 0, rechnen = 0, ton = 0;
+    await sprecheMit(art, st.map((x, i) => ({ ...zumMotor(i, x.text, x.v, j.e, x.start), chor: x.chor })), j.e, d => {
       if (d.art === 'laden') { j.laden = d.alles > 2e6 ? d : null; this.sag('stand'); } else if (d.art === 'bereit') { j.laden = null; seit = performance.now(); kern.fehlend[art] = 0; this.sag('stand'); }
       else if (d.art === 'teil') { const t = performance.now(), x = st[d.nr], s = d.pcm.length / RATE; j.gerechnet += (t - seit) / 1000; rechnen += (t - seit) / 1000; seit = t; j.sek += s; ton += s; wege.push(this.#lege(j, x.k, d.pcm)); }
-    }, undefined, true).finally(() => Promise.allSettled(wege)); merkeTakt(art, j.e.qualitaet, rechnen, ton); await Promise.all(wege); pruefeModelle();
+    }, true).finally(() => Promise.allSettled(wege)); merkeTakt(art, j.e.qualitaet, rechnen, ton); await Promise.all(wege); pruefeModelle();
   }
   async #lege(j, k, pcm) { const { b, n } = await mp3Teil(pcm, RATE); await lager.lege('zeilen', { id: `${j.id}:${k}:${n}`, b }); j.da.set(k, n); this.sag('neu', { id: j.id, k }); }
 }

@@ -1,15 +1,15 @@
 /* Gemeinsamer Stand der Oberfläche: Einstellungen, Stimmen, Abspieler. Jede Seite greift hierauf zu. */
-import { FERTIG, fuerMotor, sprache } from '../motor/stimmen.js?v=20261226-173226';
-import { PAKETE, fehlt, groesse } from '../motor/laden.js?v=20261226-173226';
-import { mischeKette } from '../motor/klang.js?v=20261226-173226';
-import { kennung } from '../motor/stueck.js?v=20261226-173226';
-import { sprechbar, leseAussprache } from '../motor/text.js?v=20261226-173226';
-import * as lager from './lager.js?v=20261226-173226';
-import { Klang, Spieler } from './spieler.js?v=20261226-173226';
-import { sicher, vorrang, belegt, abbrechen, platzFuer } from './motoren.js?v=20261226-173226';
-import { RATE, mb, melde, frage, wach, deute } from './helfer.js?v=20261226-173226';
+import { FERTIG, QWEN_SPRACHEN, fuerMotor, sprache, stelleModell, istQwen } from '../motor/stimmen.js?v=20261226-174930';
+import { mischeKette } from '../motor/klang.js?v=20261226-174930';
+import { kennung } from '../motor/stueck.js?v=20261226-174930';
+import { sprechbar, leseAussprache } from '../motor/text.js?v=20261226-174930';
+import * as lager from './lager.js?v=20261226-174930';
+import { Klang, Spieler } from './spieler.js?v=20261226-174930';
+import { vorrang, belegt, abbrechen } from './motoren.js?v=20261226-174930';
+import { kern, pruefeModelle, zuLaden, sprecheMit } from './vorbild.js?v=20261226-174930';
+import { RATE, gross, melde, frage, wach, deute } from './helfer.js?v=20261226-174930';
 
-export const z = lager.merke(), spieler = new Spieler(), kern = { eigene: [], fehlend: { fertig: 0, eigen: 0, klonen: 0 }, quelle: null, rechnet: null, band: null, sag: null };
+export const z = lager.merke(), spieler = new Spieler(); export { kern, pruefeModelle, zuLaden, sprecheMit }; stelleModell(z.modell);
 export const merken = () => lager.sichere(z);
 export const erweitert = () => z.modus === 'erweitert';
 export const findeStimme = id => FERTIG.find(s => s.id === id) || kern.eigene.find(s => s.id === id);
@@ -22,14 +22,12 @@ export function einstellung(text = '') {
   const e = erweitert() ? { ...z.e, einzeln: true } : { ...lager.VORGABE, aussprache: z.e.aussprache, qualitaet: 'auto' };
   if (e.sprache === 'auto') e.sprache = sprache(text);
   /* Rechnet das Gerät schnell genug, gibt es im Auto-Modus gleich die feine Qualität */
-  if (e.qualitaet === 'auto') e.qualitaet = z.takt && z.takt < .035 ? 'fein' : 'normal'; return e;
+  if (istQwen() && !e.schritte) e.qualitaet = 'normal'; if (e.qualitaet === 'auto') e.qualitaet = z.takt && z.takt < .035 ? 'fein' : 'normal'; return e;
 }
 const SCHRITTE = { schnell: 5, normal: 8, fein: 16 };
 export function merkeTakt(art, qualitaet, rechnen, ton) { if (art !== 'fertig' || ton < 4) return; const t = rechnen / ton / SCHRITTE[qualitaet]; z.takt = z.takt ? z.takt * .6 + t * .4 : t; merken(); }
 /* Ein Sprechstück, wie es der Motor braucht */
 export const zumMotor = (nr, text, v, e, start) => ({ nr, text, start, stimme: v.stimme, hoehe: v.hoehe, tempo: v.tempo * e.tempo, klang: v.klang, laut: v.laut, fx: v.fx, natur: v.natur, ausdruck: v.ausdruck ?? (e.ausdruckE || undefined), leben: Math.max(.55, Math.min(1.3, (v.leben ?? 1) * (e.leben ?? 1))), kette: mischeKette(v.kette, e.kette) });
-export const abdruck = id => { const s = findeStimme(id); return s ? { abdruck: s.abdruck, anlauf: s.anlauf } : null; };
-export async function pruefeModelle() { try { for (const a of ['fertig', 'eigen', 'klonen']) kern.fehlend[a] = groesse(await fehlt(PAKETE[a])); } catch {} }
 
 /* Alles still: Aufnahme, Hörprobe, Stück */
 export function halt() { spieler.halt(); kern.band?.halt(); }
@@ -49,11 +47,11 @@ export async function hoer(q, text, v, { behalten = false, sag = kern.sag || (()
   halt(); spieler.wecke().catch(() => {}); const id = fest || kennung(JSON.stringify([v, text])); let x = karte.get(id) || (fest ? null : (await lager.eins('proben', id).catch(() => null))?.x);
   if (!x) {
     if (belegt()) { melde('Es wird gerade noch etwas anderes berechnet.'); return; }
-    await pruefeModelle(); const fehl = kern.fehlend[v.art];
-    if (fehl > 2e6 && (await frage({ text: 'Einmal ' + mb(fehl) + ' MB laden?', mehr: v.art === 'fertig' ? 'Danach kannst du alle fertigen Stimmen ohne Internet nutzen.' : 'Danach kannst du eigene Stimmen ohne Internet nutzen.', ja: 'Laden' })).wahl !== 'ja') return;
+    await pruefeModelle(); const fehl = zuLaden(Array.isArray(text) ? text.map(y => y.v) : [v]);
+    if (fehl > 2e6 && (await frage({ text: 'Einmal ' + gross(fehl) + ' laden?', mehr: v.art === 'qwen' ? 'Das ist das Sprachmodell Qwen3-TTS, am besten im WLAN. Danach spricht es ohne Internet.' : v.art === 'fertig' ? 'Danach kannst du alle fertigen Stimmen ohne Internet nutzen.' : 'Danach kannst du eigene Stimmen ohne Internet nutzen.', ja: 'Laden' })).wahl !== 'ja') return;
     spieler.wecke().catch(() => {}); kern.rechnet = q; zeigeHoerer(); wach(true);
     try {
-      await vorrang(async () => { platzFuer(v.art); const e = eigen || { ...lager.VORGABE, sprache: v.art === 'eigen' ? 'de' : sprache(text), qualitaet: 'normal' }; const st = Array.isArray(text) ? text : null, stimmen = {}, teile = []; if (v.art === 'eigen') for (const y of st || [{ v }]) stimmen[y.v.stimme] = abdruck(y.v.stimme); await sicher(v.art, { tun: 'sprechen', stuecke: st ? st.map((y, i) => ({ ...zumMotor(i, y.text, y.v, e, y.start), chor: y.chor })) : [zumMotor(0, schon ? text : sprechbar(text, e.sprache, leseAussprache(z.e.aussprache)), v, e, start)], stimmen, e }, d => { if (d.art === 'laden' && d.alles > 2e6) sag(d.da >= d.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Noch ' + mb(d.alles - d.da) + ' MB laden.'); else if (d.art === 'bereit') sag(''); else if (d.art === 'teil') teile[d.nr] = d.pcm; }); x = verbinde(teile, st); });
+      await vorrang(async () => { const st = Array.isArray(text) ? text : null, wo = st || v.art === 'eigen' ? 'de' : sprache(text), e = eigen || { ...lager.VORGABE, sprache: v.art === 'qwen' && !QWEN_SPRACHEN.includes(wo) ? 'de' : wo, qualitaet: 'normal' }, teile = []; if (v.art === 'qwen' && start == null && !st) start = parseInt(kennung(text).slice(0, 6), 36); await sprecheMit(v.art, st ? st.map((y, i) => ({ ...zumMotor(i, y.text, y.v, e, y.start), chor: y.chor })) : [zumMotor(0, schon ? text : sprechbar(text, e.sprache, leseAussprache(z.e.aussprache)), v, e, start)], e, d => { if (d.art === 'laden' && d.alles > 2e6) sag(d.da >= d.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Noch ' + gross(d.alles - d.da) + ' laden.'); else if (d.art === 'bereit') sag(''); else if (d.art === 'teil') teile[d.nr] = d.pcm; }); x = verbinde(teile, st); });
       if (x) { karte.set(id, x); if (karte === zuletzt && zuletzt.size > 24) zuletzt.delete(zuletzt.keys().next().value); if (behalten) lager.lege('proben', { id, x, angelegt: Date.now() }).catch(() => {}); }
     } catch (e) { if (e.name !== 'AbortError') { const f = deute(e); melde(f.kopf + '. ' + f.text); } }
     finally { kern.rechnet = null; wach(false); sag(''); zeigeHoerer(); pruefeModelle(); }

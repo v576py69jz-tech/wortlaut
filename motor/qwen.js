@@ -2,12 +2,10 @@
    (github.com/fusor-rs/qwen3-tts-wasm, MIT). Er rechnet auf dem Prozessor, ohne Server.
    Qwen ahmt eine Stimme nach: Es bekommt 3 bis 20 Sekunden Ton als Vorbild und spricht damit jeden Text,
    Bild für Bild zu je 80 Millisekunden. */
-import { DATEIEN, hole, qOrdner, Q_WO, NetzFehler } from './laden.js?v=20261226-173226';
+import { DATEIEN, RELAXED, hole, qOrdner, Q_WO, NetzFehler } from './laden.js?v=20261226-174930';
 
 const RATE = 24000, BILD = 1920, SCHUB = 4 << 20;
 export const SPRACHEN = { de: 'german', en: 'english', fr: 'french', es: 'spanish', it: 'italian', pt: 'portuguese', ru: 'russian', ja: 'japanese', ko: 'korean', zh: 'chinese' };
-/* Kann der Browser „Relaxed SIMD“? Die Probe stammt aus fusor-ai (MIT). */
-const PROBE = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 19, 1, 17, 0, 65, 1, 253, 15, 65, 2, 253, 15, 65, 3, 253, 15, 253, 147, 2, 11]);
 const art = e => { try { return JSON.parse(String(e?.message ?? e)).kind; } catch { return null; } }, sagt = (e, kern) => { try { return JSON.parse(String(e?.message ?? e)).message; } catch { const p = kern?.last_panic?.(); return String(e?.message ?? e) + (p ? ' (' + p + ')' : ''); } };
 
 export class Qwen {
@@ -17,10 +15,10 @@ export class Qwen {
   }
   /* Den passenden Rechenkern starten: mit mehreren Kernen, wenn der Browser sie freigibt, sonst mit einem */
   async #start(plan, signal) {
-    if (this.kern) { this.rt = new this.kern.Runtime(plan); return; } const schnell = WebAssembly.validate(PROBE) ? '-relaxed' : ''; let letzter;
+    if (this.kern) { this.rt = new this.kern.Runtime(plan); return; } let letzter;
     for (const mehrere of this.kerne > 1 ? [true, false] : [false]) {
       /* Reicht der Platz nicht für die volle Reservierung (iPhone, iPad), wird eine kleinere versucht */
-      const name = (mehrere ? 'web-threaded' : 'web-single') + schnell, code = new TextDecoder().decode(await hole(DATEIEN[mehrere ? 'qMehrere' : 'qEiner'], undefined, signal)).replace(/from\s*['"]\.\/snippets\/[^'"]+['"]/, `from '${new URL('../fremd/qwen/thread-host.js', import.meta.url).href}'`), modul = await WebAssembly.compile(await hole(DATEIEN[name], undefined, signal));
+      const name = (mehrere ? 'web-threaded' : 'web-single') + RELAXED, code = new TextDecoder().decode(await hole(DATEIEN[mehrere ? 'qMehrere' : 'qEiner'], undefined, signal)).replace(/from\s*['"]\.\/snippets\/[^'"]+['"]/, `from '${new URL('../fremd/qwen/thread-host.js', import.meta.url).href}'`), modul = await WebAssembly.compile(await hole(DATEIEN[name], undefined, signal));
       for (const seiten of mehrere ? [65536, 40960, 32768, 26624] : [0]) {
         try {
           const kern = await import(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))); await kern.default({ module_or_path: modul, ...(seiten ? { memory: new WebAssembly.Memory({ initial: 27, maximum: seiten, shared: true }) } : {}) }); if (mehrere) await kern.initThreadPool(this.kerne);
@@ -59,13 +57,15 @@ export class Qwen {
     try { for (;;) { const { done, value } = await l.read(); if (done) break; lose.push(value); n += value.length; if (n >= SCHUB) los(); } } finally { try { los(); } catch (e) { if (art(e)) throw e; } }
   }
 
-  /* stimme: { pcm: Float32Array mit 24 kHz, text: was darin gesagt wird (oder leer) }. Ohne Text zählt nur der Klang der Stimme. */
+  /* stimme: { x: Int16Array mit 24 kHz, text: was darin gesagt wird (oder leer) }. Ohne Text zählt nur der Klang der Stimme:
+     Gemessen genauso ähnlich, rechnet schneller, und niemand muss die Aufnahme abtippen. */
   async sprich(text, { stimme, sprache = 'de', zufall }, melde, pruefeAbbruch) {
-    const satz = fuerQwen(text), erwartet = Math.max(.8, satz.replace(/[^\p{L}\p{N}]/gu, '').length / 13), grenze = Math.ceil((erwartet * 2.4 + 2.5) * RATE / BILD); let bestes = null;
+    const satz = fuerQwen(text), erwartet = Math.max(.8, satz.replace(/[^\p{L}\p{N}]/gu, '').length / 13), grenze = Math.ceil((erwartet * 2.4 + 2.5) * RATE / BILD); /* Qwen will 3 bis 20 Sekunden hören */
+    const l = Math.min(stimme.x.length, 19.8 * RATE), muster = Float32Array.from({ length: Math.max(l, 3.2 * RATE) }, (_, i) => stimme.x[i % l] / 32768); let bestes = null;
     for (let mal = 0; mal < 3; mal++) {
       const keim = Math.floor(zufall.u() * 2 ** 31), stuecke = []; let bilder = 0, naehe = null;
       try {
-        this.rt.start(JSON.stringify({ text: satz, language: SPRACHEN[sprache] || 'german', reference_text: stimme.text || '', seed: keim, max_frames: Math.min(1200, grenze) }), stimme.pcm);
+        this.rt.start(JSON.stringify({ text: satz, language: SPRACHEN[sprache] || 'german', reference_text: stimme.text || '', seed: keim, max_frames: Math.min(1200, grenze) }), muster);
         for (;;) { await pruefeAbbruch(); const p = JSON.parse(this.rt.step()), x = this.rt.speech(); if (x.length) stuecke.push(x); bilder = p.frames; melde(Math.min(.98, bilder * BILD / RATE / erwartet)); if (p.done) { naehe = p.similarity; break; } }
       } catch (e) { try { this.rt.cancel(); } catch {} if (e?.name === 'AbortError' || !e?.message) throw e; throw Object.assign(new Error(sagt(e, this.kern)), { name: 'QwenFehler' }); }
       const pcm = new Float32Array(stuecke.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of stuecke) { pcm.set(x, o); o += x.length; }

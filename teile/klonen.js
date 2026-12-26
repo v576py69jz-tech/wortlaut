@@ -1,13 +1,14 @@
 /* Seite „Klonen“: aufnehmen, Datei wählen oder Link einfügen, prüfen, Stimme anlegen */
-import { pruefe, zu16, besteStelle } from '../motor/klang.js?v=20261226-173226';
-import * as lager from './lager.js?v=20261226-173226';
-import { nimmAuf, ausDatei } from './mikro.js?v=20261226-173226';
-import { Klang } from './spieler.js?v=20261226-173226';
-import { auftrag, abbrechen, belegt, platzFuer, vorrang } from './motoren.js?v=20261226-173226';
-import { schneide } from './schnitt.js?v=20261226-173226';
-import { geaendert } from './sprechen.js?v=20261226-173226';
-import { z, kern, spieler, erweitert, pruefeModelle, spiele, halt, hoerStimme, zeigeHoerer } from './kern.js?v=20261226-173226';
-import { $, el, mb, lang, uhr, setze, melde, frage, wach, deute, knopf, waehleDatei, Satz } from './helfer.js?v=20261226-173226';
+import { pruefe, zu16, besteStelle, vorlage, umrechnen, grundton } from '../motor/klang.js?v=20261226-174930';
+import { istQwen } from '../motor/stimmen.js?v=20261226-174930';
+import * as lager from './lager.js?v=20261226-174930';
+import { nimmAuf, ausDatei } from './mikro.js?v=20261226-174930';
+import { Klang } from './spieler.js?v=20261226-174930';
+import { auftrag, abbrechen, belegt, platzFuer, vorrang } from './motoren.js?v=20261226-174930';
+import { schneide } from './schnitt.js?v=20261226-174930';
+import { geaendert } from './sprechen.js?v=20261226-174930';
+import { z, kern, spieler, erweitert, pruefeModelle, spiele, halt, hoerStimme, zeigeHoerer } from './kern.js?v=20261226-174930';
+import { $, el, mb, lang, uhr, setze, melde, frage, wach, deute, knopf, waehleDatei, Satz } from './helfer.js?v=20261226-174930';
 
 const LESETEXT = 'Heute Morgen war es noch dunkel, als ich losging. Die Straße war leer, nur beim Bäcker brannte schon Licht. Ich habe zwei Brötchen gekauft und bin den langen Weg am Fluss entlang gelaufen. Kennst du das, wenn alles still ist und man plötzlich richtig gut nachdenken kann?', GENUG = 15;
 let klon = null;
@@ -24,7 +25,7 @@ export function zeigeKlon() {
     if (u.geht) {
       const f = el('div', 'feld'), l = el('label', '', 'Name'), e = el('input'), hin = el('p', 'hin', 'Gib der Stimme einen Namen.'); hin.hidden = true; e.type = 'text'; e.id = 'klonname'; l.htmlFor = 'klonname'; e.maxLength = 40; e.autocomplete = 'off'; e.value = k.name || ''; e.oninput = () => { k.name = e.value; f.classList.remove('falsch'); hin.hidden = true; }; f.append(l, e, hin);
       const c = el('label', 'haken'), box = el('input'), hin2 = el('p', 'schlechtes', 'Ohne dieses Häkchen geht es nicht.'); hin2.hidden = true; box.type = 'checkbox'; box.id = 'erlaubt'; box.checked = !!k.erlaubt; box.onchange = () => { k.erlaubt = box.checked; hin2.hidden = true; }; c.append(box, el('span', '', 'Das ist meine eigene Stimme, oder die Person hat es mir ausdrücklich erlaubt.')); stapel.append(f, c, hin2);
-      dazu(kern.fehlend.klonen > 2e6 ? 'Einmal laden und Stimme anlegen (' + mb(kern.fehlend.klonen) + ' MB)' : 'Stimme anlegen', () => { if (!e.value.trim()) { f.classList.add('falsch'); hin.hidden = false; e.focus(); return; } if (!box.checked) { hin2.hidden = false; box.focus(); return; } legAn(e.value.trim()); }, 'wichtig');
+      dazu(!istQwen() && kern.fehlend.klonen > 2e6 ? 'Einmal laden und Stimme anlegen (' + mb(kern.fehlend.klonen) + ' MB)' : 'Stimme anlegen', () => { if (!e.value.trim()) { f.classList.add('falsch'); hin.hidden = false; e.focus(); return; } if (!box.checked) { hin2.hidden = false; box.focus(); return; } legAn(e.value.trim()); }, 'wichtig');
     }
     dazu(k.datei ? 'Andere Aufnahme' : 'Nochmal aufnehmen', () => { spieler.halt(); neu(); }, u.geht ? 'neben' : 'wichtig'); i.append(stapel);
   }
@@ -74,8 +75,10 @@ async function legAn(name) {
   if (belegt()) { melde('Es wird gerade noch etwas anderes berechnet.'); return; } halt(); navigator.storage?.persist?.().catch(() => {}); const k = klon; k.lage = 'rechnet'; zeigeKlon(); wach(true);
   const sag = (a, b, v) => { if (klon !== k) return; setze($('#klonkopf'), a); setze($('#klonneben'), b); messen(v); };
   try {
-    const r = await vorrang(() => { platzFuer('eigen'); return auftrag('eigen', { tun: 'klonen', pcm: k.pcm.slice(), rate: k.rate }, d => { if (d.art === 'laden') sag(d.da >= d.alles ? 'Gleich geht es los' : 'Noch ' + mb(d.alles - d.da) + ' MB', d.da >= d.alles ? 'Das Modell wird vorbereitet.' : 'Das wird einmal geladen. Deine Aufnahme bleibt auf diesem Gerät.', .8 * d.da / d.alles); else if (d.art === 'bereit') sag('Hört dir zu', 'Aus der Aufnahme entsteht ein Stimmabdruck.', .85); }); });
-    const s = { id: 'e' + Date.now().toString(36), name, art: 'eigen', angelegt: Date.now(), abdruck: r.abdruck, breite: r.breite, laenge: r.laenge, anlauf: r.anlauf, hz: r.hz || null, reg: { hoehe: 0, tempo: 1, klang: 0, laut: 0, fx: '' } }; await lager.lege('stimmen', s); kern.eigene.unshift(s); geaendert(true); if (klon === k) { klon = { lage: 'fertig', stimme: s }; zeigeKlon(); }
+    /* Qwen braucht nur die aufgeräumte Aufnahme. Das leichte Modell rechnet daraus erst einen Abdruck. */
+    const ausTon = async () => { sag('Hört dir zu', 'Aus der Aufnahme wird ein Vorbild für die Stimme.', .85); await new Promise(f => setTimeout(f, 80)); const v = vorlage(umrechnen(k.pcm, k.rate, 24000), 24000, 19.5); return { vorlage: zu16(v), hz: grundton(v, 24000) }; };
+    const r = istQwen() ? await ausTon() : await vorrang(() => { platzFuer('eigen'); return auftrag('eigen', { tun: 'klonen', pcm: k.pcm.slice(), rate: k.rate }, d => { if (d.art === 'laden') sag(d.da >= d.alles ? 'Gleich geht es los' : 'Noch ' + mb(d.alles - d.da) + ' MB', d.da >= d.alles ? 'Das Modell wird vorbereitet.' : 'Das wird einmal geladen. Deine Aufnahme bleibt auf diesem Gerät.', .8 * d.da / d.alles); else if (d.art === 'bereit') sag('Hört dir zu', 'Aus der Aufnahme entsteht ein Stimmabdruck.', .85); }); });
+    const s = { id: 'e' + Date.now().toString(36), name, art: 'eigen', angelegt: Date.now(), vorlage: r.vorlage, ...(r.abdruck ? { abdruck: r.abdruck, breite: r.breite, laenge: r.laenge, anlauf: r.anlauf } : {}), hz: r.hz || null, reg: { hoehe: 0, tempo: 1, klang: 0, laut: 0, fx: '' } }; await lager.lege('stimmen', s); kern.eigene.unshift(s); geaendert(true); if (klon === k) { klon = { lage: 'fertig', stimme: s }; zeigeKlon(); }
   } catch (e) { if (klon !== k) return; k.lage = 'geprueft'; k.urteil = { ...k.urteil }; if (e.name !== 'AbortError') { const f = deute(e); k.urteil.kopf = f.kopf; k.urteil.text = f.text; } zeigeKlon(); }
   finally { wach(false); pruefeModelle(); }
 }

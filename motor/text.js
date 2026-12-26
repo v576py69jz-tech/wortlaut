@@ -1,7 +1,7 @@
 /* Macht aus geschriebenem Text sprechbaren Text: Zahlen, Datum, Uhrzeit, Geld, Einheiten,
    Abkürzungen und Bibelstellen werden ausgeschrieben. Danach wird in Rollen, Absätze und
    Sätze zerlegt. Läuft ohne Browser, damit es sich testen lässt (tests/text.test.js). */
-import { abschnitte } from './regie.js?v=20261226-173226';
+import { abschnitte } from './regie.js?v=20261226-174930';
 
 /* ---------- Zahlen ---------- */
 const EINER = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];

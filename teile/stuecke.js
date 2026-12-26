@@ -1,22 +1,22 @@
 /* Seite „Stücke“: Dokument laden, Rollen besetzen, das ganze Stück vertonen, anhören und sichern */
-import { gliedere, rollenVon, besetze, faerbe, vorschlaege, bildText, ablauf, dauerVon, ohneRegie } from '../motor/stueck.js?v=20261226-173226';
-import { ausPdf, ausWord, ausText, entziffere } from '../motor/dokument.js?v=20261226-173226';
-import { fuerMotor, grundtonVon, hoehenWort, sprache } from '../motor/stimmen.js?v=20261226-173226';
-import { packe } from '../motor/zip.js?v=20261226-173226';
-import * as lager from './lager.js?v=20261226-173226';
-import { vertoner, vorhanden } from './vertoner.js?v=20261226-173226';
-import { BandSpieler, bytes, BILD, alsBilder } from './bandspieler.js?v=20261226-173226';
-import { maleStimmbild, maleBand, ziehbar } from './welle.js?v=20261226-173226';
-import { mp3Kopf } from './motoren.js?v=20261226-173226';
-import { z, kern, spieler, erweitert, stimme, findeStimme, hoer, pruefeModelle, zeigeHoerer } from './kern.js?v=20261226-173226';
-import { oeffneBlatt } from './blatt.js?v=20261226-173226';
-import { feinText } from './sprechen.js?v=20261226-173226';
-import { bildVon } from './stimmseite.js?v=20261226-173226';
-import { fach, kettenRegler, kettenText, stimmungText, Schritte } from './pult.js?v=20261226-173226';
-import { zeigeZeile, aendereSzene, heileToene } from './regiebuch.js?v=20261226-173226';
-import { sicherZeile, untertitelZeilen } from './ausgabe.js?v=20261226-173226';
-import { liesSicherung } from './sicherung.js?v=20261226-173226';
-import { $, el, uhr, komma, mb, setze, melde, frage, deute, reihe, uebergib, dateiname, knopf, regler, auswahl, haken, waehleDatei, zahl, Satz } from './helfer.js?v=20261226-173226';
+import { gliedere, rollenVon, besetze, faerbe, vorschlaege, bildText, ablauf, dauerVon, ohneRegie } from '../motor/stueck.js?v=20261226-174930';
+import { ausPdf, ausWord, ausText, entziffere } from '../motor/dokument.js?v=20261226-174930';
+import { fuerMotor, artFuer, grundtonVon, hoehenWort, sprache } from '../motor/stimmen.js?v=20261226-174930';
+import { packe } from '../motor/zip.js?v=20261226-174930';
+import * as lager from './lager.js?v=20261226-174930';
+import { vertoner, vorhanden } from './vertoner.js?v=20261226-174930';
+import { BandSpieler, bytes, BILD, alsBilder } from './bandspieler.js?v=20261226-174930';
+import { maleStimmbild, maleBand, ziehbar } from './welle.js?v=20261226-174930';
+import { mp3Kopf } from './motoren.js?v=20261226-174930';
+import { z, kern, spieler, erweitert, stimme, findeStimme, hoer, pruefeModelle, zuLaden as bytesFuer, zeigeHoerer } from './kern.js?v=20261226-174930';
+import { oeffneBlatt } from './blatt.js?v=20261226-174930';
+import { feinText } from './sprechen.js?v=20261226-174930';
+import { bildVon } from './stimmseite.js?v=20261226-174930';
+import { fach, kettenRegler, kettenText, stimmungText, Schritte } from './pult.js?v=20261226-174930';
+import { zeigeZeile, aendereSzene, heileToene } from './regiebuch.js?v=20261226-174930';
+import { sicherZeile, untertitelZeilen } from './ausgabe.js?v=20261226-174930';
+import { liesSicherung } from './sicherung.js?v=20261226-174930';
+import { $, el, uhr, komma, mb, gross, setze, melde, frage, deute, reihe, uebergib, dateiname, knopf, regler, auswahl, haken, waehleDatei, zahl, Satz } from './helfer.js?v=20261226-174930';
 
 const band = kern.band = new BandSpieler(), minuten = s => s < 1.5 ? '1 Sekunde' : s < 90 ? Math.max(1, Math.round(s)) + ' Sekunden' : Math.round(s / 60) + ' Minuten', VORGABE = { ...lager.VORGABE, pauseWechsel: .45 };
 let akt = null, reiter = 'rollen', panne = null, fertigeDatei = null, beruehrt = 0;
@@ -72,15 +72,15 @@ const hier = () => akt && !$('#stueck').hidden, jetzt = () => band.ist(akt.s.id)
 const szTitel = s => s?.titel || akt.s.titel;
 
 /* Bytes, die für den Rest noch geladen werden müssen */
-const zuLaden = () => [...new Set(akt.teile.filter((x, i) => !da(i) && x.v.art).map(x => x.v.art))].reduce((n, a) => n + kern.fehlend[a], 0);
+const zuLaden = () => bytesFuer(akt.teile.filter((x, i) => !da(i) && x.v.art).map(x => x.v));
 /* Oben: was los ist, das Band der Szene, der Spieler */
 function buehne() {
   if (!hier() || !akt.teile) return; const { s } = akt, j = vertoner.laeuft(s.id) ? vertoner.job : null, spielt = band.ist(s.id) && band.an, x = akt.teile[jetzt()], sz = szeneJetzt(), alles = ganzDa(), proz = Math.floor(akt.fertig * 100), laden = zuLaden(); let a, b, anteil = akt.fertig;
-  if (panne) { a = panne.kopf; b = panne.text; } else if (j?.laden) { a = j.laden.da >= j.laden.alles ? 'Gleich geht es los' : 'Noch ' + mb(j.laden.alles - j.laden.da) + ' MB'; b = j.laden.da >= j.laden.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Das Sprachmodell wird einmal geladen. Danach geht es ohne Internet.'; anteil = j.laden.da / j.laden.alles; }
+  if (panne) { a = panne.kopf; b = panne.text; } else if (j?.laden) { a = j.laden.da >= j.laden.alles ? 'Gleich geht es los' : 'Noch ' + gross(j.laden.alles - j.laden.da); b = j.laden.da >= j.laden.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Das Sprachmodell wird einmal geladen. Danach geht es ohne Internet.'; anteil = j.laden.da / j.laden.alles; }
   else if (j) { const r = vertoner.rest(); a = r === null ? 'Gleich geht es los' : 'Noch ' + minuten(r); b = proz + ' % sind vertont. Du kannst schon reinhören.'; } else if (!akt.teile.length) { a = 'Kein Text'; b = erweitert() && akt.schritte.da ? 'Mit Rückgängig holst du die Zeilen zurück.' : 'In diesem Stück steht nichts mehr.'; } else { a = minuten(akt.ganz); b = alles ? 'Alles ist vertont.' : akt.fertig > .001 ? proz + ' % sind vertont.' : (s.st.szenen.length > 1 ? s.st.szenen.length + ' Szenen und ' : '') + zahl(s.st.rollen.length, 'Rolle', 'Rollen') + '. So lang wird es ungefähr.'; }
   if (spielt && !panne) b = band.wartet ? 'Diese Stelle ist gleich fertig.' : x?.r ? x.r + (x.stumm ? ', das bist du' : ', gesprochen von ' + (x.chor ? 'mehreren Stimmen' : stimme(s.wahl[x.r].id).name)) : x?.klang ? x.roh || x.klang.name : 'Ansage';
   $('#buehne').classList.toggle('fehler', !!panne); setze($('#btitel span'), s.titel); setze($('#bkopf'), a); setze($('#bneben'), b); $('#bpegel').style.transform = `scaleX(${anteil})`; setze($('#bsname'), szTitel(sz)); setze($('#bzeit'), uhr(ortJetzt()) + ' / ' + uhr(sz?.sek || 0)); const k = $('#bspiel'); k.toggleAttribute('data-an', spielt && !band.wartet); k.toggleAttribute('data-warte', spielt && band.wartet); k.setAttribute('aria-label', spielt ? 'Anhalten' : 'Abspielen'); k.classList.toggle('haupt', alles || !!j);
-  $('#bvor').hidden = $('#bnach').hidden = s.st.szenen.length < 2; $('#bsichern').hidden = akt.fertig < .001; const v = $('#vertonen'); v.hidden = alles && !j; setze(v, j ? 'Vertonen anhalten' : panne ? 'Nochmal versuchen' : laden > 2e6 ? 'Einmal laden und vertonen (' + mb(laden) + ' MB)' : akt.fertig > .001 ? 'Weiter vertonen' : 'Alles vertonen'); v.classList.toggle('ruhig', !!j); setze($('#bfeinstand'), feinText(s.e)); const w = $('#band'); w.setAttribute('aria-valuemax', Math.round(sz?.sek || 0)); w.setAttribute('aria-valuenow', Math.round(ortJetzt())); w.setAttribute('aria-valuetext', uhr(ortJetzt()) + ' von ' + uhr(sz?.sek || 0) + (x?.r ? ', ' + x.r : '')); maleOben();
+  $('#bvor').hidden = $('#bnach').hidden = s.st.szenen.length < 2; $('#bsichern').hidden = akt.fertig < .001; const v = $('#vertonen'); v.hidden = alles && !j; setze(v, j ? 'Vertonen anhalten' : panne ? 'Nochmal versuchen' : laden > 2e6 ? 'Einmal laden und vertonen (' + gross(laden) + ')' : akt.fertig > .001 ? 'Weiter vertonen' : 'Alles vertonen'); v.classList.toggle('ruhig', !!j); setze($('#bfeinstand'), feinText(s.e)); const w = $('#band'); w.setAttribute('aria-valuemax', Math.round(sz?.sek || 0)); w.setAttribute('aria-valuenow', Math.round(ortJetzt())); w.setAttribute('aria-valuetext', uhr(ortJetzt()) + ' von ' + uhr(sz?.sek || 0) + (x?.r ? ', ' + x.r : '')); maleOben();
 }
 const maleOben = () => { const s = szeneJetzt(); if (s) maleBand($('#band canvas'), s.stuecke, { ort: ortJetzt(), sek: s.sek }); };
 function spieleAb(i, t = 0) { if (i < 0 || !akt.teile[i]) return; spieler.halt(); if (!band.ist(akt.s.id)) { band.halt(); band.setze({ id: akt.s.id, titel: akt.s.titel, teile: akt.teile, da: akt.da, szenen: akt.s.st.szenen }, i); } if (!da(i) && !vertoner.laeuft(akt.s.id)) vertone(i); band.spiele(i, t); }
@@ -125,7 +125,7 @@ function markiere(sofort) {
   if (!hier()) return; const l = $('#bliste'), an = band.ist(akt.s.id) && (band.an || band.i || band.t), x = akt.teile[jetzt()]; l.querySelectorAll('.jetzt').forEach(e => e.classList.remove('jetzt')); if (!an || !x) return; const e = reiter === 'text' ? l.querySelector(`[data-z="${x.z}"]`) : reiter === 'szenen' ? l.querySelector(`[data-szene="${x.s}"]`) : null; if (!e) return; e.classList.add('jetzt'); if (reiter === 'text' && (sofort || performance.now() - beruehrt > 5000)) { const o = e.offsetTop - l.offsetTop - l.clientHeight * .3; l.scrollTo({ top: o, behavior: sofort || matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
 }
 const satzVon = r => { const a = akt.s.st.zeilen.filter(x => x.a === 'rede' && x.r === r.name).map(x => ohneRegie(x.t)).filter(t => t.length > 3); return (a.find(t => t.length > 40 && t.length < 150) || a.sort((x, y) => Math.abs(x.length - 80) - Math.abs(y.length - 80))[0] || 'Hallo.').slice(0, 220).replace(/\s\S*$/, m => /[.!?…“"]$/.test(m) ? m : m + '.'); };
-const hoerRolle = (r, w = akt.s.wahl[r.name], q = 'part:' + r.name, sag = t => t ? setze($('#bneben'), t) : buehne()) => hoer(q, satzVon(r), fuerMotor(stimme(w.id), {}, { ...w, fx: (w.fx || '') + (r.echo ? 'h' : '') }), { sag });
+const hoerRolle = (r, w = akt.s.wahl[r.name], q = 'part:' + r.name, sag = t => t ? setze($('#bneben'), t) : buehne()) => hoer(q, satzVon(r), fuerMotor(stimme(w.id), {}, { ...w, fx: (w.fx || '') + (r.echo ? 'h' : '') }, artFuer(stimme(w.id), akt.e?.sprache)), { sag });
 
 /* ---------- Rolle und Zeile ändern ---------- */
 function zeigeRolle(name) {
@@ -173,7 +173,7 @@ export function stueckeAn() {
   addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) { e.preventDefault(); document.body.classList.add('zieht'); } }); addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('zieht'); }); addEventListener('drop', e => { document.body.classList.remove('zieht'); const f = e.dataTransfer?.files?.[0]; if (!f) return; e.preventDefault(); if (/\.wortlaut$/i.test(f.name)) { liesSicherung(f); return; } if (/^(audio|video)\//.test(f.type)) { melde('Eine Stimme aus einer Datei klonst du unter Stimmen.'); return; } location.hash = 'stuecke'; setTimeout(() => nimmDokument(f), 60); });
   addEventListener('eingelesen', () => { vertoner.halt(); band.halt(); akt = null; });
   $('#vertonen').onclick = () => { if (vertoner.laeuft(akt.s.id)) vertoner.halt(); else vertone(); }; $('#bsichern').onclick = sichernFragen; $('#bspiel').onclick = () => band.ist(akt.s.id) && band.an ? band.halt() : spieleAb(jetzt(), band.ist(akt.s.id) ? band.t : 0); $('#bvor').onclick = () => spieleAb(band.ist(akt.s.id) ? band.szene(-1) : 0); $('#bnach').onclick = () => { if (!band.ist(akt.s.id)) band.setze({ id: akt.s.id, titel: akt.s.titel, teile: akt.teile, da: akt.da, szenen: akt.s.st.szenen }); spieleAb(band.szene(1)); };
-  $('#rueckgaengig').onclick = rueckgaengig; $('#bfein').onclick = () => { const vorher = JSON.stringify([akt.s.e, akt.s.ansagen]); oeffneBlatt({ e: akt.s.e, stueck: akt.s, nach: () => { if (JSON.stringify([akt.s.e, akt.s.ansagen]) !== vorher) geaendert(); } }); };
+  $('#rueckgaengig').onclick = rueckgaengig; $('#bfein').onclick = () => { const vorher = JSON.stringify([akt.s.e, akt.s.ansagen]); oeffneBlatt({ e: akt.s.e, stueck: akt.s, nach: () => { if (JSON.stringify([akt.s.e, akt.s.ansagen]) !== vorher) return geaendert(); } }); };
   const reiterAn = document.querySelectorAll('[data-reiter]'); reiterAn.forEach((b, i) => { b.onclick = () => { reiter = b.dataset.reiter; zeigeInhalt(); }; b.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { const n = reiterAn[(i + d + reiterAn.length) % reiterAn.length]; n.click(); n.focus(); } }; });
   for (const a of ['pointerdown', 'wheel', 'touchmove']) $('#bliste').addEventListener(a, () => { beruehrt = performance.now(); }, { passive: true });
   /* Beim Lesen auf dem Handy macht die Bühne Platz */

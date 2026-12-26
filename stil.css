@@ -216,7 +216,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
 .dreier p,.feld p{color:var(--leise);font-size:16px;margin-top:8px}.feld p b{color:var(--text);font-weight:600}
 .blattfuss{flex:none;display:grid;grid-template-columns:1fr 1.4fr;gap:0;padding-bottom:var(--unten)}.blattfuss.eins{grid-template-columns:1fr}
 .blattfuss button{min-height:64px}
-#meldung{position:fixed;left:0;right:0;bottom:calc(68px + var(--unten));z-index:9;background:var(--dunkel);color:var(--hell);padding:18px var(--rand)}
+#meldung{pointer-events:none;position:fixed;left:0;right:0;bottom:calc(68px + var(--unten));z-index:9;background:var(--dunkel);color:var(--hell);padding:18px var(--rand)}
 .zieht::after{content:'Hier loslassen';position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--dunkel2);color:var(--hell);font:700 48px Jost,sans-serif;pointer-events:none}
 
 /* Beim Tippen auf dem Handy zählt jede Zeile */

@@ -1,12 +1,12 @@
 /* Seite „Aufnahmen“: alles, was gesprochen wurde */
-import * as lager from './lager.js?v=20261226-173226';
-import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-173226';
-import { kern, spieler, erweitert, spiele, halt } from './kern.js?v=20261226-173226';
-import { schneide } from './schnitt.js?v=20261226-173226';
-import { nimmText } from './sprechen.js?v=20261226-173226';
-import { oeffneGeraet } from './blatt.js?v=20261226-173226';
-import { oeffneAusgabe } from './ausgabe.js?v=20261226-173226';
-import { RATE, $, el, uhr, lang, reihe, setze, melde, frage, sichern, zahl, knopf } from './helfer.js?v=20261226-173226';
+import * as lager from './lager.js?v=20261226-174930';
+import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-174930';
+import { kern, spieler, erweitert, spiele, halt } from './kern.js?v=20261226-174930';
+import { schneide } from './schnitt.js?v=20261226-174930';
+import { nimmText } from './sprechen.js?v=20261226-174930';
+import { oeffneGeraet } from './blatt.js?v=20261226-174930';
+import { oeffneAusgabe } from './ausgabe.js?v=20261226-174930';
+import { RATE, $, el, uhr, lang, reihe, setze, melde, frage, sichern, zahl, knopf } from './helfer.js?v=20261226-174930';
 
 let offen = null, welle = null;
 export async function zeigeAufnahmen() {
@@ -24,7 +24,7 @@ export async function zeigeAufnahmen() {
     l.append(kasten);
   }
   if (!a.length) { const s = el('div', 'leer'), b = el('button', 'neben', 'Text schreiben'); b.onclick = () => { location.hash = 'sprechen'; }; s.append(el('p', '', 'Du kannst sie später nochmal anhören, als MP3 sichern oder den Text wieder übernehmen.'), b); l.append(s); }
-  l.append(knopf('Speicher und Lizenzen', oeffneGeraet, 'link unten')); spieler.dispatchEvent(new Event('stand'));
+  l.append(knopf('Sprachmodell und Speicher', oeffneGeraet, 'link unten')); spieler.dispatchEvent(new Event('stand'));
 }
 async function spieleAufnahme(x, ab) {
   const q = 'auf:' + x.id; spieler.wecke().catch(() => {}); if (kern.quelle !== q) { const t = await lager.eins('toene', x.id); if (!t) { melde('Der Ton zu dieser Aufnahme fehlt.'); return; } await spiele(q, t.x, ab ?? 0); } else if (ab !== undefined) spieler.an ? spieler.springe(ab) : spiele(q, null, ab); else spieler.an ? spieler.halt() : spiele(q, null, undefined);

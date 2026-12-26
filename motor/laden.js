@@ -46,6 +46,8 @@ export const DATEIEN = {
   qEiner: g('qEiner', 14285, 'f3e0de7d5e9660e1329bd8b6e9b4f022c8d2e3e6', Q_KERN('web-single/qwen3_tts_runtime.js')),
   qPlan: g('qPlan', 118042, '389219439e8d315c28945ae46a5b1c8926cb3fe2', [Q_WO + 'manifest.json'])
 };
+/* Kann der Browser „Relaxed SIMD“? Dann gibt es einen schnelleren Rechenkern. Die Probe stammt aus fusor-ai (MIT). */
+export const RELAXED = WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 19, 1, 17, 0, 65, 1, 253, 15, 65, 2, 253, 15, 65, 3, 253, 15, 253, 147, 2, 11])) ? '-relaxed' : '';
 export const stil = id => d('stil-' + id, 0, null, [...ORIGINAL(`voice_styles/${id}.json`), ...KLEIN(`voice_styles/${id}.json`)]);
 export const PAKETE = {
   fertig: ['dauer', 'text', 'form', 'gewichte', 'klang', 'zeichen'],
