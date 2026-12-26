@@ -1,7 +1,7 @@
 /* Macht aus den Absätzen eines Dokuments ein Stück: Szenen, Reden, Regie, Geräusche und Rollen.
    Leitet je Rolle ein Stimmbild ab (wer spricht, wie alt, in welchem Ton) und besetzt sie passend.
    Läuft ohne Browser (tests/stueck.test.js). */
-import { saetze, sprechbar, stuecke, leseAussprache } from './text.js?v=20261226-141209';
+import { saetze, sprechbar, stuecke, leseAussprache } from './text.js?v=20261226-141403';
 
 /* ---------- Wörterlisten ---------- */
 const menge = s => new Set(s.toLowerCase().split(/[\s|]+/));

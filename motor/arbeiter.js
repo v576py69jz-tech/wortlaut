@@ -1,10 +1,10 @@
 /* Rechnet im Hintergrund, damit die Oberfläche flüssig bleibt. Je Modell läuft ein eigener Arbeiter:
    Wird er beendet, ist auch sein Speicher wieder frei. */
 import * as ort from '../fremd/ort/ort.wasm.min.mjs';
-import { Fertig } from './fertig.js?v=20261226-141209';
-import { Eigen } from './eigen.js?v=20261226-141209';
-import { zufall } from './zufall.js?v=20261226-141209';
-import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, hoeheRate, hall, funk, fluestern, mische } from './klang.js?v=20261226-141209';
+import { Fertig } from './fertig.js?v=20261226-141403';
+import { Eigen } from './eigen.js?v=20261226-141403';
+import { zufall } from './zufall.js?v=20261226-141403';
+import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, hoeheRate, hall, funk, fluestern, mische, faerbung, blech } from './klang.js?v=20261226-141403';
 
 const frage = new URL(import.meta.url).searchParams, art = new URL(self.location.href).searchParams.get('motor') || frage.get('motor') || 'fertig', kerne = Number(new URL(self.location.href).searchParams.get('kerne')) || 1;
 ort.env.wasm.wasmPaths = new URL('../fremd/ort/', import.meta.url).href; ort.env.wasm.numThreads = self.crossOriginIsolated ? kerne : 1; ort.env.logLevel = 'error';
@@ -28,7 +28,7 @@ async function sprechen(m, l) {
       const pcm = eigen ? tempo(r.pcm, r.rate, t) : r.pcm; teile.push(zuschneiden(umrechnen(pcm, h ? hoeheRate(r.rate, h) : r.rate, RATE), RATE));
     }
     /* Regie: flüstern, Funkgerät, Gedankenstimme, lauter und leiser */
-    let x = teile.length > 1 ? mische(teile, RATE) : teile[0]; if (s.fx?.includes('f')) x = fluestern(x, RATE); if (s.fx?.includes('r')) x = funk(x, RATE);
+    let x = teile.length > 1 ? mische(teile, RATE) : teile[0]; if (s.fx?.includes('f')) x = fluestern(x, RATE); if (s.klang) x = faerbung(x, RATE, s.klang); if (s.fx?.includes('b')) x = blech(x, RATE); if (s.fx?.includes('r')) x = funk(x, RATE);
     x = angleichen(x, RATE, -18 + (s.laut || 0)); if (s.fx?.includes('h')) x = hall(x, RATE); if (!x.length) x = stille(.1, RATE);
     const y = zu16(x); sag({ art: 'teil', nr: s.nr, pcm: y, notiz: motor.notiz }, [y.buffer]);
   }

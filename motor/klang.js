@@ -96,6 +96,12 @@ export function hall(x, rate) {
 }
 /* Wie aus Funkgerät oder Telefon */
 export function funk(x, rate) { const f = [filter('hoch', 380, rate), filter('hoch', 380, rate), filter('tief', 2900, rate), filter('tief', 2900, rate)], y = new Float32Array(x.length); for (let i = 0; i < x.length; i++) { let v = x[i]; for (const g of f) v = g(v); y[i] = Math.tanh(v * 5) * .3; } return y; }
+/* Roboter: eine starre Schwingung und ein kurzes Rohr */
+export function blech(x, rate) { const n = Math.round(.0065 * rate), y = new Float32Array(x.length), h = filter('hoch', 200, rate); for (let i = 0; i < x.length; i++) { const v = x[i] * (.45 + .55 * Math.sin(2 * Math.PI * 52 * i / rate)); y[i] = v + (i >= n ? y[i - n] * .62 : 0); } for (let i = 0; i < y.length; i++) y[i] = h(y[i]) * .7; return y; }
+/* Klangwaage: Bässe und Höhen getrennt anheben oder absenken, je −1 bis 1 */
+const kante = (art, f, db, rate) => { const A = 10 ** (db / 40), w = 2 * Math.PI * f / rate, c = Math.cos(w), a = Math.sin(w) / 2 * Math.SQRT2, q = 2 * Math.sqrt(A) * a, s = art === 'tief' ? 1 : -1, a0 = (A + 1) + s * (A - 1) * c + q, b0 = A * ((A + 1) - s * (A - 1) * c + q) / a0, b1 = s * 2 * A * ((A - 1) - s * (A + 1) * c) / a0, b2 = A * ((A + 1) - s * (A - 1) * c - q) / a0, a1 = -s * 2 * ((A - 1) + s * (A + 1) * c) / a0, a2 = ((A + 1) + s * (A - 1) * c - q) / a0; let x1 = 0, x2 = 0, y1 = 0, y2 = 0; return v => { const y = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; return y; }; };
+export function waage(x, rate, tief, hoch) { if (!tief && !hoch) return x; const t = kante('tief', 260, tief * 7, rate), h = kante('hoch', 3200, hoch * 8, rate), y = new Float32Array(x.length); for (let i = 0; i < x.length; i++) y[i] = h(t(x[i])); return y; }
+export const faerbung = (x, rate, k) => k ? waage(x, rate, -k * .8, k) : x;
 /* Flüstern: Der Klang des Mundes bleibt (lineare Vorhersage), statt der Stimmbänder klingt Luft */
 export function fluestern(x, rate) {
   const N = Math.round(.03 * rate) & ~1, H = N >> 1, P = Math.min(48, 4 + Math.round(rate / 1000)), y = new Float32Array(x.length + N), w = new Float32Array(N), f = new Float64Array(N), r = new Float64Array(P + 1), a = new Float64Array(P + 1), b = new Float64Array(P + 1), von = Math.round(rate / 400), bis = Math.round(rate / 75); let s = 1234567, rest = 0;

@@ -1,7 +1,7 @@
 /* Die zehn fertigen Stimmen. Modell: Supertonic 3 (Supertone Inc., OpenRAIL-M), 44,1 kHz, 31 Sprachen.
    Ablauf: Dauer schätzen, Text verstehen, aus Rauschen in wenigen Schritten Sprache formen, Klang erzeugen. */
-import { holeGruppen, hole, stil } from './laden.js?v=20261226-141209';
-import { mitGefuehl } from './text.js?v=20261226-141209';
+import { holeGruppen, hole, stil } from './laden.js?v=20261226-141403';
+import { mitGefuehl } from './text.js?v=20261226-141403';
 
 const KANAL = 144, STUECK = 3072, RATE = 44100;
 const ERSATZ = [[/[–—‑]/g, '-'], [/[“”„»«]/g, '"'], [/[‘’‚´`]/g, "'"], [/[_\[\]|/#→←]/g, ' '], [/[♥☆♡©\\*]/g, ''], [/ ([,.!?;:'])/g, '$1'], [/"{2,}/g, '"'], [/'{2,}/g, "'"], [/\s+/g, ' ']];
@@ -31,11 +31,11 @@ export class Fertig {
     if (b.gewichte) { let r = ausrollen(b.gewichte); delete b.gewichte; this.form = await auf(b.form, { externalData: [{ path: r.pfad, data: r.daten }] }); r = null; } else { this.form = await auf(b.formGross); delete b.formGross; }
     this.klang = await auf(b.klang || b.klangGross); this.bereit = true;
   }
-  /* „M1“ ist eine der zehn Stimmen, „M1*M3“ liegt genau dazwischen und klingt wie eine eigene Person */
+  /* „M1“ ist eine der zehn Stimmen, „M1*M3@30“ mischt 30 % der zweiten dazu und klingt wie eine eigene Person */
   async stil(id) {
     if (!this.stile.has(id)) {
-      const lies = async n => { const j = JSON.parse(new TextDecoder().decode(await hole(stil(n)))); return k => ({ d: Float32Array.from(j[k].data.flat(Infinity)), f: j[k].dims }); }, q = await Promise.all(id.split('*').map(lies));
-      const T = k => { const v = q.map(f => f(k)), d = v[0].d.slice(); for (const u of v.slice(1)) for (let i = 0; i < d.length; i++) d[i] += u.d[i]; for (let i = 0; i < d.length; i++) d[i] /= v.length; return new this.ort.Tensor('float32', d, v[0].f); }; this.stile.set(id, { ttl: T('style_ttl'), dp: T('style_dp') });
+      const [, a, b, n] = id.match(/^(\w+)(?:\*(\w+)(?:@(\d+))?)?$/), g = b ? Number(n || 50) / 100 : 0, lies = async n => { const j = JSON.parse(new TextDecoder().decode(await hole(stil(n)))); return k => ({ d: Float32Array.from(j[k].data.flat(Infinity)), f: j[k].dims }); }, q = await Promise.all([a, b].filter(Boolean).map(lies));
+      const T = k => { const v = q[0](k), d = v.d; if (q[1]) { const u = q[1](k).d; for (let i = 0; i < d.length; i++) d[i] = d[i] * (1 - g) + u[i] * g; } return new this.ort.Tensor('float32', d, v.f); }; this.stile.set(id, { ttl: T('style_ttl'), dp: T('style_dp') });
     }
     return this.stile.get(id);
   }
