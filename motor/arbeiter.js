@@ -21,7 +21,7 @@ async function sprechen(m, l) {
   await motor.lade((da, alles) => sag({ art: 'laden', da, alles }), l.ab.signal); await pruefe(); sag({ art: 'bereit' });
   const rng = zufall(e.start ?? (Math.random() * 2 ** 32));
   for (let k = 0; k < stuecke.length; k++) {
-    const s = stuecke[k], opt = { stimme: art === 'eigen' ? { id: s.stimme, abdruck: m.stimmen[s.stimme] } : s.stimme, sprache: e.sprache, schritte: SCHRITTE[art][e.qualitaet] || SCHRITTE[art].normal, ausdruck: e.ausdruck, tempo: e.tempo, zufall: rng };
+    const s = stuecke[k], opt = { stimme: art === 'eigen' ? { id: s.stimme, abdruck: m.stimmen[s.stimme] } : s.stimme, sprache: e.sprache, schritte: SCHRITTE[art][e.qualitaet] || SCHRITTE[art].normal, ausdruck: e.ausdruck, tempo: e.tempo, zufall: rng, kalt: e.kalt };
     let { pcm, rate } = await motor.sprich(s.text, opt, a => sag({ art: 'schritt', nr: s.nr, anteil: a }), pruefe);
     if (art === 'eigen') pcm = tempo(pcm, rate, e.tempo);
     let x = angleichen(zuschneiden(umrechnen(pcm, rate, RATE), RATE), RATE); if (!x.length) x = stille(.1, RATE);

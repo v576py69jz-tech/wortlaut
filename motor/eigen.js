@@ -4,8 +4,9 @@
 import { holeGruppen } from './laden.js';
 import { ohneGefuehl, saetze } from './text.js';
 import { Woerter } from './woerter.js';
+import { zufall } from './zufall.js';
 
-const RATE = 24000, BILD = 1920, STUECKE = 50;
+const RATE = 24000, BILD = 1920, STUECKE = 44, ANLAUF = 'Hier kommt der nächste Satz.';
 const FELD = { float32: Float32Array, int64: BigInt64Array, bool: Uint8Array };
 /* Alte Zustände sofort freigeben, sonst sammeln sich je Sekunde Sprache hunderte Megabyte an */
 const weg = t => { try { const b = t?.data?.buffer; if (b?.byteLength > 65536) b.transfer ? b.transfer(0) : structuredClone(b, { transfer: [b] }); } catch {} };
@@ -41,8 +42,8 @@ export class Eigen {
     if (this.abdruecke.has(stimme.id)) return this.abdruecke.get(stimme.id);
     const b = this.bau.conditioning_dim, mit = this.bau.insert_bos_before_voice, d = new Float32Array(stimme.abdruck.length + (mit ? b : 0)); if (mit) d.set(this.anfang.subarray(0, b)); d.set(stimme.abdruck, mit ? b : 0);
     const { zustand } = await this.denke(this.T('float32', new Float32Array(0), [1, 0, this.bau.latent_dim]), this.T('float32', d, [1, d.length / b, b]), this.leer(this.bau.flow_lm_state_manifest));
-    for (const [k, z] of this.abdruecke) if (this.abdruecke.size > 1) { for (const i in z) weg(z[i]); this.abdruecke.delete(k); }
-    this.abdruecke.set(stimme.id, zustand); return zustand;
+    for (const [k, a] of this.abdruecke) if (this.abdruecke.size > 1) { for (const i in a.zustand) weg(a.zustand[i]); this.abdruecke.delete(k); }
+    const neu = { zustand, anlauf: null }; this.abdruecke.set(stimme.id, neu); return neu;
   }
   richte(t) {
     t = ohneGefuehl(t).replace(/["“”„«»()[\]]/g, '').replace(/[‘’]/g, "'").replace(/\s*[–—]\s*/g, ', ').replace(/;/g, ',').replace(/([.!?…])\s*[,;:]/g, '$1').replace(/\s+/g, ' ').trim();
@@ -53,12 +54,20 @@ export class Eigen {
     const zaehl = s => this.woerter.zerlege(s).length, klein = s => zaehl(s) <= STUECKE ? [s] : (() => { const t = s.split(/(?<=[,;:])\s+/); if (t.length < 2) { const w = s.split(' '); if (w.length < 4) return [s]; const m = w.length >> 1; return [...klein(w.slice(0, m).join(' ')), ...klein(w.slice(m).join(' '))]; } const m = Math.ceil(t.length / 2); return [...klein(t.slice(0, m).join(' ')), ...klein(t.slice(m).join(' '))]; })();
     const aus = []; let j = ''; for (const s of saetze(text).flatMap(klein)) { if (j && zaehl(j + ' ' + s) > STUECKE) { aus.push(j); j = s; } else j = j ? j + ' ' + s : s; } if (j) aus.push(j); return aus.map(s => this.richte(s)).filter(Boolean);
   }
-  async sprich(text, { stimme, schritte, ausdruck, zufall }, melde, pruefeAbbruch) {
-    const basis = await this.abdruck(stimme), teile = this.haeppchen(text), aus = [];
+  /* Jedes Stück setzt an demselben kurzen Satz an, der einmal je Stimme erzeugt und nie ausgegeben wird.
+     So beginnt es nicht aus dem Nichts, und die Stimme bleibt über einen langen Text gleich. */
+  async anlauf(stimme, melde, pruefeAbbruch) {
+    const basis = await this.abdruck(stimme); if (basis.anlauf) return basis.anlauf;
+    const text = this.richte(ANLAUF), nr = this.woerter.zerlege(text), wahl = [], rng = zufall(4711);
+    for (let i = 0; i < 5 && wahl.length < 3; i++) { const r = await this.#teil(text, nr, basis.zustand, { schritte: 1, ausdruck: .3, zufall: rng }, melde, pruefeAbbruch), s = r.pcm.length / RATE; if (r.fertig && s > .9 && s < 5) wahl.push(r); }
+    wahl.sort((a, b) => a.bilder.length - b.bilder.length); return basis.anlauf = wahl.length ? { text, bilder: wahl[wahl.length >> 1].bilder } : { text, bilder: null };
+  }
+  async sprich(text, { stimme, schritte, ausdruck, zufall, kalt }, melde, pruefeAbbruch) {
+    const basis = await this.abdruck(stimme), vor = kalt ? null : await this.anlauf(stimme, () => {}, pruefeAbbruch), an = vor?.bilder ? vor : null, teile = this.haeppchen(text), aus = [];
     for (let i = 0; i < teile.length; i++) {
-      let best = null; const nr = this.woerter.zerlege(teile[i]), erwartet = teile[i].length / 15;
+      let best = null; const nr = this.woerter.zerlege(an ? an.text + ' ' + teile[i] : teile[i]), erwartet = teile[i].length / 15;
       for (let versuch = 0; versuch < 3; versuch++) {
-        const r = await this.#teil(teile[i], nr, basis, { schritte, ausdruck: ausdruck * (versuch ? .75 : 1), zufall }, a => melde((i + a) / teile.length), pruefeAbbruch); if (!best || r.fertig && !best.fertig) best = r;
+        const r = await this.#teil(teile[i], nr, basis.zustand, { schritte, ausdruck: ausdruck * (versuch ? .75 : 1), zufall, an }, a => melde((i + a) / teile.length), pruefeAbbruch); if (!best || r.fertig && !best.fertig) best = r;
         /* Ohne Ende oder viel zu kurz: verschluckt oder verhaspelt, neu ansetzen */
         if (r.fertig && r.pcm.length / RATE > erwartet * .45) { best = r; break; }
       }
@@ -66,24 +75,27 @@ export class Eigen {
     }
     const y = new Float32Array(aus.reduce((s, a) => s + a.length, 0)); let o = 0; for (const a of aus) { y.set(a, o); o += a.length; } return { pcm: y, rate: RATE };
   }
-  async #teil(satz, nr, basis, { schritte, ausdruck, zufall }, melde, pruefeAbbruch) {
+  async #teil(satz, nr, basis, { schritte, ausdruck, zufall, an }, melde, pruefeAbbruch) {
     const L = this.bau.latent_dim, B = this.bau.conditioning_dim, nichts = this.T('float32', new Float32Array(0), [1, 0, B]);
     let emb = (await this.text.run({ [this.text.inputNames[0]]: this.T('int64', BigInt64Array.from(nr, BigInt), [1, nr.length]) }))[this.text.outputNames[0]]; if (emb.dims.length === 2) emb = this.T('float32', emb.data, [1, ...emb.dims]);
-    let { zustand } = await this.denke(this.T('float32', new Float32Array(0), [1, 0, L]), emb, basis, true);
-    let klang = this.leer(this.bau.mimi_state_manifest), vor = new Float32Array(L).fill(NaN), ende = -1, offen = []; const pcm = [], grenze = Math.ceil((nr.length / 3 + 2) * this.bau.frame_rate), nachher = satz.split(' ').length <= 4 ? 5 : 3, std = Math.sqrt(ausdruck), dt = 1 / schritte;
+    /* Mit Anlauf: ein leeres Startbild und alle Bilder des Anlaufs bis auf das letzte vorgeben, das letzte ist die erste Eingabe */
+    const n = an ? an.bilder.length : 0, gegeben = new Float32Array(n * L); if (n) { gegeben.fill(NaN, 0, L); for (let i = 0; i < n - 1; i++) gegeben.set(an.bilder[i], (i + 1) * L); }
+    let { zustand } = await this.denke(this.T('float32', gegeben, [1, n, L]), emb, basis, true);
+    let klang = this.leer(this.bau.mimi_state_manifest), vor = n ? an.bilder[n - 1] : new Float32Array(L).fill(NaN), ende = -1, offen = n ? an.bilder.slice(-12) : [], bilder = []; const pcm = [], grenze = Math.ceil(((nr.length - (an ? 6 : 0)) / 3 + 2) * this.bau.frame_rate), nachher = satz.split(' ').length <= 4 ? 5 : 3, std = Math.sqrt(ausdruck), dt = 1 / schritte;
     const klinge = async () => {
       if (!offen.length) return; const d = new Float32Array(offen.length * L); offen.forEach((v, i) => d.set(v, i * L));
       const r = await this.klang.run({ latent: this.T('float32', d, [1, offen.length, L]), ...klang }), neu = this.weiter(this.klang, r, this.bau.mimi_state_manifest, 1); for (const k in klang) weg(klang[k]); klang = neu; pcm.push(Float32Array.from(r[this.klang.outputNames[0]].data)); offen = [];
     };
+    await klinge(); pcm.length = 0;
     for (let i = 0; i < grenze; i++) {
       if (i % 3 === 0) { await pruefeAbbruch(); melde(Math.min(.98, i / (satz.length / 15 * this.bau.frame_rate + 4))); }
       const r = await this.denke(this.T('float32', vor, [1, 1, L]), nichts, zustand); zustand = r.zustand;
       if (ende < 0 && i >= 6 && r.ende > -4) ende = i; if (ende >= 0 && i >= ende + nachher) break;
       let x = new Float32Array(L); for (let k = 0; k < L; k++) x[k] = std * zufall.normal();
       for (let s = 0; s < schritte; s++) { const f = (await this.fluss.run({ c: r.hinweis, s: this.T('float32', new Float32Array([s * dt]), [1, 1]), t: this.T('float32', new Float32Array([(s + 1) * dt]), [1, 1]), x: this.T('float32', x, [1, L]) }))[this.fluss.outputNames[0]].data, y = new Float32Array(L); for (let k = 0; k < L; k++) y[k] = x[k] + f[k] * dt; x = y; }
-      offen.push(x); vor = x; if (offen.length >= 12) await klinge();
+      offen.push(x); bilder.push(x); vor = x; if (offen.length >= 12) await klinge();
     }
     await klinge(); for (const k in zustand) weg(zustand[k]); for (const k in klang) weg(klang[k]);
-    const y = new Float32Array(pcm.reduce((s, a) => s + a.length, 0)); let o = 0; for (const a of pcm) { y.set(a, o); o += a.length; } return { pcm: y, fertig: ende >= 0 };
+    const y = new Float32Array(pcm.reduce((s, a) => s + a.length, 0)); let o = 0; for (const a of pcm) { y.set(a, o); o += a.length; } return { pcm: y, bilder, fertig: ende >= 0 };
   }
 }
