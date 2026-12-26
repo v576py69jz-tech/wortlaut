@@ -1,22 +1,22 @@
 /* Seite „Stücke“: Dokument laden, Rollen besetzen, das ganze Stück vertonen, anhören und sichern */
-import { gliedere, rollenVon, besetze, faerbe, vorschlaege, bildText, ablauf, dauerVon, ohneRegie } from '../motor/stueck.js?v=20261226-174930';
-import { ausPdf, ausWord, ausText, entziffere } from '../motor/dokument.js?v=20261226-174930';
-import { fuerMotor, artFuer, grundtonVon, hoehenWort, sprache } from '../motor/stimmen.js?v=20261226-174930';
-import { packe } from '../motor/zip.js?v=20261226-174930';
-import * as lager from './lager.js?v=20261226-174930';
-import { vertoner, vorhanden } from './vertoner.js?v=20261226-174930';
-import { BandSpieler, bytes, BILD, alsBilder } from './bandspieler.js?v=20261226-174930';
-import { maleStimmbild, maleBand, ziehbar } from './welle.js?v=20261226-174930';
-import { mp3Kopf } from './motoren.js?v=20261226-174930';
-import { z, kern, spieler, erweitert, stimme, findeStimme, hoer, pruefeModelle, zuLaden as bytesFuer, zeigeHoerer } from './kern.js?v=20261226-174930';
-import { oeffneBlatt } from './blatt.js?v=20261226-174930';
-import { feinText } from './sprechen.js?v=20261226-174930';
-import { bildVon } from './stimmseite.js?v=20261226-174930';
-import { fach, kettenRegler, kettenText, stimmungText, Schritte } from './pult.js?v=20261226-174930';
-import { zeigeZeile, aendereSzene, heileToene } from './regiebuch.js?v=20261226-174930';
-import { sicherZeile, untertitelZeilen } from './ausgabe.js?v=20261226-174930';
-import { liesSicherung } from './sicherung.js?v=20261226-174930';
-import { $, el, uhr, komma, mb, gross, setze, melde, frage, deute, reihe, uebergib, dateiname, knopf, regler, auswahl, haken, waehleDatei, zahl, Satz } from './helfer.js?v=20261226-174930';
+import { gliedere, rollenVon, besetze, faerbe, vorschlaege, bildText, ablauf, dauerVon, ohneRegie } from '../motor/stueck.js?v=20261226-180813';
+import { ausPdf, ausWord, ausText, entziffere } from '../motor/dokument.js?v=20261226-180813';
+import { fuerMotor, artFuer, grundtonVon, hoehenWort, sprache } from '../motor/stimmen.js?v=20261226-180813';
+import { packe } from '../motor/zip.js?v=20261226-180813';
+import * as lager from './lager.js?v=20261226-180813';
+import { vertoner, vorhanden } from './vertoner.js?v=20261226-180813';
+import { BandSpieler, bytes, BILD, alsBilder } from './bandspieler.js?v=20261226-180813';
+import { maleStimmbild, maleBand, ziehbar } from './welle.js?v=20261226-180813';
+import { mp3Kopf } from './motoren.js?v=20261226-180813';
+import { z, kern, spieler, erweitert, stimme, findeStimme, hoer, pruefeModelle, zuLaden as bytesFuer, zeigeHoerer } from './kern.js?v=20261226-180813';
+import { oeffneBlatt } from './blatt.js?v=20261226-180813';
+import { feinText } from './sprechen.js?v=20261226-180813';
+import { bildVon } from './stimmseite.js?v=20261226-180813';
+import { fach, kettenRegler, kettenText, stimmungText, Schritte } from './pult.js?v=20261226-180813';
+import { zeigeZeile, aendereSzene, heileToene } from './regiebuch.js?v=20261226-180813';
+import { sicherZeile, untertitelZeilen } from './ausgabe.js?v=20261226-180813';
+import { liesSicherung } from './sicherung.js?v=20261226-180813';
+import { $, el, uhr, komma, mb, gross, setze, melde, frage, deute, reihe, uebergib, dateiname, knopf, regler, auswahl, haken, waehleDatei, zahl, Satz } from './helfer.js?v=20261226-180813';
 
 const band = kern.band = new BandSpieler(), minuten = s => s < 1.5 ? '1 Sekunde' : s < 90 ? Math.max(1, Math.round(s)) + ' Sekunden' : Math.round(s / 60) + ' Minuten', VORGABE = { ...lager.VORGABE, pauseWechsel: .45 };
 let akt = null, reiter = 'rollen', panne = null, fertigeDatei = null, beruehrt = 0;
@@ -77,6 +77,7 @@ const zuLaden = () => bytesFuer(akt.teile.filter((x, i) => !da(i) && x.v.art).ma
 function buehne() {
   if (!hier() || !akt.teile) return; const { s } = akt, j = vertoner.laeuft(s.id) ? vertoner.job : null, spielt = band.ist(s.id) && band.an, x = akt.teile[jetzt()], sz = szeneJetzt(), alles = ganzDa(), proz = Math.floor(akt.fertig * 100), laden = zuLaden(); let a, b, anteil = akt.fertig;
   if (panne) { a = panne.kopf; b = panne.text; } else if (j?.laden) { a = j.laden.da >= j.laden.alles ? 'Gleich geht es los' : 'Noch ' + gross(j.laden.alles - j.laden.da); b = j.laden.da >= j.laden.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Das Sprachmodell wird einmal geladen. Danach geht es ohne Internet.'; anteil = j.laden.da / j.laden.alles; }
+  else if (j?.vorbild) { a = 'Gleich geht es los'; b = j.vorbild.von > 1 ? 'Stimme ' + j.vorbild.n + ' von ' + j.vorbild.von + ' wird vorbereitet.' : 'Die Stimme wird vorbereitet.'; }
   else if (j) { const r = vertoner.rest(); a = r === null ? 'Gleich geht es los' : 'Noch ' + minuten(r); b = proz + ' % sind vertont. Du kannst schon reinhören.'; } else if (!akt.teile.length) { a = 'Kein Text'; b = erweitert() && akt.schritte.da ? 'Mit Rückgängig holst du die Zeilen zurück.' : 'In diesem Stück steht nichts mehr.'; } else { a = minuten(akt.ganz); b = alles ? 'Alles ist vertont.' : akt.fertig > .001 ? proz + ' % sind vertont.' : (s.st.szenen.length > 1 ? s.st.szenen.length + ' Szenen und ' : '') + zahl(s.st.rollen.length, 'Rolle', 'Rollen') + '. So lang wird es ungefähr.'; }
   if (spielt && !panne) b = band.wartet ? 'Diese Stelle ist gleich fertig.' : x?.r ? x.r + (x.stumm ? ', das bist du' : ', gesprochen von ' + (x.chor ? 'mehreren Stimmen' : stimme(s.wahl[x.r].id).name)) : x?.klang ? x.roh || x.klang.name : 'Ansage';
   $('#buehne').classList.toggle('fehler', !!panne); setze($('#btitel span'), s.titel); setze($('#bkopf'), a); setze($('#bneben'), b); $('#bpegel').style.transform = `scaleX(${anteil})`; setze($('#bsname'), szTitel(sz)); setze($('#bzeit'), uhr(ortJetzt()) + ' / ' + uhr(sz?.sek || 0)); const k = $('#bspiel'); k.toggleAttribute('data-an', spielt && !band.wartet); k.toggleAttribute('data-warte', spielt && band.wartet); k.setAttribute('aria-label', spielt ? 'Anhalten' : 'Abspielen'); k.classList.toggle('haupt', alles || !!j);

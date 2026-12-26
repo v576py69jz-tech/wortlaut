@@ -1,17 +1,17 @@
 /* Seite „Sprechen“: Text schreiben, Stimmen verteilen, sprechen lassen */
-import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=20261226-174930';
-import { rollenVon, besetze, kennung, zusatz } from '../motor/stueck.js?v=20261226-174930';
-import { staerke, zusammen, ausStelle } from '../motor/regie.js?v=20261226-174930';
-import { fuerMotor, artFuer, FERTIG } from '../motor/stimmen.js?v=20261226-174930';
-import * as lager from './lager.js?v=20261226-174930';
-import { Klang } from './spieler.js?v=20261226-174930';
-import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-174930';
-import { abbrechen, belegt, alsMp3, vorrang } from './motoren.js?v=20261226-174930';
-import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, sprecheMit, zuLaden, pruefeModelle, merkeTakt, halt, hoer, zeigeHoerer } from './kern.js?v=20261226-174930';
-import { stellenRegler, stimmungText } from './pult.js?v=20261226-174930';
-import { oeffneAusgabe } from './ausgabe.js?v=20261226-174930';
-import { RATE, $, el, komma, gross, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute, zahl, knopf, auswahl, haken } from './helfer.js?v=20261226-174930';
-import { SPRACHEN, vorlageVon } from './blatt.js?v=20261226-174930';
+import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=20261226-180813';
+import { rollenVon, besetze, kennung, zusatz } from '../motor/stueck.js?v=20261226-180813';
+import { staerke, zusammen, ausStelle } from '../motor/regie.js?v=20261226-180813';
+import { fuerMotor, artFuer, FERTIG } from '../motor/stimmen.js?v=20261226-180813';
+import * as lager from './lager.js?v=20261226-180813';
+import { Klang } from './spieler.js?v=20261226-180813';
+import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-180813';
+import { abbrechen, belegt, alsMp3, vorrang } from './motoren.js?v=20261226-180813';
+import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, sprecheMit, zuLaden, pruefeModelle, merkeTakt, halt, hoer, zeigeHoerer } from './kern.js?v=20261226-180813';
+import { stellenRegler, stimmungText } from './pult.js?v=20261226-180813';
+import { oeffneAusgabe } from './ausgabe.js?v=20261226-180813';
+import { RATE, $, el, komma, gross, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute, zahl, knopf, auswahl, haken } from './helfer.js?v=20261226-180813';
+import { SPRACHEN, vorlageVon } from './blatt.js?v=20261226-180813';
 
 let p = null, e = null, besetzung = {}, lage = 'leer', stand = {}, haupt = null, lauf = null, vorrat = new Map(); const beiEnde = [];
 export const neueAufnahme = f => beiEnde.push(f);
@@ -50,7 +50,7 @@ export function zeige() {
   let a, b = '', anteil = 0; k.classList.toggle('fehler', lage === 'fehler');
   if (lage === 'fehler') { a = stand.kopf; b = stand.text; }
   else if (rechnet && stand.art === 'laden' && stand.alles) { a = stand.da >= stand.alles ? 'Gleich geht es los' : 'Noch ' + gross(stand.alles - stand.da); b = stand.da >= stand.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Das Sprachmodell wird einmal geladen. Danach geht es ohne Internet.'; anteil = stand.da / stand.alles; }
-  else if (rechnet) { const r = restzeit(); a = r === null ? 'Gleich geht es los' : 'Noch ' + lang(Math.max(1, r)); b = da ? 'Du kannst schon reinhören.' : 'Die Stimme wird vorbereitet.'; }
+  else if (rechnet) { const r = restzeit(); a = r === null ? 'Gleich geht es los' : 'Noch ' + lang(Math.max(1, r)); b = da ? 'Du kannst schon reinhören.' : stand.art === 'vorbild' && stand.von > 1 ? 'Stimme ' + stand.n + ' von ' + stand.von + ' wird vorbereitet.' : 'Die Stimme wird vorbereitet.'; }
   else if (lage === 'fertig' || (da && lage === 'leer')) { a = lang(haupt.klang.dauer); b = 'Gesprochen von ' + reihe(namen) + '.'; }
   else if (lage === 'text') { a = lang(Math.max(1, p.dauer)); b = (p.namen ? 'So lang wird die Aufnahme ungefähr, mit ' + p.namen.length + (p.namen.length === 1 ? ' Rolle.' : ' Rollen.') : 'So lang wird die Aufnahme ungefähr.') + (!erweitert() && e.sprache !== 'de' ? ' Der Text ist ' + SPRACHEN[e.sprache] + '.' : ''); }
   else a = 'Noch kein Text';
@@ -97,7 +97,7 @@ async function los(leise) {
         if (l.aus) throw new DOMException('', 'AbortError'); const teile = st.map((s, nr) => ({ s, nr })).filter(x => x.s.v.art === art && !l.teile[x.nr]); if (!teile.length) continue; let rechnen = 0, ton = 0;
         await sprecheMit(art, teile.map(x => zumMotor(x.nr, x.s.text, x.s.v, hier, x.s.start)), hier, d => {
           if (l.aus) return;
-          if (d.art === 'laden') stand = d; else if (d.art === 'bereit') { stand = d; dran = performance.now(); kern.fehlend[art] = 0; }
+          if (d.art === 'laden' || d.art === 'vorbild') stand = d; else if (d.art === 'bereit') { stand = d; dran = performance.now(); kern.fehlend[art] = 0; }
           else if (d.art === 'schritt') l.anteil[d.nr] = d.anteil;
           else if (d.art === 'teil' && !l.teile[d.nr]) { const t = performance.now(), sek = d.pcm.length / RATE; l.gerechnet += (t - dran) / 1000; rechnen += (t - dran) / 1000; dran = t; l.fertigSek += sek; ton += sek; nimm(d.nr, d.pcm); reihen(); welle.male(); }
           zeige();

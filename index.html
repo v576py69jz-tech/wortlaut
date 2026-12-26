@@ -15,13 +15,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="preload" href="schrift/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="schrift/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=20261226-174930">
+<link rel="stylesheet" href="stil.css?v=20261226-180813">
 <script>
 /* Alte Browser können die Sprachmodelle nicht rechnen. Das sagt die Seite, statt leer zu bleiben. */
 window.zuAlt = !(function () { try { new RegExp('(?<=a)b'); return typeof WebAssembly === 'object' && 'BigInt64Array' in window && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } })();
 addEventListener('DOMContentLoaded', function () { if (window.zuAlt) { document.getElementById('aussage').textContent = 'Browser zu alt'; document.getElementById('neben').textContent = 'Wortlaut braucht iOS oder iPadOS 16.4, Safari 16.4 oder einen aktuellen Chrome, Edge oder Firefox.'; document.getElementById('los').disabled = true; } });
 </script>
-<script type="module" src="app.js?v=20261226-174930"></script>
+<script type="module" src="app.js?v=20261226-180813"></script>
 </head>
 <body>
 <div id="app">
@@ -114,7 +114,7 @@ addEventListener('DOMContentLoaded', function () { if (window.zuAlt) { document.
 <dialog id="schnitt" aria-label="Aufnahme bearbeiten"><form method="dialog"></form></dialog>
 <dialog id="geraet" aria-labelledby="geraetkopf"><form method="dialog">
   <h2 id="geraetkopf">Auf diesem Gerät</h2><div id="modell"></div><p id="platz"></p><p>Texte, Aufnahmen und Stimmen bleiben in diesem Browser und werden nirgends hochgeladen. Sichere Wichtiges, denn mit den Browserdaten verschwindet es.</p>
-  <div class="zwei"><button type="button" id="sicherung" class="neben">Alles sichern</button><button type="button" id="einlesen" class="neben">Sicherung einlesen</button></div><p class="leise">So kommen deine Stimmen und Stücke auf ein anderes Gerät: hier sichern, Datei schicken, dort einlesen.</p><button type="button" id="modellweg" class="neben" hidden>Sprachmodelle löschen</button><p class="leise"><span id="stand">Stand 26.12.2026, 17:49 Uhr</span>. <a href="LIZENZEN.md">Lizenzen</a></p><div class="blattfuss eins"><button class="wichtig" value="ok">Fertig</button></div></form></dialog>
+  <div class="zwei"><button type="button" id="sicherung" class="neben">Alles sichern</button><button type="button" id="einlesen" class="neben">Sicherung einlesen</button></div><p class="leise">So kommen deine Stimmen und Stücke auf ein anderes Gerät: hier sichern, Datei schicken, dort einlesen.</p><button type="button" id="modellweg" class="neben" hidden>Sprachmodelle löschen</button><p class="leise"><span id="stand">Stand 26.12.2026, 18:08 Uhr</span>. <a href="LIZENZEN.md">Lizenzen</a></p><div class="blattfuss eins"><button class="wichtig" value="ok">Fertig</button></div></form></dialog>
 <dialog id="frage" aria-labelledby="fragetext"><form method="dialog"><h2 id="fragetext"></h2><p id="fragemehr"></p><input id="fragefeld" type="text" aria-labelledby="fragetext" hidden><textarea id="fragelang" rows="7" aria-labelledby="fragetext" hidden></textarea><div class="blattfuss"><button value="nein" class="neben">Abbrechen</button><button value="ja" id="frageja" class="wichtig">Löschen</button></div></form></dialog>
 <input id="datei" type="file" hidden>
 <div id="meldung" role="alert" hidden></div>

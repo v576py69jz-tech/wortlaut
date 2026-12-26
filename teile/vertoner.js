@@ -1,10 +1,10 @@
 /* Vertont ein ganzes Stück im Hintergrund, Stapel für Stapel. Jedes fertige Sprechstück liegt sofort als MP3 im Browser.
    Unterbrechen, Seite schließen, später weitermachen: Es geht immer dort weiter, wo noch etwas fehlt. */
-import * as lager from './lager.js?v=20261226-174930';
-import { abbrechenHinten, imHintergrund, istApfel, mp3Teil, offenes, beende } from './motoren.js?v=20261226-174930';
-import { dauerVon } from '../motor/stueck.js?v=20261226-174930';
-import { zumMotor, sprecheMit, merkeTakt, pruefeModelle, kern } from './kern.js?v=20261226-174930';
-import { RATE, wach } from './helfer.js?v=20261226-174930';
+import * as lager from './lager.js?v=20261226-180813';
+import { abbrechenHinten, imHintergrund, istApfel, mp3Teil, offenes, beende } from './motoren.js?v=20261226-180813';
+import { dauerVon } from '../motor/stueck.js?v=20261226-180813';
+import { zumMotor, sprecheMit, merkeTakt, pruefeModelle, kern } from './kern.js?v=20261226-180813';
+import { RATE, wach } from './helfer.js?v=20261226-180813';
 
 const STAPEL = 10;
 /* Was schon da ist: Kennung → Zahl der MP3-Bilder (je 26 Millisekunden). Beides steht im Schlüssel. */
@@ -41,15 +41,15 @@ export class Vertoner extends EventTarget {
       catch (e) {
         if (e.name === 'AbortError') continue; if (e.name === 'NetzFehler' || e.name === 'QuotaExceededError' || ++j.pannen > 3) throw e; console.warn('Stapel misslungen', e);
         const x = st.find(x => !j.da.has(x.k)); if (x) j.fehl.set(x.k, (j.fehl.get(x.k) || 0) + 1); beende(x?.v.art);
-      } finally { j.laden = null; frei(); }
+      } finally { j.laden = j.vorbild = null; frei(); }
     }
   }
   async #rechne(j, st) {
     const art = st[0].v.art, wege = []; let seit = 0, rechnen = 0, ton = 0;
     await sprecheMit(art, st.map((x, i) => ({ ...zumMotor(i, x.text, x.v, j.e, x.start), chor: x.chor })), j.e, d => {
-      if (d.art === 'laden') { j.laden = d.alles > 2e6 ? d : null; this.sag('stand'); } else if (d.art === 'bereit') { j.laden = null; seit = performance.now(); kern.fehlend[art] = 0; this.sag('stand'); }
+      if (d.art === 'laden') { j.laden = d.alles > 2e6 ? d : null; this.sag('stand'); } else if (d.art === 'vorbild') { j.laden = null; j.vorbild = d; this.sag('stand'); } else if (d.art === 'bereit') { j.laden = j.vorbild = null; seit = performance.now(); kern.fehlend[art] = 0; this.sag('stand'); }
       else if (d.art === 'teil') { const t = performance.now(), x = st[d.nr], s = d.pcm.length / RATE; j.gerechnet += (t - seit) / 1000; rechnen += (t - seit) / 1000; seit = t; j.sek += s; ton += s; wege.push(this.#lege(j, x.k, d.pcm)); }
-    }, true).finally(() => Promise.allSettled(wege)); merkeTakt(art, j.e.qualitaet, rechnen, ton); await Promise.all(wege); pruefeModelle();
+    }, true, art === 'qwen' ? [...new Set(this.offen(j).filter(x => x.v.art === art).map(x => x.v.stimme))] : []).finally(() => Promise.allSettled(wege)); merkeTakt(art, j.e.qualitaet, rechnen, ton); await Promise.all(wege); pruefeModelle();
   }
   async #lege(j, k, pcm) { const { b, n } = await mp3Teil(pcm, RATE); await lager.lege('zeilen', { id: `${j.id}:${k}:${n}`, b }); j.da.set(k, n); this.sag('neu', { id: j.id, k }); }
 }

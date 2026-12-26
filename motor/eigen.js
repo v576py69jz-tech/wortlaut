@@ -1,11 +1,11 @@
 /* Eigene Stimmen. Modell: Pocket TTS (Kyutai, CC BY 4.0), deutsches Paket, als ONNX von KevinAHM.
    Klonen heißt hier: Die Aufnahme wird einmal in einen Stimmabdruck umgerechnet. Mit ihm
    spricht das Modell danach jeden Text, Bild für Bild zu je 80 Millisekunden. */
-import { holeGruppen } from './laden.js?v=20261226-174930';
-import { ohneGefuehl, saetze } from './text.js?v=20261226-174930';
-import { Woerter } from './woerter.js?v=20261226-174930';
-import { zuschneiden, pausenKuerzen } from './klang.js?v=20261226-174930';
-import { zufall } from './zufall.js?v=20261226-174930';
+import { holeGruppen } from './laden.js?v=20261226-180813';
+import { ohneGefuehl, saetze } from './text.js?v=20261226-180813';
+import { Woerter } from './woerter.js?v=20261226-180813';
+import { zuschneiden, pausenKuerzen } from './klang.js?v=20261226-180813';
+import { zufall } from './zufall.js?v=20261226-180813';
 
 const RATE = 24000, BILD = 1920, STUECKE = 44, ANLAUF = 'Hier kommt der nächste Satz.', DANACH = ' Und dann geht es weiter.';
 const FELD = { float32: Float32Array, int64: BigInt64Array, bool: Uint8Array };
