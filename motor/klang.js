@@ -151,7 +151,7 @@ export function vorlage(x, rate, hoechstens = 22, pause = .45) {
   const mitten = ruhig * f < .1 * rate;
   y = zuschneiden(y, rate, { boden: 36, vorn: .05, hinten: .02 }); y = pausenKuerzen(y, rate, pause);
   if (mitten || y.length > hoechstens * rate) { const p = schlussPause(y, rate, Math.min(hoechstens, y.length / rate)); if (p) y = zuschneiden(y.slice(0, p), rate, { boden: 36, vorn: 0, hinten: .02 }); }
-  y = angleichen(y, rate, -19, 30); const aus = new Float32Array(y.length + Math.round(.08 * rate)); aus.set(y);
+  y = angleichen(y, rate, -19, 50); const aus = new Float32Array(y.length + Math.round(.08 * rate)); aus.set(y);
   const r = Math.min(Math.round(.02 * rate), y.length); for (let i = 0; i < r; i++) aus[y.length - 1 - i] *= i / r;
   return aus;
 }

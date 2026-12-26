@@ -148,6 +148,8 @@ textarea::placeholder,input::placeholder{color:var(--leise);opacity:1}
 #messen{min-height:min(40vh,330px);display:flex;flex-direction:column;justify-content:flex-end}
 .inhalt{padding:24px var(--rand) 36px}.inhalt>*{max-width:600px}
 #bauinhalt{display:grid;gap:24px;align-content:start}
+.stapel.fest{position:sticky;bottom:0;display:grid;grid-template-columns:3fr 2fr;gap:10px;background:var(--grund);padding:12px 0;max-width:none;margin:0}.fest button{padding-left:4px;padding-right:4px}.nimmt #messen{min-height:max(122px,min(27vh,250px))}.nimmt .inhalt{padding-bottom:0}.nimmt .lesen{font-size:20px;margin-bottom:18px}@media(max-width:350px){.nimmt .lesen{font-size:18px}.fest .neben{font-size:17px}}
+.pegel{height:10px;margin:0 0 22px;background:var(--flaeche);position:relative}.pegel::after{content:'';position:absolute;inset:0;background:var(--dunkel2);transform:scaleX(var(--anteil,0));transform-origin:left;transition:transform .09s linear}
 .inhalt .lesen{font-size:22px;line-height:1.5;margin:0 0 26px;max-width:30em}
 .stapel{display:grid;gap:12px;max-width:560px}.zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .inhalt .wert{display:flex;gap:14px;align-items:center;margin-bottom:20px}

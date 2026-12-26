@@ -1,24 +1,24 @@
 /* Seite „Klonen“: aufnehmen, Datei wählen oder Link einfügen, prüfen, Stimme anlegen */
-import { pruefe, zu16, besteStelle, vorlage, umrechnen, grundton } from '../motor/klang.js?v=20261226-201012';
-import { istQwen } from '../motor/stimmen.js?v=20261226-201012';
-import * as lager from './lager.js?v=20261226-201012';
-import { nimmAuf, ausDatei } from './mikro.js?v=20261226-201012';
-import { Klang } from './spieler.js?v=20261226-201012';
-import { auftrag, abbrechen, belegt, platzFuer, vorrang } from './motoren.js?v=20261226-201012';
-import { schneide } from './schnitt.js?v=20261226-201012';
-import { geaendert } from './sprechen.js?v=20261226-201012';
-import { z, kern, spieler, erweitert, pruefeModelle, spiele, halt, hoerStimme, zeigeHoerer } from './kern.js?v=20261226-201012';
-import { $, el, mb, lang, uhr, setze, melde, frage, wach, deute, knopf, waehleDatei, Satz } from './helfer.js?v=20261226-201012';
+import { pruefe, zu16, besteStelle, vorlage, umrechnen, grundton } from '../motor/klang.js?v=20261226-201940';
+import { istQwen } from '../motor/stimmen.js?v=20261226-201940';
+import * as lager from './lager.js?v=20261226-201940';
+import { nimmAuf, ausDatei } from './mikro.js?v=20261226-201940';
+import { Klang } from './spieler.js?v=20261226-201940';
+import { auftrag, abbrechen, belegt, platzFuer, vorrang } from './motoren.js?v=20261226-201940';
+import { schneide } from './schnitt.js?v=20261226-201940';
+import { geaendert } from './sprechen.js?v=20261226-201940';
+import { z, kern, spieler, erweitert, pruefeModelle, spiele, halt, hoerStimme, zeigeHoerer } from './kern.js?v=20261226-201940';
+import { $, el, mb, lang, uhr, setze, melde, frage, wach, deute, knopf, waehleDatei, Satz } from './helfer.js?v=20261226-201940';
 
 const LESETEXT = 'Heute Morgen war es noch dunkel, als ich losging. Die Straße war leer, nur beim Bäcker brannte schon Licht. Ich habe zwei Brötchen gekauft und bin den langen Weg am Fluss entlang gelaufen. Kennst du das, wenn alles still ist und man plötzlich richtig gut nachdenken kann?', GENUG = 15;
 let klon = null;
 const messen = a => $('#messen').style.setProperty('--anteil', Math.min(1, a)), neu = (mehr = {}) => { klon = { lage: 'bereit', name: klon?.name, erlaubt: klon?.erlaubt, ...mehr }; zeigeKlon(); };
 
 export function zeigeKlon() {
-  klon ||= { lage: 'bereit' }; const k = klon, i = $('#kloninhalt'), stapel = el('div', 'stapel'), dazu = (t, tu, art) => { const b = knopf(t, tu, art); stapel.append(b); return b; }, sag = (a, b, v) => { setze($('#klonkopf'), a); setze($('#klonneben'), b); messen(v); }; i.replaceChildren();
+  klon ||= { lage: 'bereit' }; $('#klonen').classList.toggle('nimmt', klon.lage === 'nimmt'); const k = klon, i = $('#kloninhalt'), stapel = el('div', 'stapel'), dazu = (t, tu, art) => { const b = knopf(t, tu, art); stapel.append(b); return b; }, sag = (a, b, v) => { setze($('#klonkopf'), a); setze($('#klonneben'), b); messen(v); }; i.replaceChildren();
   if (k.lage === 'bereit') { sag('Stimme klonen', k.fehler || GENUG + ' Sekunden reichen. Je ruhiger der Ort, desto ähnlicher wird die Stimme.', 0); i.append(stapel); dazu('Jetzt aufnehmen', nimmStimme, 'wichtig'); dazu('Datei wählen', async () => { const f = await waehleDatei('audio/*,video/*,.mp3,.m4a,.wav,.ogg,.flac'); if (f) nimmDatei(f); }); dazu('Link einfügen', nimmLink); stapel.append(el('p', 'leise', 'Zum Aufnehmen bekommst du einen kurzen Text zum Vorlesen. Eine Datei darf auch länger sein, dann suche ich die beste Stelle heraus.')); }
   if (k.lage === 'liest') { sag('Moment', k.text, 0); i.append(stapel); dazu('Abbrechen', () => { k.ab?.abort(); neu(); }); }
-  if (k.lage === 'nimmt') { sag('Noch ' + GENUG + ' Sekunden', 'Lies einfach vor.', 0); i.append(el('p', 'lesen', LESETEXT), stapel); k.fertigKnopf = dazu('Fertig', stoppStimme, 'wichtig'); k.fertigKnopf.disabled = true; dazu('Verwerfen', () => { k.mik?.verwerfen(); wach(false); neu(); }); }
+  if (k.lage === 'nimmt') { sag('Noch ' + GENUG + ' Sekunden', 'Lies einfach vor.', 0); k.pegel = el('div', 'pegel'); k.pegel.setAttribute('aria-hidden', 'true'); i.append(el('p', 'lesen', LESETEXT), k.pegel, stapel); stapel.classList.add('fest'); dazu('Fertig', stoppStimme, 'wichtig'); dazu('Verwerfen', () => { k.mik?.verwerfen(); wach(false); neu(); }); }
   if (k.lage === 'geprueft') {
     const u = k.urteil; sag(u.kopf, u.text, Math.min(1, u.sprache / GENUG)); const w = el('div', 'wert'), h = el('button', 'spiel still'); h.dataset.q = 'klon'; h.setAttribute('aria-label', 'Aufnahme anhören'); h.onclick = () => kern.quelle === 'klon' && spieler.an ? spieler.halt() : (kern.quelle = null, spiele('klon', Klang.aus(zu16(k.pcm), k.rate))); w.append(h, el('span', '', 'Die Aufnahme, ' + lang(k.pcm.length / k.rate) + (k.stelle ? '. Aus der langen Datei habe ich die beste Stelle genommen, ab ' + uhr(k.stelle) + '.' : ''))); i.append(w);
     if (erweitert()) dazu('Zuschneiden und entrauschen', () => { const q = k.ganz || k; schneide({ x: q.pcm, rate: q.rate, kopf: 'Vorlage zuschneiden', ja: 'Übernehmen', klon: true, nimm: async y => { klon = { ...k, stelle: 0 }; await beurteile(y, q.rate, k.datei, k.ganz); } }); });
@@ -35,14 +35,15 @@ export function zeigeKlon() {
 }
 async function nimmStimme() {
   halt(); try {
-    let leise = 0; const k = klon = { lage: 'nimmt', name: klon.name, erlaubt: klon.erlaubt }; let sprache = 0, letzte = 0, boden = 1;
+    /* Es zählt die Zeit, nicht die Lautstärke: Wie laut ein Mikrofon liefert, ist auf jedem Gerät anders. „Fertig“ geht immer. */
+    const k = klon = { lage: 'nimmt', name: klon.name, erlaubt: klon.erlaubt }; let laut = 1e-4, tot = 0, letzte = 0;
     k.mik = await nimmAuf(({ sekunden, pegel }) => {
-      if (klon !== k) return; const dt = sekunden - letzte; letzte = sekunden; boden = Math.min(boden, pegel + 1e-5); if (pegel > Math.max(.004, boden * 2.5)) sprache += dt; leise = pegel < .006 ? leise + dt : 0; const rest = Math.ceil(GENUG - sprache);
-      setze($('#klonkopf'), rest > 0 ? 'Noch ' + (rest === 1 ? '1 Sekunde' : rest + ' Sekunden') : 'Das reicht'); messen(sprache / GENUG); setze($('#klonneben'), rest <= 0 ? 'Lies ruhig noch zu Ende, dann tippe auf Fertig.' : leise > 1.6 ? 'Ich höre dich kaum. Geh etwas näher ran.' : 'Lies einfach vor.'); if (k.fertigKnopf) k.fertigKnopf.disabled = sprache < 6; if (sekunden > 60) stoppStimme();
+      if (klon !== k) return; const dt = sekunden - letzte; letzte = sekunden; if (pegel != null) { laut = Math.max(pegel, laut * .995, 1e-4); tot = pegel < 1e-6 ? tot + dt : 0; k.pegel?.style.setProperty('--anteil', Math.min(1, pegel / laut)); } const rest = Math.ceil(GENUG - sekunden);
+      setze($('#klonkopf'), rest > 0 ? 'Noch ' + (rest === 1 ? '1 Sekunde' : rest + ' Sekunden') : 'Das reicht'); messen(sekunden / GENUG); setze($('#klonneben'), tot > 2 ? 'Es kommt kein Ton an. Nutzt gerade eine andere App das Mikrofon?' : rest <= 0 ? 'Lies ruhig noch zu Ende, dann tippe auf Fertig.' : 'Lies einfach vor.'); if (sekunden > 60) stoppStimme();
     }); wach(true); zeigeKlon();
   } catch (e) { console.error(e); neu({ fehler: e.name === 'NotAllowedError' ? 'Das Mikrofon ist gesperrt. Erlaube es in den Einstellungen des Browsers und versuch es nochmal.' : e.name === 'NotFoundError' ? 'Ich finde kein Mikrofon. Du kannst auch eine Datei wählen.' : 'Die Aufnahme ging nicht los. Du kannst auch eine Datei wählen.' }); }
 }
-async function stoppStimme() { if (klon?.lage !== 'nimmt' || !klon.mik) return; const { pcm, rate } = klon.mik.stopp(); klon.mik = null; wach(false); await beurteile(pcm, rate, false); }
+async function stoppStimme() { if (klon?.lage !== 'nimmt' || !klon.mik) return; const k = klon, m = k.mik; k.mik = null; wach(false); try { const { pcm, rate } = await m.stopp(); if (klon !== k) return; await beurteile(pcm, rate, false); } catch (e) { console.error(e); if (klon === k) neu({ fehler: 'Die Aufnahme ist nicht angekommen. Versuch es nochmal oder wähle eine Datei.' }); } }
 async function nimmDatei(f) {
   const k = klon = { lage: 'liest', text: 'Die Datei wird gelesen.', name: klon?.name || f.name.replace(/\.[^.]+$/, '').slice(0, 40), erlaubt: klon?.erlaubt }; zeigeKlon();
   try { const { pcm, rate } = await ausDatei(f); if (klon !== k) return; const [a, b] = besteStelle(pcm, rate, 24), ganz = { pcm, rate }; k.stelle = a > .5 ? a : 0; await beurteile(b - a < pcm.length / rate - .1 ? pcm.slice(Math.floor(a * rate), Math.ceil(b * rate)) : pcm, rate, true, ganz); }
@@ -63,9 +64,12 @@ async function nimmLink() {
   } catch (e) { if (klon === k) neu({ fehler: e.name === 'Satz' ? e.message : 'Der Link lässt sich nicht laden.' }); }
 }
 async function beurteile(pcm, rate, datei, ganz) {
-  const u = pruefe(pcm, rate); let kopf = 'Klingt gut', text = 'Gut zu verstehen, wenig Rauschen.', geht = true;
-  if (u.pegel < -55) { kopf = 'Zu leise'; text = datei ? 'In der Datei ist kaum etwas zu hören.' : 'Auf der Aufnahme ist kaum etwas zu hören. Geh näher ans Mikrofon.'; geht = false; }
-  else if (u.sprache < 4) { kopf = 'Zu kurz'; text = 'Ich brauche mindestens 5 Sekunden Sprache, besser ' + GENUG + '.'; geht = false; }
+  const u = pruefe(pcm, rate);
+  /* iPhone und iPad liefern den rohen Ton sehr leise. Auf normale Lautstärke heben, einzelne Spitzen weich abfangen. */
+  if (u.pegel < -28 && u.pegel > -95) { const g = 10 ** ((-20 - u.pegel) / 20); pcm = pcm.map(v => { const a = Math.abs(v * g); return a < .7 ? v * g : Math.sign(v) * (.7 + .28 * Math.tanh((a - .7) / .28)); }); }
+  let kopf = 'Klingt gut', text = 'Gut zu verstehen, wenig Rauschen.', geht = true;
+  if (u.pegel < -95 || u.pegel < -50 && u.abstand < 8) { kopf = 'Zu leise'; text = datei ? 'In der Datei ist kaum etwas zu hören.' : 'Auf der Aufnahme ist kaum etwas zu hören. Geh näher ans Mikrofon.'; geht = false; }
+  else if (u.sprache < 2.5 || u.dauer < 4) { kopf = 'Zu kurz'; text = 'Ich brauche mindestens 5 Sekunden, besser ' + GENUG + '.'; geht = false; }
   else if (u.uebersteuert) { kopf = 'Etwas zu laut'; text = 'Die Aufnahme verzerrt. Mit mehr Abstand zum Mikrofon wird die Stimme ähnlicher.'; }
   else if (u.abstand < 18) { kopf = 'Es rauscht'; text = 'Das Rauschen landet auch in der Stimme. ' + (erweitert() ? 'Du kannst es hier entfernen.' : 'An einem ruhigen Ort wird sie besser.'); }
   else if (u.sprache < 9) { kopf = 'Reicht gerade so'; text = 'Mit ' + GENUG + ' Sekunden wird die Stimme ähnlicher.'; }
