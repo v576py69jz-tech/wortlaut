@@ -224,7 +224,7 @@ button.tregie{display:block;width:100%;text-align:left;font:400 16px/1.45 Inter,
 /* Listen blenden unter der Leiste weich aus */
 #stuecke:not(:has(#ladestueck:not([hidden])))::after,#stimmen::after,#klonen:not(:has(.stapel.fest))::after,#aufnahmen::after{content:'';position:absolute;z-index:3;inset:auto 0 0;height:calc(var(--platz) + 34px);background:linear-gradient(transparent,color-mix(in srgb,var(--grund) 82%,transparent) 46%,var(--grund) 78%);pointer-events:none}
 .tippt{--platz:0px}
-#modus,#bereiche .bahn,.umschalter{border-radius:99px}#modus{background:var(--dunkel)}.umschalter{background:var(--flaeche)}
+#modus,#bereiche .bahn,.umschalter{border-radius:99px}#modus{background:var(--dunkel)}.umschalter{background:var(--flaeche)}#modus,#rad,#bereiche .bahn{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hell) 17%,transparent)}
 #rad{border-radius:50%}#modus button,#bereiche a,.umschalter button{border-radius:99px;border:4px solid transparent;background:none}
 #modus [aria-checked=true],#bereiche a[aria-current],.umschalter [aria-checked=true]{background:var(--akzent) padding-box;color:var(--dunkel)}
 
