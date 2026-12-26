@@ -1,12 +1,12 @@
 /* Sorgt dafür, dass der Motor alles über eine Stimme weiß, bevor er mit ihr spricht.
    Qwen ahmt nach und braucht je Stimme ein kurzes Vorbild. Bei geklonten Stimmen ist das die Aufnahme selbst.
    Bei fertigen und gebauten spricht das leichte Modell einmal ein paar Sätze, die danach im Browser liegen bleiben. */
-import { vorbildMotor } from '../motor/stimmen.js?v=20261226-183216';
-import { umrechnen, zuFloat, zu16 } from '../motor/klang.js?v=20261226-183216';
-import { PAKETE, fehlt, groesse, qFehlt } from '../motor/laden.js?v=20261226-183216';
-import * as lager from './lager.js?v=20261226-183216';
-import { sicher, auftrag, platzFuer, qwenPaket, geladen } from './motoren.js?v=20261226-183216';
-import { melde as meldeText } from './helfer.js?v=20261226-183216';
+import { vorbildMotor } from '../motor/stimmen.js?v=20261226-183356';
+import { umrechnen, zuFloat, zu16 } from '../motor/klang.js?v=20261226-183356';
+import { PAKETE, fehlt, groesse, qFehlt } from '../motor/laden.js?v=20261226-183356';
+import * as lager from './lager.js?v=20261226-183356';
+import { sicher, auftrag, platzFuer, qwenPaket, geladen } from './motoren.js?v=20261226-183356';
+import { melde as meldeText } from './helfer.js?v=20261226-183356';
 
 export const VORBILDTEXT = 'Guten Tag. Ich lese dir jetzt etwas vor, ganz ruhig und deutlich. Manche Geschichten sind kurz, andere brauchen etwas mehr Zeit.';
 export const kern = { eigene: [], fehlend: { fertig: 0, eigen: 0, klonen: 0, qwen: 0 }, quelle: null, rechnet: null, band: null, sag: null };
@@ -45,8 +45,9 @@ let gesagt = false;
 /* Ein Auftrag mit allem, was er vorher braucht. Der Ladefortschritt zählt über alle Modelle zusammen. */
 export async function sprecheMit(art, stuecke, e, melde, still, auch) {
   const ganz = zuLaden(stuecke.map(s => ({ art, stimme: s.stimme }))); let vorher = 0, jetzt = 0, schluss = false; const zaehle = d => { if (d.art !== 'laden') return d; jetzt = d.alles; const alles = Math.max(ganz, vorher + d.alles); return { ...d, da: schluss && d.da >= d.alles ? alles : vorher + d.da, alles }; };
+  if (ganz > 1e8) try { await navigator.storage?.persist?.(); } catch {}
   if (art === 'qwen') { laeuft++; marke(); } try {
     const stimmen = await besorge(art, [...new Set(stuecke.map(s => s.stimme))], d => { if (d.art === 'laden' || d.art === 'vorbild') melde(zaehle(d)); }, still, auch); vorher = jetzt; schluss = true; platzFuer(art); const r = await sicher(art, { tun: 'sprechen', stuecke, stimmen, e }, d => melde(zaehle(d)), undefined, still);
-    if (art === 'qwen' && ganz > 5e8 && !gesagt && await qFehlt() > 2e6) { gesagt = true; meldeText('Der Browser gibt nicht genug Platz frei, um Qwen zu behalten. Räum etwas auf, sonst lädt es beim nächsten Mal wieder.'); } return r;
+    if (art === 'qwen' && ganz > 5e8 && !gesagt && await qFehlt() > 2e6) { gesagt = true; meldeText('Auf diesem Gerät ist zu wenig Platz, um Qwen zu behalten. Beim nächsten Mal lädt es deshalb wieder. Mit etwa 2 GB freiem Speicher passiert das nicht.'); } return r;
   } finally { if (art === 'qwen') { laeuft--; marke(); } }
 }

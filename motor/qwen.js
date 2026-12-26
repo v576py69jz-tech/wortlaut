@@ -2,7 +2,7 @@
    (github.com/fusor-rs/qwen3-tts-wasm, MIT). Er rechnet auf dem Prozessor, ohne Server.
    Qwen ahmt eine Stimme nach: Es bekommt 3 bis 20 Sekunden Ton als Vorbild und spricht damit jeden Text,
    Bild für Bild zu je 80 Millisekunden. */
-import { DATEIEN, RELAXED, hole, qOrdner, Q_WO, NetzFehler } from './laden.js?v=20261226-183216';
+import { DATEIEN, RELAXED, hole, qOrdner, Q_WO, NetzFehler } from './laden.js?v=20261226-183356';
 
 const RATE = 24000, BILD = 1920, SCHUB = 4 << 20;
 export const SPRACHEN = { de: 'german', en: 'english', fr: 'french', es: 'spanish', it: 'italian', pt: 'portuguese', ru: 'russian', ja: 'japanese', ko: 'korean', zh: 'chinese' };
@@ -30,16 +30,19 @@ export class Qwen {
   /* Die Gewichte strömen direkt in den Rechenkern und nebenbei auf die Platte. Reißt die Leitung ab, geht es an derselben Stelle weiter. */
   async #gewichte(plan, melde, signal) {
     const ordner = await qOrdner(true), liegt = async t => { try { const f = await (await ordner.getFileHandle(t.blake3)).getFile(); return f.size === t.bytes ? f : null; } catch { return null; } }, teile = []; for (const [nr, t] of plan.parts.entries()) teile.push({ ...t, nr, da: ordner && !!await liegt(t) });
-    const alles = teile.reduce((s, t) => s + (t.da ? 0 : t.bytes), 0); let da = 0; const sag = n => { da += n; melde(da, alles); }; melde(0, alles);
-    const schlange = teile.sort((a, b) => b.da - a.da), bahn = async () => { for (let t = schlange.shift(); t; t = schlange.shift()) { if (signal?.aborted) throw new DOMException('', 'AbortError'); await this.#teil(t, ordner, liegt, sag, signal); } };
+    const alles = teile.reduce((s, t) => s + (t.da ? 0 : t.bytes), 0); let da = 0;
+    /* Wird der Platz knapp, räumt mancher Browser alles von dieser Seite weg, auch Stücke und Stimmen. Dann bleibt Qwen nur im Arbeitsspeicher. */
+    let lege = !!ordner; if (alles && lege) try { const { quota, usage } = await navigator.storage.estimate(); if (quota - usage < alles + 4e8) lege = false; } catch {}
+    const sag = n => { da += n; melde(da, alles); }; melde(0, alles);
+    const schlange = teile.sort((a, b) => b.da - a.da), bahn = async () => { for (let t = schlange.shift(); t; t = schlange.shift()) { if (signal?.aborted) throw new DOMException('', 'AbortError'); await this.#teil(t, ordner, liegt, sag, signal, lege); } };
     try { await Promise.all([bahn(), bahn(), bahn()]); } catch (e) { this.rt = null; if (e.name === 'AbortError' || e instanceof NetzFehler) throw e; throw Object.assign(new Error(sagt(e, this.kern)), { name: 'QwenFehler' }); }
     /* Reste früherer Fassungen wegräumen */
     if (ordner) try { const gut = new Set(plan.parts.map(t => t.blake3)); for await (const n of ordner.keys()) if (!gut.has(n)) await ordner.removeEntry(n); } catch {}
   }
-  async #teil(t, ordner, liegt, sag, signal) {
+  async #teil(t, ordner, liegt, sag, signal, lege) {
     if (t.da) { const f = await liegt(t); try { if (f) { await this.#schiebe(t.nr, f.stream()); this.rt.end_part(t.nr); return; } } catch (e) { if (art(e) !== 'integrity') throw e; await ordner.removeEntry(t.blake3).catch(() => {}); this.rt.restart_part(t.nr); } }
     for (let mal = 0; ; mal++) {
-      let platte = null, ab = 0, versuche = 0; try { platte = await (await ordner.getFileHandle(t.blake3, { create: true })).createSyncAccessHandle(); platte.truncate(0); } catch { platte = null; }
+      let platte = null, ab = 0, versuche = 0; if (lege) try { platte = await (await ordner.getFileHandle(t.blake3, { create: true })).createSyncAccessHandle(); platte.truncate(0); } catch { platte = null; }
       try {
         while (ab < t.bytes) {
           const vor = ab; try {
