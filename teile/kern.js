@@ -1,13 +1,13 @@
 /* Gemeinsamer Stand der Oberfläche: Einstellungen, Stimmen, Abspieler. Jede Seite greift hierauf zu. */
-import { FERTIG, fuerMotor, sprache } from '../motor/stimmen.js?v=20261226-154658';
-import { PAKETE, fehlt, groesse } from '../motor/laden.js?v=20261226-154658';
-import { mischeKette } from '../motor/klang.js?v=20261226-154658';
-import { kennung } from '../motor/stueck.js?v=20261226-154658';
-import { sprechbar, leseAussprache } from '../motor/text.js?v=20261226-154658';
-import * as lager from './lager.js?v=20261226-154658';
-import { Klang, Spieler } from './spieler.js?v=20261226-154658';
-import { sicher, vorrang, belegt, abbrechen, platzFuer } from './motoren.js?v=20261226-154658';
-import { RATE, mb, melde, frage, wach, deute } from './helfer.js?v=20261226-154658';
+import { FERTIG, fuerMotor, sprache } from '../motor/stimmen.js?v=20261226-155332';
+import { PAKETE, fehlt, groesse } from '../motor/laden.js?v=20261226-155332';
+import { mischeKette } from '../motor/klang.js?v=20261226-155332';
+import { kennung } from '../motor/stueck.js?v=20261226-155332';
+import { sprechbar, leseAussprache } from '../motor/text.js?v=20261226-155332';
+import * as lager from './lager.js?v=20261226-155332';
+import { Klang, Spieler } from './spieler.js?v=20261226-155332';
+import { sicher, vorrang, belegt, abbrechen, platzFuer } from './motoren.js?v=20261226-155332';
+import { RATE, mb, melde, frage, wach, deute } from './helfer.js?v=20261226-155332';
 
 export const z = lager.merke(), spieler = new Spieler(), kern = { eigene: [], fehlend: { fertig: 0, eigen: 0, klonen: 0 }, quelle: null, rechnet: null, band: null, sag: null };
 export const merken = () => lager.sichere(z);
