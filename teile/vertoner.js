@@ -1,10 +1,10 @@
 /* Vertont ein ganzes Stück im Hintergrund, Stapel für Stapel. Jedes fertige Sprechstück liegt sofort als MP3 im Browser.
    Unterbrechen, Seite schließen, später weitermachen: Es geht immer dort weiter, wo noch etwas fehlt. */
-import * as lager from './lager.js?v=20261226-160744';
-import { sicher, abbrechenHinten, platzFuer, imHintergrund, istApfel, mp3Teil, offenes, beende } from './motoren.js?v=20261226-160744';
-import { dauerVon } from '../motor/stueck.js?v=20261226-160744';
-import { zumMotor, abdruck, merkeTakt, pruefeModelle, kern } from './kern.js?v=20261226-160744';
-import { RATE, wach } from './helfer.js?v=20261226-160744';
+import * as lager from './lager.js?v=20261226-172737';
+import { sicher, abbrechenHinten, platzFuer, imHintergrund, istApfel, mp3Teil, offenes, beende } from './motoren.js?v=20261226-172737';
+import { dauerVon } from '../motor/stueck.js?v=20261226-172737';
+import { zumMotor, abdruck, merkeTakt, pruefeModelle, kern } from './kern.js?v=20261226-172737';
+import { RATE, wach } from './helfer.js?v=20261226-172737';
 
 const STAPEL = 10;
 /* Was schon da ist: Kennung → Zahl der MP3-Bilder (je 26 Millisekunden). Beides steht im Schlüssel. */

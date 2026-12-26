@@ -6,6 +6,11 @@ const ORIGINAL = p => [HF('supertone-oss-archive/supertonic-3', 'aafc6e32416a594
 const KLEIN = p => [HF('soniqo/Supertonic-3-ONNX-INT8', '11f5965fd0bc7dfb191a16d83772fc658a3c03d8', p)];
 const EIGEN = p => [HF('KevinAHM/pocket-tts-onnx', '58a6d00cf13d239b6748cb0769f35c580a8f606c', 'onnx/german/' + p)];
 const d = (id, bytes, sha, urls) => ({ id, bytes, sha, urls });
+/* Qwen3-TTS (0.6B Base), übersetzt für den Browser von fusor: Rechenkern und Gewichte gehören fest zusammen */
+const Q_KERN = p => [HF('spaces/fusorlabs/qwen3-tts-wasm', 'b3f37b4c4f85f2fb21dd67f6ac102592703f57ed', 'engine/dist/' + p)];
+export const Q_WO = HF('fusorlabs/qwen3-tts-12hz-0.6b-base-web', '5b70db4fa8c56549063892c301a2d8131e7b5d07', ''), Q_GROSS = 1067787981, Q_ORDNER = 'wortlaut-qwen';
+/* git: Prüfsumme, wie Git sie für kleine Dateien bildet */
+const g = (id, bytes, git, urls) => ({ id, bytes, git, urls });
 
 export const DATEIEN = {
   /* Fertige Stimmen: Supertonic 3. Jedes Teil hat eine kleine Fassung und das Original als Ausweg. */
@@ -31,7 +36,15 @@ export const DATEIEN = {
   eOhr: d('eOhr', 39768446, '71a00b2c6270af5f99389609bcd3d4682bf692fccb8f0ff9b21c3d2e473a204b', EIGEN('mimi_encoder.onnx')),
   eWoerter: d('eWoerter', 59837, '389079b9c67cd17ff1c565d53bc695df390b4ca8abf2300947e659585edd9d2a', EIGEN('tokenizer.model')),
   eAnfang: d('eAnfang', 4224, '8c866aec4bcd5f0e6ca788f4b24eacba799b02262905e9f5d6f967409872f8df', EIGEN('bos_before_voice.npy')),
-  eBau: d('eBau', 24362, null, EIGEN('bundle.json'))
+  eBau: d('eBau', 24362, null, EIGEN('bundle.json')),
+  /* Qwen: je nach Browser einer von vier Rechenkernen, dazu das Verzeichnis der Gewichte */
+  'web-threaded-relaxed': d('qTR', 4076109, 'b9cb8b0d0cfa480e94a0f3e84046b464e1fde5e17011bea7834f9388e20d47c0', Q_KERN('web-threaded-relaxed/qwen3_tts_runtime_bg.wasm')),
+  'web-threaded': d('qT', 3982335, 'e7e767fa0441b69befd7552d75a590f3c8ed7abeedf2d0a4638d3c7f239c9fc9', Q_KERN('web-threaded/qwen3_tts_runtime_bg.wasm')),
+  'web-single-relaxed': d('qSR', 4042573, '4ab8187d45ff96fb3e1284692a0faa0a9380fdaab9bdc63e6de1a45649a93ab5', Q_KERN('web-single-relaxed/qwen3_tts_runtime_bg.wasm')),
+  'web-single': d('qS', 3951248, '3d3bbeb0d01adedf42cbaa008e885119f7c6d7eb2f140234a81229035c51014c', Q_KERN('web-single/qwen3_tts_runtime_bg.wasm')),
+  qMehrere: g('qMehrere', 18965, '6af2821bbc74a4b8f0ccb7690d217a8d59d16f6d', Q_KERN('web-threaded/qwen3_tts_runtime.js')),
+  qEiner: g('qEiner', 14285, 'f3e0de7d5e9660e1329bd8b6e9b4f022c8d2e3e6', Q_KERN('web-single/qwen3_tts_runtime.js')),
+  qPlan: g('qPlan', 118042, '389219439e8d315c28945ae46a5b1c8926cb3fe2', [Q_WO + 'manifest.json'])
 };
 export const stil = id => d('stil-' + id, 0, null, [...ORIGINAL(`voice_styles/${id}.json`), ...KLEIN(`voice_styles/${id}.json`)]);
 export const PAKETE = {
@@ -47,8 +60,12 @@ const lager = async () => { try { return await caches.open(SPEICHER); } catch { 
 
 export async function liegtDa(dt) { const c = await lager(); return !!(c && await c.match(schluessel(dt.id))); }
 export async function fehlt(namen) { const f = []; for (const n of namen) if (!await liegtDa(DATEIEN[n])) f.push(n); return f; }
-export async function belegt() { let s = 0; const c = await lager(); if (c) for (const k of await c.keys()) s += Number((await c.match(k))?.headers.get('x-groesse') || 0); return s; }
-export async function wegwerfen() { try { return await caches.delete(SPEICHER); } catch { return false; } }
+/* Die Gewichte von Qwen liegen als Dateien im privaten Speicher der Seite, eine je Teil */
+export async function qOrdner(anlegen) { try { return await (await navigator.storage.getDirectory()).getDirectoryHandle(Q_ORDNER, { create: !!anlegen }); } catch { return null; } }
+async function qDa() { let s = 0; const o = await qOrdner(); if (o) try { for await (const h of o.values()) s += (await h.getFile()).size; } catch {} return s; }
+export const qFehlt = async () => Math.max(0, Q_GROSS - await qDa());
+export async function belegt() { let s = await qDa(); const c = await lager(); if (c) for (const k of await c.keys()) s += Number((await c.match(k))?.headers.get('x-groesse') || 0); return s; }
+export async function wegwerfen() { try { await (await navigator.storage.getDirectory()).removeEntry(Q_ORDNER, { recursive: true }); } catch {} try { return await caches.delete(SPEICHER); } catch { return false; } }
 
 export class NetzFehler extends Error { constructor(m, status) { super(m); this.name = 'NetzFehler'; this.status = status; } }
 const warte = (ms, signal) => new Promise((r, x) => { const t = setTimeout(r, ms); signal?.addEventListener('abort', () => { clearTimeout(t); x(new DOMException('', 'AbortError')); }, { once: true }); });
@@ -90,6 +107,7 @@ export async function hole(dt, melde = () => {}, signal) {
     try {
       const b = await ziehe(url, dt, melde, signal);
       if (dt.sha && hex(await crypto.subtle.digest('SHA-256', b)) !== dt.sha) throw new NetzFehler('Prüfsumme passt nicht');
+      if (dt.git) { const kopf = new TextEncoder().encode(`blob ${b.length}\0`), x = new Uint8Array(kopf.length + b.length); x.set(kopf); x.set(b, kopf.length); if (hex(await crypto.subtle.digest('SHA-1', x)) !== dt.git) throw new NetzFehler('Prüfsumme passt nicht'); }
       if (c) try { await c.put(k, new Response(b, { headers: { 'content-type': 'application/octet-stream', 'x-groesse': String(b.length) } })); } catch (e) { console.warn('Kein Platz zum Ablegen', e); }
       return b;
     } catch (e) { if (signal?.aborted) throw e; letzter = e; melde(0); }
