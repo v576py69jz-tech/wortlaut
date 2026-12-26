@@ -1,13 +1,13 @@
 /* Sorgt dafür, dass der Motor alles über eine Stimme weiß, bevor er mit ihr spricht.
    Qwen ahmt nach und braucht je Stimme ein kurzes Vorbild. Bei geklonten Stimmen ist das die Aufnahme selbst.
    Bei fertigen und gebauten entsteht es einmal aus kurzen Stellen gemeinfreier Hörbücher und bleibt danach im Browser liegen. */
-import { FERTIG, VORBILD, vorbildPlan, fuerMotor } from '../motor/stimmen.js?v=p204526';
-import { QUELLEN, quellLink, abRahmen, rezept } from '../motor/quellen.js?v=p204526';
-import { umrechnen, zuFloat, zu16, zuschneiden, angleichen, versetze } from '../motor/klang.js?v=p204526';
-import { PAKETE, fehlt, groesse, qFehlt } from '../motor/laden.js?v=p204526';
-import * as lager from './lager.js?v=p204526';
-import { sicher, auftrag, platzFuer, qwenPaket, geladen } from './motoren.js?v=p204526';
-import { melde as meldeText } from './helfer.js?v=p204526';
+import { FERTIG, VORBILD, vorbildPlan, fuerMotor } from '../motor/stimmen.js?v=p205209';
+import { QUELLEN, quellLink, abRahmen, rezept } from '../motor/quellen.js?v=p205209';
+import { umrechnen, zuFloat, zu16, zuschneiden, angleichen, versetze } from '../motor/klang.js?v=p205209';
+import { PAKETE, fehlt, groesse, qFehlt } from '../motor/laden.js?v=p205209';
+import * as lager from './lager.js?v=p205209';
+import { sicher, auftrag, platzFuer, qwenPaket, geladen } from './motoren.js?v=p205209';
+import { melde as meldeText } from './helfer.js?v=p205209';
 
 export const VORBILDTEXT = 'Guten Tag. Ich lese dir jetzt etwas vor, ganz ruhig und deutlich. Manche Geschichten sind kurz, andere brauchen etwas mehr Zeit.';
 export const kern = { eigene: [], fehlend: { fertig: 0, eigen: 0, klonen: 0, qwen: 0 }, quelle: null, rechnet: null, band: null, sag: null };
@@ -17,11 +17,11 @@ export async function pruefeModelle() { try { for (const a of ['fertig', 'eigen'
 export async function kenneVorbilder() { try { const k = await lager.schluessel('proben', 'vorbild:'), gut = k.filter(x => x.endsWith('~' + VORBILD)), weg = [...k.filter(x => !gut.includes(x)), ...gut.slice(150)]; if (weg.length) await lager.wegMit('proben', weg); for (const x of gut.slice(0, 150)) bekannt.add(x.slice(8)); } catch {} }
 
 /* Eine kurze Stelle aus einem Hörbuch, auf gleiche Lautstärke gebracht */
-const clips = new Map(), warte = ms => new Promise(r => setTimeout(r, ms));
+const frist = ms => { const a = new AbortController(); setTimeout(() => a.abort(), ms); return a.signal; }, clips = new Map(), warte = ms => new Promise(r => setTimeout(r, ms));
 async function ladeStelle(k) {
   const q = QUELLEN[k], C = window.OfflineAudioContext || window.webkitOfflineAudioContext; let letzter;
   for (let mal = 0; mal < 4; mal++) try {
-    if (mal) await warte(600 * 2 ** mal); const a = await fetch(quellLink(q), { headers: { Range: `bytes=${q.von}-${q.von + q.laenge - 1}` }, credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!a.ok) throw new Error('Antwort ' + a.status); let b = new Uint8Array(await a.arrayBuffer()); if (a.status === 200) b = b.slice(q.von, q.von + q.laenge);
+    if (mal) await warte(600 * 2 ** mal); const a = await fetch(quellLink(q), { headers: { Range: `bytes=${q.von}-${q.von + q.laenge - 1}` }, credentials: 'omit', referrerPolicy: 'no-referrer', signal: frist(25000) }); if (!a.ok) throw new Error('Antwort ' + a.status); let b = new Uint8Array(await a.arrayBuffer()); if (a.status === 200) b = b.slice(q.von, q.von + q.laenge);
     const d = await new C(1, 1, 44100).decodeAudioData(abRahmen(b).slice().buffer), x = angleichen(zuschneiden(umrechnen(d.getChannelData(0), d.sampleRate, RATE), RATE), RATE, -20); if (x.length < RATE * 2) throw new Error('zu kurz'); return x;
   } catch (e) { letzter = e; if (navigator.onLine === false) break; }
   throw Object.assign(new Error('Vorbild ' + k + ': ' + letzter?.message), { name: 'VorbildFehler' });
@@ -53,6 +53,8 @@ async function besorge(art, ids, melde, still, auch = []) {
   for (const id of ids) { const x = eigene(id)?.vorlage || da.get(id) || (await lager.eins('proben', 'vorbild:' + id).catch(() => null))?.x; if (x) { aus[id] = { x }; if (!eigene(id)) da.set(id, x); } else offen.push(id); } for (const id of auch) if (!aus[id] && !offen.includes(id) && !eigene(id) && !bekannt.has(id) && !da.has(id)) offen.push(id);
   const merke = async (id, x) => { const s = eigene(id); aus[id] = { x }; if (s) { s.vorlage = x; await lager.lege('stimmen', s).catch(() => {}); } else { da.set(id, x); if (da.size > 60) da.delete(da.keys().next().value); await lager.lege('proben', { id: 'vorbild:' + id, x, angelegt: Date.now() }).then(() => bekannt.add(id), () => {}); } };
   const e = { ...lager.VORGABE, sprache: 'de', qualitaet: 'normal' }, frei = offen.filter(id => !eigene(id)), alt = offen.filter(eigene), teile = []; let n = 0; const zaehle = () => melde({ art: 'vorbild', n: Math.min(offen.length, ++n), von: offen.length }), hoert = d => { if (d.art === 'teil') { teile[d.nr] = d.pcm; zaehle(); } else melde(d); };
+  /* Die Stellen aller Stimmen kommen gleichzeitig, sechs auf einmal lässt der Browser zu */
+  for (const id of frei) for (const x of vorbildPlan(id).teile) for (const [k] of rezept(x.rezept).teile) stelle(k).catch(() => {});
   for (const id of frei) { zaehle(); await merke(id, await baueVorbild(id)); }
   /* Klone aus der Zeit vor Qwen haben nur einen Abdruck. Ihr altes Modell spricht das Vorbild. */
   if (alt.length) { platzFuer('eigen'); await sicher('eigen', { tun: 'sprechen', stuecke: alt.map((id, i) => mitText(i, { stimme: id, tempo: 1 })), stimmen: await besorge('eigen', alt, melde, still), e }, hoert, undefined, still); for (const [i, id] of alt.entries()) await merke(id, zu16(umrechnen(zuFloat(teile[i]), 44100, RATE))); }

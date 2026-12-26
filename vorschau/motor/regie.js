@@ -1,6 +1,6 @@
 /* Regieanweisungen werden hörbar: „(flüsternd)“, „[laut]“, „[Pause 2]“, „(über Funk)“.
    Heraus kommt, wie sich Lautstärke (dB), Tempo, Höhe (Halbtöne) und Klang ändern. */
-import { mischeKette } from './klang.js?v=p204526';
+import { mischeKette } from './klang.js?v=p205209';
 export const NICHTS = { laut: 0, tempo: 1, hoehe: 0, fx: '', pause: 0, geste: '' };
 export function deute(t) {
   t = t.replace(/^[\[(]\s*|\s*[\])]$/g, ''); const d = { ...NICHTS }, etwas = /etwas|leicht|ein wenig|ein bisschen/i.test(t) ? .5 : /sehr|ganz|extrem/i.test(t) ? 1.4 : 1, dazu = (l, m, h) => { d.laut += l * etwas; d.tempo *= 1 + (m - 1) * etwas; d.hoehe += h * etwas; };

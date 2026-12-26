@@ -1,7 +1,7 @@
 /* Bausteine für den Modus Erweitert: Fächer, Klangkette, Stimmung, Fassungen. Alle Seiten benutzen dieselben. */
-import { STIMMUNGEN } from '../motor/regie.js?v=p204526';
-import { KETTE } from '../motor/klang.js?v=p204526';
-import { el, komma, knopf, regler, setze } from './helfer.js?v=p204526';
+import { STIMMUNGEN } from '../motor/regie.js?v=p205209';
+import { KETTE } from '../motor/klang.js?v=p205209';
+import { el, komma, knopf, regler, setze } from './helfer.js?v=p205209';
 
 const vz = v => (v > 0 ? '+' : '') + komma(v), proz = v => v ? Math.round(v * 100) + ' %' : 'aus';
 /* Ein Fach zum Aufklappen. stand() sagt zugeklappt, was darin eingestellt ist. */
