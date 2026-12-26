@@ -171,3 +171,38 @@ export function pausenKuerzen(x, rate, max = .45) {
   }
   teile.push(x.subarray(von * f)); const y = new Float32Array(teile.reduce((s, p) => s + p.length, 0)); let o = 0; for (const p of teile) { y.set(p, o); o += p.length; } return y;
 }
+
+/* ---------- Bearbeiten ---------- */
+/* Schnelle Fouriertransformation an Ort und Stelle, n ist eine Zweierpotenz */
+function fft(re, im, rueck) {
+  const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let l = 2; l <= n; l <<= 1) { const w = (rueck ? 2 : -2) * Math.PI / l, cw = Math.cos(w), sw = Math.sin(w), h = l >> 1; for (let i = 0; i < n; i += l) { let c = 1, s = 0; for (let k = 0; k < h; k++) { const a = i + k, b = a + h, x = re[b] * c - im[b] * s, y = re[b] * s + im[b] * c; re[b] = re[a] - x; im[b] = im[a] - y; re[a] += x; im[a] += y; const q = c * cw - s * sw; s = c * sw + s * cw; c = q; } } }
+  if (rueck) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+}
+/* Rauschen entfernen: lernt aus den leisesten Stellen, wie das Rauschen klingt, und zieht es ab. staerke 0 bis 1 */
+export function entrausche(x, rate, staerke = .7) {
+  if (!staerke || x.length < rate * .4) return x; const N = 2 ** Math.round(Math.log2(rate * .032)), H = N >> 2, B = (N >> 1) + 1, w = new Float32Array(N), re = new Float64Array(N), im = new Float64Array(N), T = Math.ceil((x.length + N) / H); for (let i = 0; i < N; i++) w[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+  const lies = t => { for (let i = 0, p = t * H - N + H; i < N; i++) { re[i] = (x[p + i] || 0) * w[i]; im[i] = 0; } fft(re, im); };
+  /* Grundrauschen je Frequenz: Mittel der leisesten 15 % von höchstens 600 Rahmen */
+  const probe = [], schritt = Math.max(1, Math.floor(T / 600)); for (let t = 3; t < T - 3; t += schritt) { lies(t); const m = new Float32Array(B); let e = 0; for (let k = 0; k < B; k++) { m[k] = Math.hypot(re[k], im[k]); e += m[k] ** 2; } if (e > 1e-9) probe.push({ m, e }); }
+  if (probe.length < 6) return x; probe.sort((a, b) => a.e - b.e); const ruhig = probe.slice(0, Math.max(4, Math.ceil(probe.length * .15))), boden = new Float32Array(B); for (const p of ruhig) for (let k = 0; k < B; k++) boden[k] += p.m[k] / ruhig.length;
+  const y = new Float32Array(x.length), alt = new Float32Array(B).fill(1), g = new Float32Array(B), rest = 10 ** (-(6 + 20 * staerke) / 20), ueber = 1.2 + 1.3 * staerke;
+  for (let t = 0; t < T; t++) {
+    lies(t); for (let k = 0; k < B; k++) { const m = Math.hypot(re[k], im[k]) + 1e-12, v = Math.max(rest, 1 - (ueber * boden[k] / m) ** 2); alt[k] = v > alt[k] ? v * .7 + alt[k] * .3 : v * .35 + alt[k] * .65; } for (let k = 0; k < B; k++) g[k] = (alt[Math.max(0, k - 1)] + 2 * alt[k] + alt[Math.min(B - 1, k + 1)]) / 4;
+    for (let k = 0; k < B; k++) { re[k] *= g[k]; im[k] *= g[k]; if (k && k < N - k) { re[N - k] = re[k]; im[N - k] = -im[k]; } } fft(re, im, true); for (let i = 0, p = t * H - N + H; i < N; i++) if (p + i >= 0 && p + i < y.length) y[p + i] += re[i] * w[i] / 1.5;
+  }
+  return y;
+}
+/* Raumklang: vier Kammfilter und zwei Allpässe, kurz und dezent */
+export function raum(x, rate, anteil = .22) {
+  const n = x.length + Math.round(.9 * rate), nass = new Float32Array(n), t = filter('tief', 4200, rate), h = filter('hoch', 180, rate); for (const [ms, g] of [[29.7, .74], [37.1, .7], [41.1, .68], [43.7, .66]]) { const d = Math.round(ms / 1000 * rate), p = new Float32Array(d); for (let i = 0, k = 0; i < n; i++, k = (k + 1) % d) { const v = (x[i] || 0) + p[k] * g; nass[i] += p[k] / 4; p[k] = v; } }
+  for (const ms of [5, 1.7]) { const d = Math.round(ms / 1000 * rate), p = new Float32Array(d); for (let i = 0, k = 0; i < n; i++, k = (k + 1) % d) { const v = nass[i] - .7 * p[k], a = p[k] + .7 * v; p[k] = v; nass[i] = a; } } for (let i = 0; i < n; i++) nass[i] = (x[i] || 0) * (1 - anteil * .3) + h(t(nass[i])) * anteil * 1.6; return nass;
+}
+/* Alles, was der Bearbeiter kann, in fester Reihenfolge. Zeiten in Sekunden, laut in dB. */
+export const ROH = { von: 0, bis: 0, rauschen: 0, tempo: 1, hoehe: 0, bass: 0, hoehen: 0, raum: '', pausen: false, laut: 0, ein: 0, aus: 0 };
+export function bearbeite(x, rate, o, melde = () => {}) {
+  o = { ...ROH, ...o }; let y = x.slice(Math.max(0, Math.round(o.von * rate)), o.bis ? Math.min(x.length, Math.round(o.bis * rate)) : x.length); if (o.rauschen) y = entrausche(y, rate, o.rauschen); melde(.4); if (o.pausen) y = pausenKuerzen(y, rate, .45);
+  const f = 2 ** (o.hoehe / 12); if (o.hoehe) y = umrechnen(y, hoeheRate(rate, o.hoehe), rate); if (Math.abs(o.tempo / f - 1) > .005) y = tempo(y, rate, o.tempo / f); melde(.7); y = waage(y, rate, o.bass, o.hoehen);
+  if (o.raum === 'raum') y = raum(y, rate); if (o.raum === 'halle') y = raum(y, rate, .45); if (o.raum === 'echo') y = hall(y, rate); if (o.raum === 'funk') y = funk(y, rate); y = angleichen(y, rate, -18 + o.laut, 30);
+  const blende = (s, v) => { const n = Math.min(y.length, Math.round(Math.max(.004, s) * rate)); for (let i = 0; i < n; i++) y[v ? i : y.length - 1 - i] *= .5 - .5 * Math.cos(Math.PI * i / n); }; blende(o.ein, true); blende(o.aus, false); melde(1); return y;
+}

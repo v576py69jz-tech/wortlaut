@@ -1,7 +1,9 @@
 /* Macht aus den Absätzen eines Dokuments ein Stück: Szenen, Reden, Regie, Geräusche und Rollen.
    Leitet je Rolle ein Stimmbild ab (wer spricht, wie alt, in welchem Ton) und besetzt sie passend.
    Läuft ohne Browser (tests/stueck.test.js). */
-import { saetze, sprechbar, stuecke, leseAussprache } from './text.js?v=20261226-141403';
+import { saetze, sprechbar, stuecke, leseAussprache } from './text.js?v=20261226-141852';
+import { FERTIG, fuerMotor } from './stimmen.js?v=20261226-141852';
+import { abschnitte } from './regie.js?v=20261226-141852';
 
 /* ---------- Wörterlisten ---------- */
 const menge = s => new Set(s.toLowerCase().split(/[\s|]+/));
@@ -123,63 +125,45 @@ export function bildText(b) {
 }
 
 /* ---------- Besetzung ----------
-   Eine Stimme ist ein Kürzel: „M1“ oder gemischt „M1*M3“. Dazu Höhe in Halbtönen und Tempo.
-   Mischen heißt: Die Klangbeschreibungen zweier Stimmen werden gemittelt, es entsteht eine neue. */
-const REIN = { M1: [118, 'jung'], M2: [89, 'alt'], M3: [108, 'mittel'], M4: [138, 'jung'], M5: [104, 'mittel'], F1: [163, 'alt'], F2: [211, 'jung'], F3: [186, 'mittel'], F4: [182, 'mittel'], F5: [190, 'jung'] };
-const PAARE = { m: ['M1*M5', 'M3*M4', 'M2*M3', 'M1*M3', 'M4*M5', 'M2*M5', 'M1*M4', 'M2*M4', 'M3*M5', 'M1*M2'], w: ['F1*F5', 'F2*F3', 'F4*F5', 'F1*F3', 'F2*F4', 'F3*F5', 'F1*F4', 'F2*F5', 'F3*F4', 'F1*F2'] };
-export const grundton = (id, hoehe = 0) => { const t = String(id).split('*').map(x => REIN[x]?.[0]).filter(Boolean); return t.length ? t.reduce((a, b) => a + b, 0) / t.length * 2 ** (hoehe / 12) : null; };
-const WAHL = {
-  erzaehler: { m: ['M5', 'M3', 'M2', 'M1'], w: ['F3', 'F1', 'F4', 'F5'] },
-  mittel: { m: ['M3', 'M1', 'M5', 'M2', 'M4'], w: ['F4', 'F3', 'F5', 'F1', 'F2'] }, jung: { m: ['M4', 'M1', 'M1*M4', 'M3*M4'], w: ['F5', 'F2', 'F2*F5', 'F2*F3'] },
-  alt: { m: ['M2|-0.6|.94', 'M5|-1.4|.92', 'M2*M5|-1|.93', 'M3|-1.6|.93'], w: ['F1|-1|.94', 'F1*F3|-1.4|.92', 'F4|-1.8|.93', 'F1*F4|-1.4|.92'] },
-  kind: { m: ['F2|2|1.03', 'F2*F5|2.6|1.02', 'F5|2.8|1.03', 'F2*F3|3|1.03'], w: ['F2|2.8|1.03', 'F5|3|1.02', 'F2*F5|3.4|1.03', 'F2*F4|3.2|1.04'] }
-};
-const zerlege = s => { const [id, h, t] = s.split('|'); return { id, hoehe: Number(h || 0), tempo: Number(t || 1) }; };
-/* Je Rolle eine eigene Stimme. Wer in derselben Szene spricht, soll nie gleich klingen. */
+   Jede Rolle bekommt die Stimme, die am besten zu ihrem Stimmbild passt. Wer in derselben Szene spricht, klingt nie gleich. */
+const STRENG = /zornig|streng|laut|bestimmt|spöttisch|kühl/, SANFT = /sanft|leise|andächtig|zögernd|ängstlich|traurig|ruhig/, FROH = /fröhlich|heiter|staunend|gehetzt/;
+const NEIGUNG = { viktor: STRENG, F4: STRENG, gerda: STRENG, walter: STRENG, M2: STRENG, simon: SANFT, F5: SANFT, ida: SANFT, helene: SANFT, M4: SANFT, felix: FROH, F2: FROH, paula: FROH, M1: FROH, emma: FROH };
+const FIGUR = [[/Riese|Troll|Drache|Monster|Ungeheuer/i, 'bruno'], [/Kobold|Zwerg|Wichtel|Elf/i, 'fips'], [/Hexe/i, 'walburga'], [/Geist|Gespenst|Schatten/i, 'schemen'], [/Robot|Computer|Maschine/i, 'robo'], [/Funk|Leitstelle|Zentrale/i, 'funker']];
 export function besetze(rollen) {
-  const reihe = [...rollen].sort((a, b) => b.sek - a.sek), aus = {}, benutzt = new Map(), taste = v => v.id + '|' + v.hoehe; let unklar = 0;
+  const reihe = [...rollen].sort((a, b) => b.sek - a.sek), aus = {}, benutzt = new Map(); let unklar = 0, erz = 0;
   for (const r of reihe) {
-    if (r.echo && r.wie) continue; const b = r.bild, g = b.g === '?' ? unklar++ % 2 ? 'w' : 'm' : b.g, art = b.erz ? 'erzaehler' : b.alter;
-    const liste = [...WAHL[art][g], ...(b.erz ? WAHL.mittel[g] : []), ...(art === 'kind' ? [] : [...WAHL.mittel[g], ...PAARE[g], ...PAARE[g].map(p => p + '|-1.2|.97'), ...PAARE[g].map(p => p + '|1.2|1.03')])].map(zerlege);
-    let best = null, punkte = Infinity; liste.forEach((v, i) => { const bei = benutzt.get(taste(v)) || [], zusammen = bei.some(x => x.szenen.some(s => r.szenen.includes(s))), p = i * .32 + bei.length * 3 + (zusammen ? 40 : 0) + bei.reduce((s, x) => s + x.anteil * 30, 0); if (p < punkte) { punkte = p; best = v; } });
-    aus[r.name] = { ...best }; if (!benutzt.has(taste(best))) benutzt.set(taste(best), []); benutzt.get(taste(best)).push(r);
+    if (r.echo && r.wie) continue; const b = r.bild, g = b.g === '?' ? unklar++ % 2 ? 'w' : 'm' : b.g, ton = b.toene.join(' '), figur = !b.erz && FIGUR.find(([x]) => x.test(r.name))?.[1]; let best = null, punkte = Infinity;
+    FERTIG.forEach((s, i) => { if (s.gruppe === 'figuren' && s.id !== figur) return; for (const hoehe of s.alter === 'kind' ? [0, -.9, 1] : [0, -1.3, 1.3]) {
+      const v = benutzt.get(s.id + hoehe) || [], nah = [-1.3, -.9, 0, 1, 1.3].flatMap(h => h === hoehe ? [] : benutzt.get(s.id + h) || []), alter = b.alter === s.alter ? 0 : b.alter === 'kind' || s.alter === 'kind' ? 60 : b.alter === 'mittel' || s.alter === 'mittel' ? b.alter === 'alt' || s.alter === 'alt' ? 5 : 2.2 : 14;
+      const p = (s.id === figur ? -80 : 0) + (s.g === g ? 0 : 100) + alter + (b.erz ? s.gruppe === 'erzaehlen' ? 0 : 7 : s.gruppe === 'erzaehlen' ? 3.5 : 0) + (NEIGUNG[s.id]?.test(ton) ? -1.6 : 0) + (hoehe ? 2.6 : 0) + i * .04 + v.length * 3 + v.reduce((q, x) => q + x.anteil * 30 + (x.szenen.some(z => r.szenen.includes(z)) ? 45 : 0), 0) + nah.reduce((q, x) => q + (x.szenen.some(z => r.szenen.includes(z)) ? 9 : 1), 0) + (b.erz && erz % 2 !== (s.g === 'w' ? 1 : 0) && b.g === '?' ? 3 : 0);
+      if (p < punkte) { punkte = p; best = { id: s.id, hoehe }; }
+    } });
+    aus[r.name] = { ...best }; const t = best.id + best.hoehe; if (!benutzt.has(t)) benutzt.set(t, []); benutzt.get(t).push(r); if (b.erz) erz++;
   }
-  for (const r of reihe) if (r.echo && r.wie) aus[r.name] = { ...(aus[r.wie] || { id: 'M1', hoehe: 0, tempo: 1 }) };
+  for (const r of reihe) if (r.echo && r.wie) aus[r.name] = { ...(aus[r.wie] || { id: 'M1', hoehe: 0 }) };
   return aus;
 }
 /* Farben: Erzähler ruhig, die Hauptrollen klar verschieden, kleine Rollen gedämpft */
 const BUNT = ['#D0AB63', '#D97B66', '#7FB3D5', '#8FBF7F', '#C58BC4', '#E3A7A0', '#5FB7AE', '#B7A3E0', '#E0C24F', '#C96F8E', '#A3C6E8', '#B98B5E', '#6E9FD0', '#CFE08A', '#E08F4F', '#9AD0C0'], RUHIG = ['#DDE7E4', '#B9CBC8', '#94ACA8', '#CBD5C9'], KLEIN = ['#A79C82', '#A88A84', '#8A9FAE', '#94A38C', '#A18FA3', '#B3A09D', '#7F9F9B', '#9D96B0', '#AFA57A', '#A27F8C'];
 export function faerbe(rollen) { const f = {}; let e = 0, b = 0, k = 0; for (const r of [...rollen].sort((x, y) => y.sek - x.sek)) { if (r.echo && r.wie) continue; f[r.name] = r.bild.erz ? RUHIG[e++ % RUHIG.length] : b < BUNT.length ? BUNT[b++] : KLEIN[k++ % KLEIN.length]; } for (const r of rollen) if (r.echo && r.wie) f[r.name] = f[r.wie] || BUNT[0]; return f; }
 
-/* ---------- Regie wird Ausdruck ---------- */
-export function deute(t) {
-  t = t.replace(/^[\[(]|[\])]$/g, ''); const d = { laut: 0, tempo: 1, hoehe: 0, fx: '', pause: 0, geste: '' }, etwas = /etwas|leicht|ein wenig|ein bisschen/i.test(t) ? .5 : 1, dazu = (l, m, h) => { d.laut += l * etwas; d.tempo *= 1 + (m - 1) * etwas; d.hoehe += h * etwas; };
-  if (/(?:^|\s)(?:Pause|Stille|Schweigen|schweigt|wartet)/i.test(t)) { d.pause = /lang/i.test(t) ? 2.2 : /kurz/i.test(t) ? .8 : 1.2; return d; }
-  if (/flüster|wisper|hauch|tuschel/i.test(t)) { d.fx = 'f'; dazu(-4, .96, 0); } else if (/leise|gedämpft|murmel|schwach/i.test(t)) dazu(-5, .96, -.2); else if (/schrei|brüll|gellend/i.test(t)) dazu(4, 1.05, 1); else if (/laut|ruf|jubel/i.test(t)) dazu(3, 1.02, .7);
-  if (/langsam|zöger|zögernd|stock|stotter|bedächtig|nachdenk|müde|erschöpft|reflekt/i.test(t)) dazu(0, .87, 0); else if (/schnell|hastig|eilig|aufgeregt|hektisch|ungeduld|gehetzt|atemlos/i.test(t)) dazu(.5, 1.1, .4);
-  if (/wütend|wut|zornig|zisch|streng|schroff|barsch|entrüstet|empört|böse/i.test(t)) dazu(1.5, 1.04, -.3); if (/trauri|weiner|schluchz|tränen|bitter|betrübt/i.test(t)) dazu(-2, .92, .2); if (/ängst|angst|zitter|erschrock|panisch|flehen/i.test(t)) dazu(-1, 1.05, .7); if (/freud|fröhlich|begeister|glücklich|heiter|staun|verwunder|überrascht/i.test(t)) dazu(.5, 1.03, .6); if (/andächtig|ehrfürchtig|ruhig|sanft|liebevoll|ernst|feierlich|respekt/i.test(t)) dazu(-1, .94, -.1); if (/emotionslos|stumpf|monoton|desinteress|gelangweilt|verächt/i.test(t)) dazu(-.5, .98, -.4);
-  if (/(?:über|per|aus dem) Funk(?!gerät)|am (?:anderen Ende|Telefon)|durchs? (?:das )?Telefon|aus dem (?:Radio|Lautsprecher|Telefon)|Durchsage/i.test(t)) d.fx += 'r';
-  if (/lacht|lachend|kicher/i.test(t)) d.geste = '\uE001'; else if (/seufz|stöhn/i.test(t)) d.geste = '\uE002'; else if (/keuch|atmet|schnauf/i.test(t)) d.geste = '\uE003'; return d;
-}
-/* Der ganze Ablauf als Liste von Sprechstücken. wahl: je Rolle { id, art, hoehe, tempo, laut, stumm } */
-export function ablauf(st, wahl, e) {
-  const aus = [], regeln = leseAussprache(e.aussprache), pause = s => { const v = aus.at(-1); if (v) v.pause = Math.max(v.pause, s); }; let vorige = null, szene = -1; const rolle = new Map(st.rollen.map(r => [r.name, r]));
+/* Der ganze Ablauf als Liste von Sprechstücken. wahl: je Rolle { id | bau, hoehe, tempo, klang, stumm }, stimme(id) liefert die Stimme dazu */
+export function ablauf(st, wahl, e, stimme) {
+  const aus = [], regeln = leseAussprache(e.aussprache), pause = s => { const v = aus.at(-1); if (v) v.pause = Math.max(v.pause, s); }; let vorige = null, szene = -1; const rolle = new Map(st.rollen.map(r => [r.name, r])), wer = w => w.bau ? { art: 'bau', ...w.bau } : stimme(w.id);
+  const dazu = (z, nr, r, t, s, d, mehr, m = {}) => { const v = fuerMotor(s, d, mehr), fertig = sprechbar(t, e.sprache, regeln); if (!/[\p{L}\p{N}\uE001-\uE003]/u.test(fertig)) return; for (const x of stuecke(fertig, v.art === 'eigen' ? 170 : 230)) aus.push({ z: nr, s: z.s, r, text: x, v, pause: e.pauseSatz, ...m }); };
   /* „Alle“ und „Anna und Ben“ sprechen gemeinsam */
-  const chor = (r, s) => { const n = GRUPPE.test(r) ? st.rollen.filter(x => x.name !== r && !x.bild.erz && !x.echo && !GRUPPE.test(x.name) && x.szenen.includes(s)).sort((a, b) => b.sek - a.sek).slice(0, 4).map(x => x.name) : /\s(?:und|&|\+)\s|,/.test(r) ? r.split(/\s*,\s*|\s+(?:und|&|\+)\s+/).filter(x => rolle.has(x)) : [], w = n.map(x => wahl[x]).filter(x => x && (x.art || 'fertig') === 'fertig').map(x => ({ id: x.id, hoehe: x.hoehe || 0 })); return w.length > 1 ? w : null; };
+  const chor = (r, s) => { const n = GRUPPE.test(r) ? st.rollen.filter(x => x.name !== r && !x.bild.erz && !x.echo && !GRUPPE.test(x.name) && x.szenen.includes(s)).sort((a, b) => b.sek - a.sek).slice(0, 4).map(x => x.name) : /\s(?:und|&|\+)\s|,/.test(r) ? r.split(/\s*,\s*|\s+(?:und|&|\+)\s+/).filter(x => rolle.has(x)) : [], w = n.map(x => wahl[x]).filter(Boolean).map(x => fuerMotor(wer(x), {}, x)).filter(x => x.art === 'fertig').map(x => ({ id: x.stimme, hoehe: x.hoehe })); return w.length > 1 ? w : null; };
+  /* Ansagen übernimmt der erste Erzähler */
+  const ansager = st.ansagen && (st.rollen.find(r => r.bild.erz) || st.rollen[0]), sage = (z, nr, t) => { if (ansager && wahl[ansager.name]) { dazu(z, nr, null, t, wer(wahl[ansager.name]), { laut: -2 }, wahl[ansager.name]); pause(.8); vorige = null; } };
   st.zeilen.forEach((z, nr) => {
-    if (z.s !== szene) { if (szene >= 0) pause(2); szene = z.s; vorige = null; }
-    if (z.a !== 'rede') { pause({ still: z.p || 1.5, musik: 1.6, ton: 1, regie: .8 }[z.a] || 0); if (z.a !== 'auf' && z.a !== 'ab') vorige = null; return; }
+    if (z.s !== szene) { if (szene >= 0) pause(2); szene = z.s; vorige = null; if (st.szenen.length > 1) sage(z, nr, st.szenen[z.s].titel + '.'); }
+    if (z.a !== 'rede') { pause({ still: z.p || 1.5, musik: 1.6, ton: 1, regie: .8 }[z.a] || 0); if (z.a !== 'auf' && z.a !== 'ab') vorige = null; if (z.a === 'musik' || z.a === 'ton') sage(z, nr, (/^(?:Klavier|Musik|Lied|Orgel|Gitarre)/i.test(z.t) ? '' : z.a === 'musik' ? 'Musik: ' : 'Geräusch: ') + z.t + '.'); return; }
     const w = wahl[z.r]; if (!w) return; if (vorige) pause(vorige === z.r ? e.pauseAbsatz : e.pauseWechsel ?? .45); vorige = z.r;
-    let d = deute(''), geste = ''; const echo = !!rolle.get(z.r)?.echo, zusammen = chor(z.r, z.s), art = zusammen ? 'fertig' : w.art || 'fertig';
-    z.t.split(/([\[(][^\])]*[\])])/).forEach(t => {
-      if (/^[\[(]/.test(t)) { const n = deute(t); if (n.pause) { pause(n.pause); return; } geste = n.geste; if (n.laut || n.tempo !== 1 || n.hoehe || n.fx || !n.geste) d = n; return; }
-      const fertig = sprechbar((geste ? geste + ' ' : '') + t.trim(), e.sprache, regeln); if (!/[\p{L}\p{N}]/u.test(fertig)) return; geste = '';
-      for (const s of stuecke(fertig, art === 'eigen' ? 170 : 230)) aus.push({ z: nr, s: z.s, r: z.r, text: s, stimme: w.id, art, chor: zusammen || undefined, hoehe: rund((w.hoehe || 0) + d.hoehe), tempo: rund((w.tempo || 1) * d.tempo * e.tempo), laut: rund((w.laut || 0) + d.laut), fx: d.fx + (echo ? 'h' : ''), stumm: !!w.stumm, pause: e.pauseSatz });
-    });
+    const zusammen = chor(z.r, z.s), s = wer(w), echo = rolle.get(z.r)?.echo ? 'h' : '', { teile, vorweg } = abschnitte(z.t, true); pause(vorweg);
+    for (const t of teile) { dazu(z, nr, z.r, t.t, zusammen ? stimme('M1') : s, t.d, zusammen ? {} : { ...w, fx: echo }, { stumm: !!w.stumm, ...(zusammen ? { chor: zusammen } : {}) }); pause(t.pause); }
   });
-  if (aus.length) aus.at(-1).pause = 0; for (const s of aus) s.k = kennung(JSON.stringify([s.stimme, s.hoehe, s.tempo, s.laut, s.fx, s.chor || 0, s.text, e.qualitaet, s.art === 'eigen' ? e.ausdruck : 0])); return aus;
+  if (aus.length) aus.at(-1).pause = 0; for (const s of aus) s.k = kennung(JSON.stringify([s.v, s.chor || 0, s.text, e.qualitaet, e.tempo, e.sprache])); return aus;
 }
-const rund = x => Math.round(x * 100) / 100;
-export const dauerVon = s => Math.max(.6, s.text.length / 14.6) / s.tempo;
+export const dauerVon = (s, e = { tempo: 1 }) => Math.max(.6, s.text.length / 14.6) / s.v.tempo / e.tempo;
 /* 53-Bit-Kennung, reicht für ein paar tausend Stücke */
 export function kennung(s) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }

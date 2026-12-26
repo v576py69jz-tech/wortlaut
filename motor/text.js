@@ -1,6 +1,7 @@
 /* Macht aus geschriebenem Text sprechbaren Text: Zahlen, Datum, Uhrzeit, Geld, Einheiten,
    Abkürzungen und Bibelstellen werden ausgeschrieben. Danach wird in Rollen, Absätze und
    Sätze zerlegt. Läuft ohne Browser, damit es sich testen lässt (tests/text.test.js). */
+import { abschnitte } from './regie.js?v=20261226-141852';
 
 /* ---------- Zahlen ---------- */
 const EINER = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
@@ -278,13 +279,12 @@ export function rollen(text) {
   return { namen, teile };
 }
 
-/* ---------- Anweisungen im Text: [Pause 2], [lacht], (lacht) ---------- */
-const GEFUEHL = [[/[\[(]\s*(?:lacht|lachen|lachend|kichert)\s*[\])]/gi, '\uE001'], [/[\[(]\s*(?:seufzt|seufzen|seufzend)\s*[\])]/gi, '\uE002'], [/[\[(]\s*(?:atmet|atmen|atmet (?:tief )?(?:ein|durch|aus)|holt Luft)\s*[\])]/gi, '\uE003']];
+/* ---------- Anweisungen im Text: [Pause 2], [lacht], [leise], (flüsternd) ---------- */
 const TAG = { '\uE001': '<laugh>', '\uE002': '<sigh>', '\uE003': '<breath>' };
 export const mitGefuehl = t => t.replace(/[\uE001-\uE003]/g, c => ' ' + TAG[c] + ' ').replace(/ {2,}/g, ' ').trim();
 export const ohneGefuehl = t => t.replace(/\s*[\uE001-\uE003]\s*/g, ' ').replace(/ +([,.;:!?])/g, '$1').trim();
 
-/* Der ganze Plan: Text rein, Liste von Sprechstücken raus.
+/* Der ganze Plan: Text rein, Liste von Sprechstücken raus. Jedes trägt in d seinen Ausdruck (lauter, langsamer, geflüstert).
    wer(rolle) liefert { id, art: 'fertig' | 'eigen' }, e sind die Einstellungen. */
 export function plan(text, e, wer) {
   const r = e.rollenAus ? null : rollen(text), regeln = leseAussprache(e.aussprache), aus = [];
@@ -292,15 +292,12 @@ export function plan(text, e, wer) {
   const pause = s => { if (aus.length) aus[aus.length - 1].pause = Math.max(aus[aus.length - 1].pause, s); };
   for (const b of bloecke) {
     const stimme = wer(b.rolle); if (aus.length) pause(e.pauseAbsatz * (r ? .6 : 1));
-    let t = b.text; for (const [m, z] of GEFUEHL) t = t.replace(m, z);
-    if (r) t = t.replace(/\([^)\n]{1,80}\)/g, ' ');
-    for (const absatz of t.split(/\n\s*\n|\n/)) {
-      /* Pausen trennen das Stück, die Länge steht in Sekunden dahinter */
-      const bits = absatz.split(/[\[(]\s*Pause\s*(\d+(?:[.,]\d+)?)?\s*(?:s|Sek\.?|Sekunden?)?\s*[\])]/i);
-      for (let i = 0; i < bits.length; i += 2) {
-        const fertig = sprechbar(bits[i], e.sprache, regeln);
-        if (/[\p{L}\p{N}\uE001-\uE003]/u.test(fertig)) for (const s of stuecke(fertig, stimme.art === 'eigen' ? 170 : e.sprache === 'ja' || e.sprache === 'ko' ? 110 : 230)) aus.push({ rolle: b.rolle, stimme, text: s, pause: e.pauseSatz });
-        if (i + 1 < bits.length) pause(Math.min(20, bits[i + 1] ? Number(bits[i + 1].replace(',', '.')) : 1));
+    for (const absatz of b.text.split(/\n\s*\n|\n/)) {
+      const { teile, vorweg } = abschnitte(absatz, !!r); pause(vorweg);
+      for (const t of teile) {
+        const fertig = sprechbar(t.t, e.sprache, regeln);
+        if (/[\p{L}\p{N}\uE001-\uE003]/u.test(fertig)) for (const s of stuecke(fertig, stimme.art === 'eigen' ? 170 : e.sprache === 'ja' || e.sprache === 'ko' ? 110 : 230)) aus.push({ rolle: b.rolle, stimme, text: s, d: t.d, pause: e.pauseSatz });
+        pause(t.pause);
       }
       pause(e.pauseAbsatz);
     }
@@ -310,4 +307,4 @@ export function plan(text, e, wer) {
 }
 
 /* Grobe Sprechzeit in Sekunden, bevor es die echte gibt. 14,6 Zeichen je Sekunde bei normalem Tempo. */
-export function schaetze(p, tempo = 1) { return p.stuecke.reduce((s, x) => s + Math.max(.6, ohneGefuehl(x.text).length / 14.6) / tempo + x.pause, 0); }
+export function schaetze(p, tempo = 1) { return p.stuecke.reduce((s, x) => s + Math.max(.6, ohneGefuehl(x.text).length / 14.6) / tempo / (x.d?.tempo || 1) + x.pause, 0); }

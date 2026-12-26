@@ -1,11 +1,11 @@
 /* Eigene Stimmen. Modell: Pocket TTS (Kyutai, CC BY 4.0), deutsches Paket, als ONNX von KevinAHM.
    Klonen heißt hier: Die Aufnahme wird einmal in einen Stimmabdruck umgerechnet. Mit ihm
    spricht das Modell danach jeden Text, Bild für Bild zu je 80 Millisekunden. */
-import { holeGruppen } from './laden.js?v=20261226-141403';
-import { ohneGefuehl, saetze } from './text.js?v=20261226-141403';
-import { Woerter } from './woerter.js?v=20261226-141403';
-import { zuschneiden, pausenKuerzen } from './klang.js?v=20261226-141403';
-import { zufall } from './zufall.js?v=20261226-141403';
+import { holeGruppen } from './laden.js?v=20261226-141852';
+import { ohneGefuehl, saetze } from './text.js?v=20261226-141852';
+import { Woerter } from './woerter.js?v=20261226-141852';
+import { zuschneiden, pausenKuerzen } from './klang.js?v=20261226-141852';
+import { zufall } from './zufall.js?v=20261226-141852';
 
 const RATE = 24000, BILD = 1920, STUECKE = 44, ANLAUF = 'Hier kommt der nächste Satz.';
 const FELD = { float32: Float32Array, int64: BigInt64Array, bool: Uint8Array };
@@ -71,14 +71,14 @@ export class Eigen {
       /* Verschluckt, verhaspelt oder kein Ende gefunden: neu ansetzen, beim dritten Mal ohne Anlauf */
       for (let versuch = 0; versuch < 3; versuch++) {
         const mit = an.bilder && !kalt && versuch < 2 ? an : null; this.notiz.versuche++;
-        const r = await this.#teil(this.woerter.zerlege(mit ? vorn + ' ' + satz : satz), basis.zustand, { ...m, ausdruck: ausdruck * (versuch ? .75 : 1), an: mit }, a => melde((i + a) / teile.length), pruefeAbbruch); r.s = zuschneiden(r.pcm, RATE).length / RATE; r.gut = r.fertig && r.s > sek * .5; this.notiz.bericht += `${mit ? '' : 'k'}${r.fertig ? 'E' + r.ende : 'x'}/${r.bilder.length}:${r.s.toFixed(1)}/${sek.toFixed(1)} `;
+        const r = await this.#teil(this.woerter.zerlege(mit ? vorn + ' ' + satz : satz), basis.zustand, { ...m, ausdruck: ausdruck * (versuch ? .75 : 1), an: mit, sanft: probe.sanft || 0 }, a => melde((i + a) / teile.length), pruefeAbbruch); r.s = zuschneiden(r.pcm, RATE).length / RATE; r.gut = r.fertig && r.s > sek * .5; this.notiz.bericht += `${mit ? '' : 'k'}${r.fertig ? 'E' + r.ende : 'x'}/${r.bilder.length}:${r.s.toFixed(1)}/${sek.toFixed(1)} `;
         if (!best || r.gut || r.s > best.s && !best.gut) best = r; if (r.gut) break;
       }
       if (aus.length) aus.push(new Float32Array(Math.round(.16 * RATE))); aus.push(pausenKuerzen(best.pcm, RATE, .6));
     }
     const y = new Float32Array(aus.reduce((s, a) => s + a.length, 0)); let o = 0; for (const a of aus) { y.set(a, o); o += a.length; } return { pcm: y, rate: RATE };
   }
-  async #teil(nr, basis, { schritte, ausdruck, zufall, an, bilder: grenze, mindest, nachher = 3 }, melde, pruefeAbbruch) {
+  async #teil(nr, basis, { schritte, ausdruck, zufall, an, bilder: grenze, mindest, nachher = 3, sanft = 0 }, melde, pruefeAbbruch) {
     const L = this.bau.latent_dim, B = this.bau.conditioning_dim, nichts = this.T('float32', new Float32Array(0), [1, 0, B]);
     let emb = (await this.text.run({ [this.text.inputNames[0]]: this.T('int64', BigInt64Array.from(nr, BigInt), [1, nr.length]) }))[this.text.outputNames[0]]; if (emb.dims.length === 2) emb = this.T('float32', emb.data, [1, ...emb.dims]);
     /* Mit Anlauf: ein leeres Startbild und alle Bilder des Anlaufs bis auf das letzte vorgeben, das letzte ist die erste Eingabe */
@@ -94,7 +94,7 @@ export class Eigen {
       if (i % 3 === 0) { await pruefeAbbruch(); melde(Math.min(.98, i * 1.7 / grenze)); }
       const r = await this.denke(this.T('float32', vor, [1, 1, L]), nichts, zustand); zustand = r.zustand;
       if (ende < 0 && i >= mindest && r.ende > -4) ende = i; if (ende >= 0 && i >= ende + nachher) break;
-      let x = new Float32Array(L); for (let k = 0; k < L; k++) x[k] = std * zufall.normal();
+      let x = new Float32Array(L); const st = i < sanft ? std * .6 : std; for (let k = 0; k < L; k++) x[k] = st * zufall.normal();
       for (let s = 0; s < schritte; s++) { const f = (await this.fluss.run({ c: r.hinweis, s: this.T('float32', new Float32Array([s * dt]), [1, 1]), t: this.T('float32', new Float32Array([(s + 1) * dt]), [1, 1]), x: this.T('float32', x, [1, L]) }))[this.fluss.outputNames[0]].data, y = new Float32Array(L); for (let k = 0; k < L; k++) y[k] = x[k] + f[k] * dt; x = y; }
       offen.push(x); bilder.push(x); vor = x; if (offen.length >= 12) await klinge();
     }
