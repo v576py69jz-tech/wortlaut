@@ -2,7 +2,7 @@
    (github.com/fusor-rs/qwen3-tts-wasm, MIT). Er rechnet auf dem Prozessor, ohne Server.
    Qwen ahmt eine Stimme nach: Es bekommt 3 bis 20 Sekunden Ton als Vorbild und spricht damit jeden Text,
    Bild für Bild zu je 80 Millisekunden. */
-import { DATEIEN, hole, qOrdner, Q_WO, NetzFehler } from './laden.js?v=20261226-172737';
+import { DATEIEN, hole, qOrdner, Q_WO, NetzFehler } from './laden.js?v=20261226-172927';
 
 const RATE = 24000, BILD = 1920, SCHUB = 4 << 20;
 export const SPRACHEN = { de: 'german', en: 'english', fr: 'french', es: 'spanish', it: 'italian', pt: 'portuguese', ru: 'russian', ja: 'japanese', ko: 'korean', zh: 'chinese' };
@@ -63,11 +63,11 @@ export class Qwen {
   async sprich(text, { stimme, sprache = 'de', zufall }, melde, pruefeAbbruch) {
     const satz = fuerQwen(text), erwartet = Math.max(.8, satz.replace(/[^\p{L}\p{N}]/gu, '').length / 13), grenze = Math.ceil((erwartet * 2.4 + 2.5) * RATE / BILD); let bestes = null;
     for (let mal = 0; mal < 3; mal++) {
-      const keim = Math.floor(zufall() * 2 ** 31), stuecke = []; let bilder = 0, naehe = null;
+      const keim = Math.floor(zufall.u() * 2 ** 31), stuecke = []; let bilder = 0, naehe = null;
       try {
         this.rt.start(JSON.stringify({ text: satz, language: SPRACHEN[sprache] || 'german', reference_text: stimme.text || '', seed: keim, max_frames: Math.min(1200, grenze) }), stimme.pcm);
         for (;;) { await pruefeAbbruch(); const p = JSON.parse(this.rt.step()), x = this.rt.speech(); if (x.length) stuecke.push(x); bilder = p.frames; melde(Math.min(.98, bilder * BILD / RATE / erwartet)); if (p.done) { naehe = p.similarity; break; } }
-      } catch (e) { try { this.rt.cancel(); } catch {} if (e?.name === 'AbortError' || e?.name === 'Error' && !e.message || /Abbruch/.test(e?.constructor?.name)) throw e; throw Object.assign(new Error(sagt(e, this.kern)), { name: 'QwenFehler' }); }
+      } catch (e) { try { this.rt.cancel(); } catch {} if (e?.name === 'AbortError' || !e?.message) throw e; throw Object.assign(new Error(sagt(e, this.kern)), { name: 'QwenFehler' }); }
       const pcm = new Float32Array(stuecke.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of stuecke) { pcm.set(x, o); o += x.length; }
       /* Nicht zum Ende gefunden, viel zu kurz oder fremde Stimme: noch einmal mit anderem Zufall */
       const sek = pcm.length / RATE, schlecht = (bilder >= grenze ? 2 : 0) + (sek < erwartet * .35 ? 2 : 0) + (naehe != null && naehe < .55 && sek > 1.5 ? 1 : 0), erg = { pcm, rate: RATE, dauer: sek, naehe, schlecht, mal }; if (!bestes || schlecht < bestes.schlecht) bestes = erg; if (!schlecht) break;

@@ -1,7 +1,7 @@
 /* Die Stimmen: zehn fertige, dazu selbst gebaute und geklonte.
    Eine gebaute Stimme mischt zwei fertige („M1*M3@30“ heißt 70 % Jonas, 30 % David) und verschiebt Höhe, Tempo und Klang.
    beschreibe() macht aus Worten so eine Stimme. Läuft ohne Browser (tests/stueck.test.js). */
-import { mischeKette } from './klang.js?v=20261226-172737';
+import { mischeKette } from './klang.js?v=20261226-172927';
 /* Kürzel, Name, Klang, Hörprobe, Gruppe, Alter. Die ersten zehn sind die Grundstimmen, alle anderen sind daraus gebaut. */
 const LISTE = [
   ['M5', 'Anton', 'warm, erzählend', 'Es war einmal ein Haus am Rand der Stadt.', 'erzaehlen', 'mittel'],

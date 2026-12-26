@@ -1,7 +1,7 @@
 /* Macht Wortlaut offline nutzbar und setzt die Kopfzeilen, mit denen der Browser mehrere
    Rechenkerne freigibt (GitHub Pages kann sie nicht selbst senden).
    Die Seite kommt immer zuerst aus dem Netz, damit neue Fassungen sofort da sind. */
-const STAND = '20261226-172737', LAGER = 'wortlaut-seite-' + STAND;
+const STAND = '20261226-172927', LAGER = 'wortlaut-seite-' + STAND;
 const SEITE = ['./', 'app.js', 'stil.css', 'manifest.webmanifest', 'motor/arbeiter.js', 'motor/dokument.js', 'motor/eigen.js', 'motor/fertig.js', 'motor/klang.js', 'motor/laden.js', 'motor/mp3.js', 'motor/pult.js', 'motor/qwen.js', 'motor/regie.js', 'motor/stimmen.js', 'motor/stueck.js', 'motor/text.js', 'motor/untertitel.js', 'motor/woerter.js', 'motor/zip.js', 'motor/zufall.js', 'teile/aufnahmen.js', 'teile/ausgabe.js', 'teile/bandspieler.js', 'teile/blatt.js', 'teile/helfer.js', 'teile/kern.js', 'teile/klonen.js', 'teile/lager.js', 'teile/mikro.js', 'teile/motoren.js', 'teile/pult.js', 'teile/regiebuch.js', 'teile/schnitt.js', 'teile/sicherung.js', 'teile/spieler.js', 'teile/sprechen.js', 'teile/stimmseite.js', 'teile/stuecke.js', 'teile/vertoner.js', 'teile/welle.js', 'fremd/lame.min.js', 'fremd/ort/ort.wasm.min.mjs', 'fremd/ort/ort-wasm-simd-threaded.mjs', 'fremd/ort/ort-wasm-simd-threaded.wasm', 'fremd/qwen/compute.js', 'fremd/qwen/protocol.js', 'fremd/qwen/thread-host.js', 'fremd/pdf/pdf.min.mjs', 'fremd/pdf/pdf.worker.min.mjs', 'schrift/jost.woff2', 'schrift/inter.woff2', 'icons/icon.svg', 'icons/apple-touch-icon.png', 'icons/icon-512.png'];
 const mitStand = u => /^(app|motor|teile|stil)[\w/.]*\.(js|css)$/.test(u) ? u + '?v=' + STAND : u;
 const FEST = /\/fremd\/|\/schrift\//, FREMD = 'wortlaut-fremd-2';

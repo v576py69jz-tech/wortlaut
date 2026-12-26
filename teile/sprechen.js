@@ -1,17 +1,17 @@
 /* Seite „Sprechen“: Text schreiben, Stimmen verteilen, sprechen lassen */
-import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=20261226-172737';
-import { rollenVon, besetze, kennung, zusatz } from '../motor/stueck.js?v=20261226-172737';
-import { staerke, zusammen, ausStelle } from '../motor/regie.js?v=20261226-172737';
-import { fuerMotor, FERTIG } from '../motor/stimmen.js?v=20261226-172737';
-import * as lager from './lager.js?v=20261226-172737';
-import { Klang } from './spieler.js?v=20261226-172737';
-import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-172737';
-import { sicher, abbrechen, belegt, platzFuer, alsMp3, vorrang } from './motoren.js?v=20261226-172737';
-import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, abdruck, pruefeModelle, merkeTakt, halt, hoer, zeigeHoerer } from './kern.js?v=20261226-172737';
-import { stellenRegler, stimmungText } from './pult.js?v=20261226-172737';
-import { oeffneAusgabe } from './ausgabe.js?v=20261226-172737';
-import { RATE, $, el, komma, mb, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute, zahl, knopf, auswahl, haken } from './helfer.js?v=20261226-172737';
-import { SPRACHEN, vorlageVon } from './blatt.js?v=20261226-172737';
+import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=20261226-172927';
+import { rollenVon, besetze, kennung, zusatz } from '../motor/stueck.js?v=20261226-172927';
+import { staerke, zusammen, ausStelle } from '../motor/regie.js?v=20261226-172927';
+import { fuerMotor, FERTIG } from '../motor/stimmen.js?v=20261226-172927';
+import * as lager from './lager.js?v=20261226-172927';
+import { Klang } from './spieler.js?v=20261226-172927';
+import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-172927';
+import { sicher, abbrechen, belegt, platzFuer, alsMp3, vorrang } from './motoren.js?v=20261226-172927';
+import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, abdruck, pruefeModelle, merkeTakt, halt, hoer, zeigeHoerer } from './kern.js?v=20261226-172927';
+import { stellenRegler, stimmungText } from './pult.js?v=20261226-172927';
+import { oeffneAusgabe } from './ausgabe.js?v=20261226-172927';
+import { RATE, $, el, komma, mb, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute, zahl, knopf, auswahl, haken } from './helfer.js?v=20261226-172927';
+import { SPRACHEN, vorlageVon } from './blatt.js?v=20261226-172927';
 
 let p = null, e = null, besetzung = {}, lage = 'leer', stand = {}, haupt = null, lauf = null, vorrat = new Map(); const beiEnde = [];
 export const neueAufnahme = f => beiEnde.push(f);
