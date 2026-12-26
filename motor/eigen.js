@@ -1,10 +1,10 @@
 /* Eigene Stimmen. Modell: Pocket TTS (Kyutai, CC BY 4.0), deutsches Paket, als ONNX von KevinAHM.
    Klonen heißt hier: Die Aufnahme wird einmal in einen Stimmabdruck umgerechnet. Mit ihm
    spricht das Modell danach jeden Text, Bild für Bild zu je 80 Millisekunden. */
-import { holeGruppen } from './laden.js';
-import { ohneGefuehl, saetze } from './text.js';
-import { Woerter } from './woerter.js';
-import { zufall } from './zufall.js';
+import { holeGruppen } from './laden.js?v=20261226-135021';
+import { ohneGefuehl, saetze } from './text.js?v=20261226-135021';
+import { Woerter } from './woerter.js?v=20261226-135021';
+import { zufall } from './zufall.js?v=20261226-135021';
 
 const RATE = 24000, BILD = 1920, STUECKE = 44, ANLAUF = 'Hier kommt der nächste Satz.';
 const FELD = { float32: Float32Array, int64: BigInt64Array, bool: Uint8Array };
@@ -63,11 +63,11 @@ export class Eigen {
     wahl.sort((a, b) => a.bilder.length - b.bilder.length); return basis.anlauf = wahl.length ? { text, bilder: wahl[wahl.length >> 1].bilder } : { text, bilder: null };
   }
   async sprich(text, { stimme, schritte, ausdruck, zufall, kalt }, melde, pruefeAbbruch) {
-    const basis = await this.abdruck(stimme), vor = kalt ? null : await this.anlauf(stimme, () => {}, pruefeAbbruch), an = vor?.bilder ? vor : null, teile = this.haeppchen(text), aus = [];
+    const basis = await this.abdruck(stimme), vor = kalt ? null : await this.anlauf(stimme, () => {}, pruefeAbbruch), an = vor?.bilder ? vor : null, teile = this.haeppchen(text), aus = []; this.notiz = { anlauf: an ? an.bilder.length : 0, versuche: 0 };
     for (let i = 0; i < teile.length; i++) {
       let best = null; const nr = this.woerter.zerlege(an ? an.text + ' ' + teile[i] : teile[i]), erwartet = teile[i].length / 15;
       for (let versuch = 0; versuch < 3; versuch++) {
-        const r = await this.#teil(teile[i], nr, basis.zustand, { schritte, ausdruck: ausdruck * (versuch ? .75 : 1), zufall, an }, a => melde((i + a) / teile.length), pruefeAbbruch); if (!best || r.fertig && !best.fertig) best = r;
+        this.notiz.versuche++; const r = await this.#teil(teile[i], nr, basis.zustand, { schritte, ausdruck: ausdruck * (versuch ? .75 : 1), zufall, an }, a => melde((i + a) / teile.length), pruefeAbbruch); if (!best || r.fertig && !best.fertig) best = r;
         /* Ohne Ende oder viel zu kurz: verschluckt oder verhaspelt, neu ansetzen */
         if (r.fertig && r.pcm.length / RATE > erwartet * .45) { best = r; break; }
       }

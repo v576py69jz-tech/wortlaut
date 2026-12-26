@@ -1,10 +1,10 @@
 /* Rechnet im Hintergrund, damit die Oberfläche flüssig bleibt. Je Modell läuft ein eigener Arbeiter:
    Wird er beendet, ist auch sein Speicher wieder frei. */
 import * as ort from '../fremd/ort/ort.wasm.min.mjs';
-import { Fertig } from './fertig.js';
-import { Eigen } from './eigen.js';
-import { zufall } from './zufall.js';
-import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage } from './klang.js';
+import { Fertig } from './fertig.js?v=20261226-135021';
+import { Eigen } from './eigen.js?v=20261226-135021';
+import { zufall } from './zufall.js?v=20261226-135021';
+import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage } from './klang.js?v=20261226-135021';
 
 const frage = new URL(import.meta.url).searchParams, art = new URL(self.location.href).searchParams.get('motor') || frage.get('motor') || 'fertig', kerne = Number(new URL(self.location.href).searchParams.get('kerne')) || 1;
 ort.env.wasm.wasmPaths = new URL('../fremd/ort/', import.meta.url).href; ort.env.wasm.numThreads = self.crossOriginIsolated ? kerne : 1; ort.env.logLevel = 'error';
@@ -25,7 +25,7 @@ async function sprechen(m, l) {
     let { pcm, rate } = await motor.sprich(s.text, opt, a => sag({ art: 'schritt', nr: s.nr, anteil: a }), pruefe);
     if (art === 'eigen') pcm = tempo(pcm, rate, e.tempo);
     let x = angleichen(zuschneiden(umrechnen(pcm, rate, RATE), RATE), RATE); if (!x.length) x = stille(.1, RATE);
-    const y = zu16(x); sag({ art: 'teil', nr: s.nr, pcm: y }, [y.buffer]);
+    const y = zu16(x); sag({ art: 'teil', nr: s.nr, pcm: y, notiz: motor.notiz }, [y.buffer]);
   }
   sag({ art: 'fertig' });
 }

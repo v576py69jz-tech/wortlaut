@@ -15,13 +15,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="preload" href="schrift/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="schrift/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="stil.css?v=20261226-135021">
 <script>
 /* Alte Browser können die Sprachmodelle nicht rechnen. Das sagt die Seite, statt leer zu bleiben. */
 window.zuAlt = !(function () { try { new RegExp('(?<=a)b'); return typeof WebAssembly === 'object' && 'BigInt64Array' in window && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } })();
 addEventListener('DOMContentLoaded', function () { if (window.zuAlt) { document.getElementById('aussage').textContent = 'Browser zu alt'; document.getElementById('neben').textContent = 'Wortlaut braucht iOS oder iPadOS 16.4, Safari 16.4 oder einen aktuellen Chrome, Edge oder Firefox.'; document.getElementById('los').disabled = true; } });
 </script>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=20261226-135021"></script>
 </head>
 <body>
 <div id="app">
@@ -87,7 +87,7 @@ addEventListener('DOMContentLoaded', function () { if (window.zuAlt) { document.
     <div class="feld"><label for="aussprache">Aussprache</label><textarea id="aussprache" rows="2" spellcheck="false" autocapitalize="off" placeholder="Nguyen = Nujen"></textarea><p>Ein Wort pro Zeile, dahinter, wie es gesprochen wird.</p></div>
     <label class="haken"><input id="gleich" type="checkbox"><span>Gleicher Text klingt jedes Mal gleich</span></label>
     <div class="feld"><h3>Im Text schreiben</h3><p><b>[Pause 2]</b> macht zwei Sekunden Pause.<br><b>[lacht]</b>, <b>[seufzt]</b> und <b>[atmet]</b> gehen bei den fertigen Stimmen.<br><b>Anna: Hallo!</b> gibt der Zeile eine eigene Stimme.</p></div>
-    <div class="feld"><h3>Auf diesem Gerät</h3><p id="platz"></p><button type="button" id="modellweg" class="neben" hidden>Sprachmodelle löschen</button><p><span id="stand">Stand 26.12.2026, 13:43 Uhr</span>. <a href="LIZENZEN.md">Lizenzen</a></p></div>
+    <div class="feld"><h3>Auf diesem Gerät</h3><p id="platz"></p><button type="button" id="modellweg" class="neben" hidden>Sprachmodelle löschen</button><p><span id="stand">Stand 26.12.2026, 13:50 Uhr</span>. <a href="LIZENZEN.md">Lizenzen</a></p></div>
     <div class="blattfuss"><button type="button" id="zurueck" class="neben">Zurücksetzen</button><button class="wichtig" value="ok">Fertig</button></div>
   </form>
 </dialog>
