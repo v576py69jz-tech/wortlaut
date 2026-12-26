@@ -1,13 +1,13 @@
 /* Eigene Stimmen. Modell: Pocket TTS (Kyutai, CC BY 4.0), deutsches Paket, als ONNX von KevinAHM.
    Klonen heißt hier: Die Aufnahme wird einmal in einen Stimmabdruck umgerechnet. Mit ihm
    spricht das Modell danach jeden Text, Bild für Bild zu je 80 Millisekunden. */
-import { holeGruppen } from './laden.js?v=20261226-141852';
-import { ohneGefuehl, saetze } from './text.js?v=20261226-141852';
-import { Woerter } from './woerter.js?v=20261226-141852';
-import { zuschneiden, pausenKuerzen } from './klang.js?v=20261226-141852';
-import { zufall } from './zufall.js?v=20261226-141852';
+import { holeGruppen } from './laden.js?v=20261226-142440';
+import { ohneGefuehl, saetze } from './text.js?v=20261226-142440';
+import { Woerter } from './woerter.js?v=20261226-142440';
+import { zuschneiden, pausenKuerzen } from './klang.js?v=20261226-142440';
+import { zufall } from './zufall.js?v=20261226-142440';
 
-const RATE = 24000, BILD = 1920, STUECKE = 44, ANLAUF = 'Hier kommt der nächste Satz.';
+const RATE = 24000, BILD = 1920, STUECKE = 44, ANLAUF = 'Hier kommt der nächste Satz.', DANACH = ' Und dann geht es weiter.';
 const FELD = { float32: Float32Array, int64: BigInt64Array, bool: Uint8Array };
 /* Alte Zustände sofort freigeben, sonst sammeln sich je Sekunde Sprache hunderte Megabyte an */
 const weg = t => { try { const b = t?.data?.buffer; if (b?.byteLength > 65536) b.transfer ? b.transfer(0) : structuredClone(b, { transfer: [b] }); } catch {} };
@@ -60,8 +60,15 @@ export class Eigen {
      Nebenbei verrät der Satz, wie schnell die Stimme spricht. */
   async anlauf(stimme, melde = () => {}, pruefeAbbruch = async () => {}) {
     const basis = await this.abdruck(stimme); if (basis.anlauf) return basis.anlauf; if (stimme.anlauf) return basis.anlauf = stimme.anlauf;
-    const text = this.richte(ANLAUF), nr = this.woerter.zerlege(text), wahl = [], rng = zufall(4711);
-    for (let i = 0; i < 5 && wahl.length < 3; i++) { const r = await this.#teil(nr, basis.zustand, { schritte: 1, ausdruck: .3, zufall: rng, bilder: 58, mindest: 9 }, melde, pruefeAbbruch), s = zuschneiden(r.pcm, RATE).length / RATE; if (r.fertig && s > .9 && s < 4) wahl.push({ bilder: r.bilder.slice(0, r.ende + 1), s }); }
+    /* Erzeugt werden zwei Sätze, behalten wird nur der erste samt der Pause danach. So klingt die Vorgabe nicht nach Schluss,
+       und das Modell spricht von allein weiter. */
+    const text = this.richte(ANLAUF), wahl = [], rng = zufall(4711);
+    for (let i = 0; i < 6 && wahl.length < 3; i++) {
+      const r = await this.#teil(this.woerter.zerlege(text + DANACH), basis.zustand, { schritte: 1, ausdruck: .3, zufall: rng, bilder: 90, mindest: 20 }, melde, pruefeAbbruch), n = Math.floor(r.pcm.length / BILD), e = new Float32Array(n); let max = 0;
+      for (let k = 0; k < n; k++) { let s = 0; for (let j = k * BILD; j < (k + 1) * BILD; j++) s += r.pcm[j] ** 2; e[k] = Math.sqrt(s / BILD); if (e[k] > max) max = e[k]; }
+      const da = k => e[k] > max * .06; let v = 0; while (v < n && !da(v)) v++; let best = null; for (let k = v + 11; k < Math.min(n - 6, v + 48); k++) { if (da(k)) continue; let b = k; while (b < n && !da(b)) b++; if (b < n - 5 && (!best || b - k > best[1] - best[0])) best = [k, b]; k = b; }
+      if (best && best[1] - best[0] >= 2 && best[1] - best[0] < 14) wahl.push({ bilder: r.bilder.slice(0, best[0] + Math.min(3, best[1] - best[0] - 1)), s: (best[0] - v) * BILD / RATE });
+    }
     wahl.sort((a, b) => a.s - b.s); const w = wahl[wahl.length >> 1]; return basis.anlauf = { text, bilder: w?.bilder || null, tempo: Math.max(9, Math.min(19, w ? text.length / w.s : 14)) };
   }
   async sprich(text, { stimme, schritte, ausdruck, zufall, kalt, probe = {} }, melde, pruefeAbbruch) {

@@ -155,6 +155,13 @@ export function vorlage(x, rate, hoechstens = 22) {
   const r = Math.min(Math.round(.02 * rate), y.length); for (let i = 0; i < r; i++) aus[y.length - 1 - i] *= i / r;
   return aus;
 }
+/* Lange Aufnahme: die Stelle, an der am dichtesten und gleichmäßigsten gesprochen wird. Gibt Anfang und Ende in Sekunden. */
+export function besteStelle(x, rate, sek = 24) {
+  const ganz = x.length / rate; if (ganz <= sek + 4) return [0, ganz]; const { f, n, e } = rahmen(x, rate), db = Array.from(e, v => 20 * Math.log10(v + 1e-6)), sort = [...db].sort((a, b) => a - b), laut = sort[Math.floor(n * .9)], boden = sort[Math.floor(n * .08)], grenze = Math.max(boden + (laut - boden) * .4, laut - 25), w = Math.round(sek * rate / f), schritt = Math.round(.5 * rate / f); let best = 0, punkte = -Infinity;
+  const spricht = new Float64Array(n + 1), summe = new Float64Array(n + 1), quad = new Float64Array(n + 1), still = new Float64Array(n + 1); for (let i = 0; i < n; i++) { const s = db[i] > grenze; spricht[i + 1] = spricht[i] + s; summe[i + 1] = summe[i] + (s ? db[i] : 0); quad[i + 1] = quad[i] + (s ? db[i] ** 2 : 0); still[i + 1] = still[i] + (s ? 0 : db[i]); }
+  for (let i = 0; i + w <= n; i += schritt) { const s = spricht[i + w] - spricht[i], m = s ? (summe[i + w] - summe[i]) / s : 0, streu = s ? Math.sqrt(Math.max(0, (quad[i + w] - quad[i]) / s - m * m)) : 9, ruhe = w - s, r = ruhe > 5 ? (still[i + w] - still[i]) / ruhe : m - 20, p = Math.min(.85, s / w) * 40 + (m - r) * .5 - streu * .8 + Math.min(0, m - laut + 8) - (s / w > .97 ? 8 : 0); if (p > punkte) { punkte = p; best = i; } }
+  return [best * f / rate, Math.min(ganz, (best + w) * f / rate)];
+}
 /* Die letzte richtige Pause (ab 0,16 s) vor der Grenze, sonst die leiseste Stelle im letzten Viertel */
 function schlussPause(x, rate, sek) {
   const { f, e, max } = rahmen(x, rate), bis = Math.min(e.length, Math.floor(sek * rate / f)), t = Math.max(max * .04, 3e-4); let leise = 0;

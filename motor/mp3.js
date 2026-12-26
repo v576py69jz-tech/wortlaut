@@ -1,4 +1,4 @@
-/* Macht aus der Aufnahme eine MP3 (160 kbit/s, mono) und schreibt hinein, dass die Stimme künstlich ist.
+/* Macht aus der Aufnahme eine MP3 (192 kbit/s, mono) und schreibt hinein, dass die Stimme künstlich ist.
    Für lange Stücke entstehen einzelne Teile ohne Kopf (128 kbit/s). Jedes MP3-Bild steht für sich,
    deshalb lassen sie sich später einfach aneinanderhängen, ohne neu zu rechnen. */
 importScripts('../fremd/lame.min.js');
@@ -20,6 +20,6 @@ onmessage = ({ data: { id, x, rate, titel, teil, leer, kopf } }) => {
     if (kopf) { postMessage({ id, blob: schild(kopf) }); return; }
     if (leer) { const b = bilder(verbinde(presse(new Int16Array(N * 40), rate, 128))).slice(12, 32), y = verbinde(b); postMessage({ id, blob: { b: y, n: b.length } }, [y.buffer]); return; }
     if (teil) { const b = bilder(verbinde(presse(x, rate, 128))), y = verbinde(b); postMessage({ id, blob: { b: y, n: b.length } }, [y.buffer]); return; }
-    postMessage({ id, blob: new Blob([schild(titel || 'Wortlaut'), ...presse(x, rate, 160)], { type: 'audio/mpeg' }) });
+    postMessage({ id, blob: new Blob([schild(titel || 'Wortlaut'), ...presse(x, rate, 192)], { type: 'audio/mpeg' }) });
   } catch (f) { postMessage({ id, fehler: String(f) }); }
 };

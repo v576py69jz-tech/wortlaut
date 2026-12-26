@@ -1,9 +1,9 @@
 /* Macht aus den Absätzen eines Dokuments ein Stück: Szenen, Reden, Regie, Geräusche und Rollen.
    Leitet je Rolle ein Stimmbild ab (wer spricht, wie alt, in welchem Ton) und besetzt sie passend.
    Läuft ohne Browser (tests/stueck.test.js). */
-import { saetze, sprechbar, stuecke, leseAussprache } from './text.js?v=20261226-141852';
-import { FERTIG, fuerMotor } from './stimmen.js?v=20261226-141852';
-import { abschnitte } from './regie.js?v=20261226-141852';
+import { saetze, sprechbar, stuecke, leseAussprache } from './text.js?v=20261226-142440';
+import { FERTIG, fuerMotor } from './stimmen.js?v=20261226-142440';
+import { abschnitte } from './regie.js?v=20261226-142440';
 
 /* ---------- Wörterlisten ---------- */
 const menge = s => new Set(s.toLowerCase().split(/[\s|]+/));
@@ -143,6 +143,11 @@ export function besetze(rollen) {
   for (const r of reihe) if (r.echo && r.wie) aus[r.name] = { ...(aus[r.wie] || { id: 'M1', hoehe: 0 }) };
   return aus;
 }
+/* Die Stimmen, die am besten zu einer Rolle passen */
+export function vorschlaege(r, n = 5) {
+  const b = r.bild, ton = b.toene.join(' '), figur = !b.erz && FIGUR.find(([x]) => x.test(r.name))?.[1];
+  return FERTIG.map((s, i) => ({ s, p: (s.id === figur ? -80 : s.gruppe === 'figuren' ? 200 : 0) + (b.g === '?' || s.g === b.g ? 0 : 100) + (s.alter === b.alter ? 0 : s.alter === 'kind' || b.alter === 'kind' ? 60 : 4) + (b.erz ? s.gruppe === 'erzaehlen' ? 0 : 7 : s.gruppe === 'erzaehlen' ? 3 : 0) + (NEIGUNG[s.id]?.test(ton) ? -1.6 : 0) + i * .04 })).sort((x, y) => x.p - y.p).slice(0, n).map(x => x.s);
+}
 /* Farben: Erzähler ruhig, die Hauptrollen klar verschieden, kleine Rollen gedämpft */
 const BUNT = ['#D0AB63', '#D97B66', '#7FB3D5', '#8FBF7F', '#C58BC4', '#E3A7A0', '#5FB7AE', '#B7A3E0', '#E0C24F', '#C96F8E', '#A3C6E8', '#B98B5E', '#6E9FD0', '#CFE08A', '#E08F4F', '#9AD0C0'], RUHIG = ['#DDE7E4', '#B9CBC8', '#94ACA8', '#CBD5C9'], KLEIN = ['#A79C82', '#A88A84', '#8A9FAE', '#94A38C', '#A18FA3', '#B3A09D', '#7F9F9B', '#9D96B0', '#AFA57A', '#A27F8C'];
 export function faerbe(rollen) { const f = {}; let e = 0, b = 0, k = 0; for (const r of [...rollen].sort((x, y) => y.sek - x.sek)) { if (r.echo && r.wie) continue; f[r.name] = r.bild.erz ? RUHIG[e++ % RUHIG.length] : b < BUNT.length ? BUNT[b++] : KLEIN[k++ % KLEIN.length]; } for (const r of rollen) if (r.echo && r.wie) f[r.name] = f[r.wie] || BUNT[0]; return f; }
@@ -160,7 +165,7 @@ export function ablauf(st, wahl, e, stimme) {
     if (z.a !== 'rede') { pause({ still: z.p || 1.5, musik: 1.6, ton: 1, regie: .8 }[z.a] || 0); if (z.a !== 'auf' && z.a !== 'ab') vorige = null; if (z.a === 'musik' || z.a === 'ton') sage(z, nr, (/^(?:Klavier|Musik|Lied|Orgel|Gitarre)/i.test(z.t) ? '' : z.a === 'musik' ? 'Musik: ' : 'Geräusch: ') + z.t + '.'); return; }
     const w = wahl[z.r]; if (!w) return; if (vorige) pause(vorige === z.r ? e.pauseAbsatz : e.pauseWechsel ?? .45); vorige = z.r;
     const zusammen = chor(z.r, z.s), s = wer(w), echo = rolle.get(z.r)?.echo ? 'h' : '', { teile, vorweg } = abschnitte(z.t, true); pause(vorweg);
-    for (const t of teile) { dazu(z, nr, z.r, t.t, zusammen ? stimme('M1') : s, t.d, zusammen ? {} : { ...w, fx: echo }, { stumm: !!w.stumm, ...(zusammen ? { chor: zusammen } : {}) }); pause(t.pause); }
+    for (const t of teile) { dazu(z, nr, z.r, t.t, zusammen ? stimme('M1') : s, t.d, zusammen ? {} : { ...w, fx: (w.fx || '') + echo }, { stumm: !!w.stumm, ...(zusammen ? { chor: zusammen } : {}) }); pause(t.pause); }
   });
   if (aus.length) aus.at(-1).pause = 0; for (const s of aus) s.k = kennung(JSON.stringify([s.v, s.chor || 0, s.text, e.qualitaet, e.tempo, e.sprache])); return aus;
 }

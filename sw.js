@@ -1,7 +1,7 @@
 /* Macht Wortlaut offline nutzbar und setzt die Kopfzeilen, mit denen der Browser mehrere
    Rechenkerne freigibt (GitHub Pages kann sie nicht selbst senden).
    Die Seite kommt immer zuerst aus dem Netz, damit neue Fassungen sofort da sind. */
-const STAND = '20261226-141852', LAGER = 'wortlaut-seite-' + STAND;
+const STAND = '20261226-142440', LAGER = 'wortlaut-seite-' + STAND;
 const SEITE = ['./', 'app.js', 'stil.css', 'manifest.webmanifest', 'motor/arbeiter.js', 'motor/eigen.js', 'motor/fertig.js', 'motor/klang.js', 'motor/laden.js', 'motor/mp3.js', 'motor/text.js', 'motor/woerter.js', 'motor/zufall.js', 'teile/lager.js', 'teile/mikro.js', 'teile/motoren.js', 'teile/spieler.js', 'fremd/lame.min.js', 'fremd/ort/ort.wasm.min.mjs', 'fremd/ort/ort-wasm-simd-threaded.mjs', 'schrift/jost.woff2', 'schrift/inter.woff2', 'icons/icon.svg', 'icons/apple-touch-icon.png'];
 const mitStand = u => /^(app|motor|teile|stil)[\w/.]*\.(js|css)$/.test(u) ? u + '?v=' + STAND : u;
 const FEST = /\/fremd\/|\/schrift\//, FREMD = 'wortlaut-fremd-2';
