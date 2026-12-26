@@ -91,8 +91,8 @@ gleich(stuecke(lang, 90).every(s => s.length <= 115) && stuecke(lang, 90).join('
 const ohneKomma = 'wort '.repeat(90).trim(); gleich(stuecke(ohneKomma, 170).join(' ') === ohneKomma && stuecke(ohneKomma, 170).every(s => s.length <= 212), true, 'Teilen ohne Komma');
 
 /* Rollen */
-const skript = 'Erzähler: Es war Nacht.\nElka (leise): Wer ist da?\nIch höre dich.\n\nAhmuri: Ich bin es. (tritt vor)\nElka: Komm herein!';
-gleich(rollen(skript).namen, ['Erzähler', 'Elka', 'Ahmuri'], 'Rollen');
+const skript = 'Erzähler: Es war Nacht.\nMira (leise): Wer ist da?\nIch höre dich.\n\nAhmuri: Ich bin es. (tritt vor)\nMira: Komm herein!';
+gleich(rollen(skript).namen, ['Erzähler', 'Mira', 'Ahmuri'], 'Rollen');
 gleich(rollen(skript).teile.length, 4, 'Rollenteile');
 gleich(rollen('Zutaten: Mehl, Eier\nHinweis: Gut rühren'), null, 'Keine Rollen');
 gleich(rollen('Er sagte: Komm her!\nDann ging er.'), null, 'Einmal Doppelpunkt ist keine Rolle');
@@ -100,7 +100,7 @@ gleich(rollen('Um 18:30 Uhr geht es los.\nUm 19:00 Uhr ist Pause.'), null, 'Uhrz
 
 const e = { sprache: 'de', pauseSatz: .3, pauseAbsatz: .8, aussprache: '' }, wer = r => ({ id: r || 'F1', art: 'fertig' });
 const p = plan(skript, e, wer);
-gleich(p.stuecke.map(s => s.rolle + '|' + s.text), ['Erzähler|Es war Nacht.', 'Elka|Wer ist da?', 'Elka|Ich höre dich.', 'Ahmuri|Ich bin es.', 'Elka|Komm herein!'], 'Plan');
+gleich(p.stuecke.map(s => s.rolle + '|' + s.text), ['Erzähler|Es war Nacht.', 'Mira|Wer ist da?', 'Mira|Ich höre dich.', 'Ahmuri|Ich bin es.', 'Mira|Komm herein!'], 'Plan');
 const q = plan('Hallo. [Pause 2] Da bin ich. [lacht] Schön!\n\nNeuer Absatz.', e, wer);
 gleich(q.stuecke.map(s => [mitGefuehl(s.text), s.pause]), [['Hallo.', 2], ['Da bin ich. <laugh> Schön!', .8], ['Neuer Absatz.', 0]], 'Pause und Lachen');
 gleich(plan('   \n ', e, wer).stuecke, [], 'Leerer Text'); gleich(plan('...!?', e, wer).stuecke, [], 'Nur Zeichen');
