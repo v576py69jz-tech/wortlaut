@@ -1,13 +1,13 @@
 /* Gemeinsamer Stand der Oberfläche: Einstellungen, Stimmen, Abspieler. Jede Seite greift hierauf zu. */
-import { FERTIG, QWEN_SPRACHEN, fuerMotor, sprache, stelleModell, istQwen } from '../motor/stimmen.js?v=p214241';
-import { mischeKette } from '../motor/klang.js?v=p214241';
-import { kennung } from '../motor/stueck.js?v=p214241';
-import { sprechbar, leseAussprache } from '../motor/text.js?v=p214241';
-import * as lager from './lager.js?v=p214241';
-import { Klang, Spieler } from './spieler.js?v=p214241';
-import { vorrang, belegt, abbrechen } from './motoren.js?v=p214241';
-import { kern, pruefeModelle, zuLaden, sprecheMit } from './vorbild.js?v=p214241';
-import { RATE, gross, melde, frage, wach, deute } from './helfer.js?v=p214241';
+import { FERTIG, QWEN_SPRACHEN, fuerMotor, sprache, stelleModell, istQwen } from '../motor/stimmen.js?v=p214925';
+import { mischeKette } from '../motor/klang.js?v=p214925';
+import { kennung } from '../motor/stueck.js?v=p214925';
+import { sprechbar, leseAussprache } from '../motor/text.js?v=p214925';
+import * as lager from './lager.js?v=p214925';
+import { Klang, Spieler } from './spieler.js?v=p214925';
+import { vorrang, belegt, abbrechen } from './motoren.js?v=p214925';
+import { kern, pruefeModelle, zuLaden, sprecheMit } from './vorbild.js?v=p214925';
+import { RATE, gross, melde, frage, wach, deute } from './helfer.js?v=p214925';
 
 export const z = lager.merke(), spieler = new Spieler(); export { kern, pruefeModelle, zuLaden, sprecheMit }; stelleModell(z.modell);
 export const merken = () => lager.sichere(z);

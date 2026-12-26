@@ -1,11 +1,11 @@
 /* Rechnet im Hintergrund, damit die Oberfläche flüssig bleibt. Je Modell läuft ein eigener Arbeiter:
    Wird er beendet, ist auch sein Speicher wieder frei. */
 import * as ort from '../../fremd/ort/ort.wasm.min.mjs';
-import { Fertig } from './fertig.js?v=p214241';
-import { Eigen } from './eigen.js?v=p214241';
-import { Qwen } from './qwen.js?v=p214241';
-import { zufall } from './zufall.js?v=p214241';
-import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, grundton, hoeheRate, hall, funk, fluestern, mische, faerbung, blech, formeKette, raum } from './klang.js?v=p214241';
+import { Fertig } from './fertig.js?v=p214925';
+import { Eigen } from './eigen.js?v=p214925';
+import { Qwen } from './qwen.js?v=p214925';
+import { zufall } from './zufall.js?v=p214925';
+import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, grundton, hoeheRate, hall, funk, fluestern, mische, faerbung, blech, formeKette, raum } from './klang.js?v=p214925';
 
 const frage = new URL(import.meta.url).searchParams, art = new URL(self.location.href).searchParams.get('motor') || frage.get('motor') || 'fertig', kerne = Number(new URL(self.location.href).searchParams.get('kerne')) || 1, sparsam = new URL(self.location.href).searchParams.has('sparsam');
 ort.env.wasm.wasmPaths = new URL('../../fremd/ort/', import.meta.url).href; ort.env.wasm.numThreads = self.crossOriginIsolated ? kerne : 1; ort.env.logLevel = 'error';
@@ -50,7 +50,7 @@ async function klonen(m, l) {
 }
 onmessage = async ({ data: m }) => {
   if (m.tun === 'abbrechen') { if (lauf?.id === m.id) { lauf.aus = true; lauf.ab.abort(); } return; }
-  if (m.tun === 'info') { postMessage({ id: m.id, art: 'info', isoliert: self.crossOriginIsolated, kerne: motor.faeden || ort.env.wasm.numThreads, bau: motor.bau, speicher: motor.speicher || 0, reihen: motor.reihen }); return; }
+  if (m.tun === 'info') { postMessage({ id: m.id, art: 'info', isoliert: self.crossOriginIsolated, kerne: motor.faeden || ort.env.wasm.numThreads, bau: motor.bau, speicher: motor.speicher || 0, reihen: motor.reihen, verlauf: motor.verlauf?.join(', ') }); return; }
   const l = lauf = { id: m.id, aus: false, ab: new AbortController() };
   try { await (m.tun === 'klonen' ? klonen(m, l) : sprechen(m, l)); }
   catch (e) { if (l.aus || e instanceof Abbruch || e?.name === 'AbortError') postMessage({ id: m.id, art: 'abgebrochen' }); else { console.error(e); postMessage({ id: m.id, art: 'fehler', name: e?.name || 'Error', text: String(e?.message || e), status: e?.status }); } }

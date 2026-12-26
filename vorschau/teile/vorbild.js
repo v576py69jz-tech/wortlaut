@@ -1,13 +1,13 @@
 /* Sorgt dafür, dass der Motor alles über eine Stimme weiß, bevor er mit ihr spricht.
    Qwen ahmt nach und braucht je Stimme ein kurzes Vorbild. Bei geklonten Stimmen ist das die Aufnahme selbst.
    Bei fertigen und gebauten entsteht es einmal aus kurzen Stellen gemeinfreier Hörbücher und bleibt danach im Browser liegen. */
-import { FERTIG, VORBILD, vorbildPlan, fuerMotor } from '../motor/stimmen.js?v=p214241';
-import { QUELLEN, quellLink, abRahmen, rezept } from '../motor/quellen.js?v=p214241';
-import { umrechnen, zuFloat, zu16, zuschneiden, angleichen, versetze } from '../motor/klang.js?v=p214241';
-import { PAKETE, fehlt, groesse, qFehlt } from '../motor/laden.js?v=p214241';
-import * as lager from './lager.js?v=p214241';
-import { sicher, auftrag, platzFuer, qwenPaket, geladen, belegt } from './motoren.js?v=p214241';
-import { melde as meldeText } from './helfer.js?v=p214241';
+import { FERTIG, VORBILD, vorbildPlan, fuerMotor } from '../motor/stimmen.js?v=p214925';
+import { QUELLEN, quellLink, abRahmen, rezept } from '../motor/quellen.js?v=p214925';
+import { umrechnen, zuFloat, zu16, zuschneiden, angleichen, versetze } from '../motor/klang.js?v=p214925';
+import { PAKETE, fehlt, groesse, qFehlt } from '../motor/laden.js?v=p214925';
+import * as lager from './lager.js?v=p214925';
+import { sicher, auftrag, platzFuer, qwenPaket, geladen, belegt } from './motoren.js?v=p214925';
+import { melde as meldeText } from './helfer.js?v=p214925';
 
 export const VORBILDTEXT = 'Guten Tag. Ich lese dir jetzt etwas vor, ganz ruhig und deutlich. Manche Geschichten sind kurz, andere brauchen etwas mehr Zeit.';
 export const kern = { eigene: [], fehlend: { fertig: 0, eigen: 0, klonen: 0, qwen: 0 }, quelle: null, rechnet: null, band: null, sag: null };
@@ -72,7 +72,7 @@ let gesagt = false;
 export async function sprecheMit(art, stuecke, e, melde, still, auch) {
   const ganz = zuLaden(stuecke.map(s => ({ art, stimme: s.stimme }))); let vorher = 0, jetzt = 0, schluss = false; const zaehle = d => { if (d.art !== 'laden') return d; jetzt = d.alles; const alles = Math.max(ganz, vorher + d.alles); return { ...d, da: schluss && d.da >= d.alles ? alles : vorher + d.da, alles }; };
   if (ganz > 1e8) try { await navigator.storage?.persist?.(); } catch {}
-  if (art === 'qwen') { laeuft++; stand = ''; steht('beim Vorbereiten der Stimme'); } const wo = d => { if (art === 'qwen') { if (d.art === 'laden') steht(d.alles ? `beim Herunterladen von Qwen (${Math.floor(d.da / d.alles * 20) * 5} %)` : 'beim Laden von Qwen'); else if (d.art === 'bereit' || d.art === 'schritt') steht('beim Sprechen'); } return d; }; try {
+  if (art === 'qwen') { laeuft++; stand = ''; steht('beim Vorbereiten der Stimme'); } const wo = d => { if (art === 'qwen') { if (d.art === 'laden') steht(d.alles ? `beim Herunterladen von Qwen (${Math.floor(d.da / d.alles * 20) * 5}\u202f%)` : 'beim Laden von Qwen'); else if (d.art === 'bereit' || d.art === 'schritt') steht('beim Sprechen'); } return d; }; try {
     const stimmen = await besorge(art, [...new Set(stuecke.map(s => s.stimme))], d => { if (d.art === 'laden' || d.art === 'vorbild') melde(zaehle(d)); }, still, auch); vorher = jetzt; schluss = true; platzFuer(art); const r = await sicher(art, { tun: 'sprechen', stuecke, stimmen, e }, d => melde(zaehle(wo(d))), undefined, still); if (art === 'qwen') holeVorrat();
     if (art === 'qwen' && ganz > 5e8 && !gesagt && await qFehlt() > 2e6) { gesagt = true; meldeText('Auf diesem Gerät ist zu wenig Platz, um Qwen zu behalten. Beim nächsten Mal lädt es deshalb wieder. Mit etwa 2 GB freiem Speicher passiert das nicht.'); } return r;
   } finally { if (art === 'qwen') { laeuft--; marke(); } }

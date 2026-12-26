@@ -2,7 +2,7 @@
    (github.com/fusor-rs/qwen3-tts-wasm, MIT). Er rechnet auf dem Prozessor, ohne Server.
    Qwen ahmt eine Stimme nach: Es bekommt 3 bis 20 Sekunden Ton als Vorbild und spricht damit jeden Text,
    Bild für Bild zu je 80 Millisekunden. */
-import { DATEIEN, RELAXED, hole, qOrdner, Q_WO, NetzFehler } from './laden.js?v=p214241';
+import { DATEIEN, RELAXED, hole, qOrdner, Q_WO, NetzFehler } from './laden.js?v=p214925';
 
 const RATE = 24000, BILD = 1920, SCHUB = 4 << 20, HAPPEN = 8 << 20;
 /* Der Rechenkern hält von Haus aus Platz für 164 Sekunden am Stück frei, das sind 470 MB. Wortlaut spricht Satz für Satz,
@@ -16,14 +16,16 @@ const art = e => { try { return JSON.parse(String(e?.message ?? e)).kind; } catc
 export class Qwen {
   /* sparsam: iPhone und iPad, dort darf eine Seite nur wenig Speicher belegen. voll: unveränderter Rechenkern, nur zum Vergleichen */
   constructor(kerne, sparsam, voll) { this.kerne = kerne; this.sparsam = sparsam; this.voll = voll; }
+  #miss(was) { this.verlauf.push(was + ' ' + Math.round(this.speicher / 1e6)); }
   get speicher() { return this.raum?.buffer.byteLength || 0; }
   async lade(melde, signal) {
-    if (this.bereit) return; const plan = await hole(DATEIEN.qPlan, undefined, signal), text = new TextDecoder().decode(plan); await this.#start(text, signal); await this.#gewichte(JSON.parse(text), melde, signal); this.bereit = true;
+    if (this.bereit) return; const plan = await hole(DATEIEN.qPlan, undefined, signal), text = new TextDecoder().decode(plan); this.verlauf = []; await this.#start(text, signal); this.#miss('Rahmen'); await this.#gewichte(JSON.parse(text), melde, signal); this.#miss('Gewichte'); this.bereit = true;
   }
   /* Den passenden Rechenkern starten: mit mehreren Kernen, wenn der Browser sie freigibt, sonst mit einem */
   async #start(plan, signal) {
     if (this.kern) { this.rt = new this.kern.Runtime(plan); return; } let letzter;
-    for (const mehrere of this.kerne > 1 ? [true, false] : [false]) {
+    /* Auf iPhone und iPad nicht auf einen Kern ausweichen, der bräuchte beim Laden doppelt so viel */
+    for (const mehrere of this.kerne > 1 ? this.sparsam ? [true] : [true, false] : [false]) {
       /* Reicht der Platz nicht für die volle Reservierung (iPhone, iPad), wird eine kleinere versucht */
       const name = (mehrere ? 'web-threaded' : 'web-single') + RELAXED, code = new TextDecoder().decode(await hole(DATEIEN[mehrere ? 'qMehrere' : 'qEiner'], undefined, signal)).replace(/from\s*['"]\.\/snippets\/[^'"]+['"]/, `from '${new URL('../../fremd/qwen/thread-host.js', import.meta.url).href}'`), roh = await hole(DATEIEN[name], undefined, signal), reihen = this.voll ? VOLL : verkleinere(roh, name), modul = await WebAssembly.compile(roh);
       for (const seiten of mehrere ? [65536, 40960, 32768, 26624] : [0]) {
