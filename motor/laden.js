@@ -100,7 +100,9 @@ export async function hole(dt, melde = () => {}, signal) {
    die erste, die sich laden lässt, gewinnt: [[['form','gewichte'],['formGross']], [['dauer'],['dauerGross']]] */
 export async function holeGruppen(gruppen, melde, signal) {
   const stand = {}, soll = {}, aus = {}; for (const g of gruppen) for (const n of g[0]) soll[n] = DATEIEN[n].bytes;
-  const sag = () => melde(Object.keys(soll).reduce((s, n) => s + Math.min(stand[n] || 0, soll[n]), 0), Object.values(soll).reduce((a, b) => a + b, 0));
+  /* Gezählt wird nur, was wirklich aus dem Netz kommt */
+  const c = await lager(), schon = new Set(); if (c) for (const n of Object.keys(soll)) if (await c.match(schluessel(DATEIEN[n].id))) schon.add(n);
+  const neu = () => Object.keys(soll).filter(n => !schon.has(n)), sag = () => melde(neu().reduce((s, n) => s + Math.min(stand[n] || 0, soll[n]), 0), neu().reduce((s, n) => s + soll[n], 0));
   for (const g of gruppen) {
     let letzter, ok = false;
     for (const fassung of g) {

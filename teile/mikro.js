@@ -1,5 +1,5 @@
 /* Nimmt unverändert auf (ohne Rauschfilter des Geräts, der verfälscht die Stimme) und meldet den Pegel */
-import { Satz } from './helfer.js?v=20261226-155708';
+import { Satz } from './helfer.js?v=20261226-160459';
 const CODE = `registerProcessor('sammler', class extends AudioWorkletProcessor { process(e) { const x = e[0][0]; if (x && x.length) this.port.postMessage(x.slice(0)); return true; } });`;
 export async function nimmAuf(melde) {
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'NotSupportedError');
