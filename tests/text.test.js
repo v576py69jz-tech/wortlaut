@@ -14,6 +14,9 @@ d('Am 24.12.2026 um 18:30 Uhr.', 'Am vierundzwanzigsten zwölften zweitausendsec
 d('Am 3. Oktober 1990 war es so weit.', 'Am dritten Oktober neunzehnhundertneunzig war es so weit.');
 d('Der 1. Januar ist frei.', 'Der erste Januar ist frei.');
 d('Wir treffen uns am 24.12.', 'Wir treffen uns am vierundzwanzigsten zwölften.');
+d('Heute ist der 26.12.2026.', 'Heute ist der sechsundzwanzigste zwölfte zweitausendsechsundzwanzig.');
+d('Samstag, 3. Oktober', 'Samstag, dritter Oktober');
+d('Dresden, 26.12.2026', 'Dresden, sechsundzwanzigster zwölfter zweitausendsechsundzwanzig');
 d('Es ist 8 Uhr.', 'Es ist acht Uhr.');
 d('Um 1 Uhr nachts', 'Um ein Uhr nachts');
 d('von 14:00-16:30 Uhr', 'von vierzehn Uhr bis sechzehn Uhr dreißig');

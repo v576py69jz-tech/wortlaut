@@ -102,6 +102,9 @@ function ordEndung(davor) {
   return 'e';
 }
 
+/* Beim Datum ohne Artikel: „Samstag, dritter Oktober“, mit Artikel „der dritte Oktober“ */
+const datEndung = w => { const e = ordEndung(w); return e === 'e' && !/^(der|die|das|dieser|diese|dieses|jeder|jede)$/i.test(w || '') ? 'er' : e; };
+
 /* ---------- Hauptweg ---------- */
 export function aufraeumen(t) {
   return t.normalize('NFC')
@@ -148,11 +151,11 @@ export function deutsch(t) {
 
   /* Datum */
   const monat = s => KURZMONAT[s.toLowerCase()] !== undefined ? MONATE[KURZMONAT[s.toLowerCase()]] : s;
-  t = t.replace(R('(\\p{L}+ )?(?<![\\d.,])(\\d{1,2})\\. ?' + MONAT + '(?: (\\d{4}))?(?!\\d)'), (m, w, d, mo, j) => (w || '') + ordnung(d, ordEndung((w || '').trim())) + ' ' + monat(mo) + (j ? ' ' + jahr(j) : ''));
+  t = t.replace(R('(\\p{L}+ )?(?<![\\d.,])(\\d{1,2})\\. ?' + MONAT + '(?: (\\d{4}))?(?!\\d)'), (m, w, d, mo, j) => (w || '') + ordnung(d, datEndung((w || '').trim())) + ' ' + monat(mo) + (j ? ' ' + jahr(j) : ''));
   t = t.replace(R('(\\p{L}+ )?(?<![\\d.,])(0?[1-9]|[12]\\d|3[01])\\.(0?[1-9]|1[0-2])\\.(?:(\\d{4})|(\\d{2}))?(?!\\d)'), (m, w, d, mo, j4, j2, pos, ganz) => {
-    const e = ordEndung((w || '').trim()), j = j4 || (j2 ? (Number(j2) < 60 ? 2000 : 1900) + Number(j2) : 0);
+    const e = datEndung((w || '').trim()), j = j4 || (j2 ? (Number(j2) < 60 ? 2000 : 1900) + Number(j2) : 0);
     const ende = !j && /^\s*(\n|$)/.test(ganz.slice(pos + m.length)) ? '.' : '';
-    return (w || '') + ordnung(d, e) + ' ' + ordnung(mo, e === 'en' ? 'en' : 'er') + (j ? ' ' + jahr(j) : '') + ende;
+    return (w || '') + ordnung(d, e) + ' ' + ordnung(mo, e) + (j ? ' ' + jahr(j) : '') + ende;
   });
   t = t.replace(/(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/g, (m, j, mo, d) => +mo <= 12 && +mo ? ordnung(d, 'er') + ' ' + MONATE[mo - 1] + ' ' + jahr(j) : m);
 
