@@ -17,7 +17,7 @@ body{margin:0;height:100%;overflow:hidden;font:17px/1.45 Inter,system-ui,sans-se
 .daheim,.daheim body{height:auto;min-height:100vh;min-height:max(100lvh,calc(100dvh + env(safe-area-inset-top,0px)))}
 .daheim #app{inset:0;height:var(--hoehe,auto)}
 .daheim::before{content:'';position:fixed;z-index:9;inset:0 0 auto;height:var(--oben);background:var(--dunkel2)}
-@media(max-width:819px) and (min-height:600px){.daheim #modus,.daheim .zurueck{top:calc(var(--oben) + 22px)}}
+@media(max-width:819px) and (min-height:600px){.daheim #modus,.daheim .zurueck{top:calc(var(--oben) + 30px)}.daheim .kopf,.daheim .worte{padding-top:calc(var(--oben) + 94px)}.daheim .klein .worte{padding-top:calc(var(--oben) + 86px)}}
 h1,h2,h3,button,.wichtig,.neben,.zeit,nav a[aria-current]{font-family:Jost,'Century Gothic',system-ui,sans-serif;font-weight:700}
 h1{font-size:clamp(36px,12.4vw,72px);line-height:1;letter-spacing:-.022em;margin:0;text-wrap:balance;overflow-wrap:break-word;hyphens:auto}
 h2{font-size:clamp(34px,8.6vw,44px);line-height:1.05;letter-spacing:-.018em;margin:0}
@@ -223,7 +223,9 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
 .dreier input:checked+span{background:var(--messung);color:var(--grund)}.dreier input:focus-visible+span{outline:3px solid var(--text);outline-offset:2px}
 .dreier p,.feld p{color:var(--leise);font-size:16px;margin-top:8px}.feld p b{color:var(--text);font-weight:600}
 .blattfuss{flex:none;display:grid;grid-template-columns:1fr 1.4fr;gap:0;padding-bottom:var(--unten)}.blattfuss.eins{grid-template-columns:1fr}
-.blattfuss button{min-height:64px}
+.blattfuss button{min-height:64px}.blattfuss button:focus-visible{outline-offset:-7px}
+/* Rückfragen: lange Beschriftungen stehen untereinander, das Wichtige oben */
+#frage h2:focus{outline:none}#frage .blattfuss{padding-bottom:0;margin-top:6px}#frage .eins{gap:12px}#frage .eins .wichtig{order:-1}
 #meldung{pointer-events:none;position:fixed;left:0;right:0;bottom:calc(68px + var(--unten));z-index:9;background:var(--dunkel);color:var(--hell);padding:18px var(--rand)}
 .zieht::after{content:'Hier loslassen';position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--dunkel2);color:var(--hell);font:700 48px Jost,sans-serif;pointer-events:none}
 

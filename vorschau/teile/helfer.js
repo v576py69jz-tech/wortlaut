@@ -1,7 +1,7 @@
 /* Kleine Helfer, die jede Seite braucht */
-import { wav } from '../motor/klang.js?v=p213920';
-import { istQwen } from '../motor/stimmen.js?v=p213920';
-import { alsMp3, istApfel } from './motoren.js?v=p213920';
+import { wav } from '../motor/klang.js?v=p214241';
+import { istQwen } from '../motor/stimmen.js?v=p214241';
+import { alsMp3, istApfel } from './motoren.js?v=p214241';
 
 export const RATE = 44100, $ = s => document.querySelector(s), el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
 export const komma = (n, s = 1) => n.toLocaleString('de-DE', { maximumFractionDigits: s }), mb = b => Math.max(1, Math.round(b / 1e6)), gross = b => b >= 995e6 ? komma(b / 1e9, 2) + ' GB' : mb(b) + ' MB';
@@ -14,7 +14,7 @@ export const setze = (e, t) => { if (e.textContent !== t) e.textContent = t; };
 export const knopf = (t, tu, art = 'neben') => { const b = el('button', art, t); b.type = 'button'; b.onclick = () => tu(b); return b; };
 let meldeUhr; export function melde(t) { const m = $('#meldung'); m.textContent = t; m.hidden = false; const offen = [...document.querySelectorAll('dialog[open]')].at(-1); (offen || document.body).append(m); clearTimeout(meldeUhr); meldeUhr = setTimeout(() => m.hidden = true, 6000); }
 export function frage({ text, mehr = '', ja = 'Löschen', nein = 'Abbrechen', feld, lang: vieles, art = 'text', max = 60 }) {
-  const d = $('#frage'), f = $('#fragefeld'), l = $('#fragelang'), hier = vieles === undefined ? f : l; $('#fragetext').textContent = text; $('#fragemehr').textContent = mehr; $('#fragemehr').hidden = !mehr; $('#frageja').textContent = ja; d.querySelector('[value=nein]').textContent = nein; f.hidden = feld === undefined; l.hidden = vieles === undefined; f.inputMode = art; f.autocapitalize = art === 'url' ? 'off' : 'sentences'; f.maxLength = max; f.value = feld || ''; l.value = vieles || ''; d.returnValue = ''; d.showModal(); if (!hier.hidden) { hier.focus(); if (hier === f) f.select(); }
+  const d = $('#frage'), f = $('#fragefeld'), l = $('#fragelang'), hier = vieles === undefined ? f : l; $('#fragetext').textContent = text; $('#fragemehr').textContent = mehr; $('#fragemehr').hidden = !mehr; $('#frageja').textContent = ja; d.querySelector('[value=nein]').textContent = nein; d.querySelector('.blattfuss').classList.toggle('eins', ja.length + nein.length > 24); f.hidden = feld === undefined; l.hidden = vieles === undefined; f.inputMode = art; f.autocapitalize = art === 'url' ? 'off' : 'sentences'; f.maxLength = max; f.value = feld || ''; l.value = vieles || ''; d.returnValue = ''; d.showModal(); if (!hier.hidden) { hier.focus(); if (hier === f) f.select(); }
   return new Promise(r => d.addEventListener('close', () => r({ wahl: d.returnValue, feld: hier.value.trim() }), { once: true }));
 }
 /* Bildschirm an lassen, solange etwas läuft */

@@ -2,14 +2,21 @@
    (github.com/fusor-rs/qwen3-tts-wasm, MIT). Er rechnet auf dem Prozessor, ohne Server.
    Qwen ahmt eine Stimme nach: Es bekommt 3 bis 20 Sekunden Ton als Vorbild und spricht damit jeden Text,
    Bild für Bild zu je 80 Millisekunden. */
-import { DATEIEN, RELAXED, hole, qOrdner, Q_WO, NetzFehler } from './laden.js?v=p213920';
+import { DATEIEN, RELAXED, hole, qOrdner, Q_WO, NetzFehler } from './laden.js?v=p214241';
 
-const RATE = 24000, BILD = 1920, SCHUB = 4 << 20;
+const RATE = 24000, BILD = 1920, SCHUB = 4 << 20, HAPPEN = 8 << 20;
+/* Der Rechenkern hält von Haus aus Platz für 164 Sekunden am Stück frei, das sind 470 MB. Wortlaut spricht Satz für Satz,
+   40 Sekunden reichen dafür immer. Deshalb wird vor dem Start genau diese eine Zahl im Rechenkern von 2048 auf 512 gestellt.
+   Sie steht je Fassung an einer festen Stelle, die Datei selbst ist über ihre Prüfsumme festgelegt. */
+const REIHEN = 512, VOLL = 2048, STELLE = { 'web-threaded-relaxed': 3340878, 'web-threaded': 3247118, 'web-single-relaxed': 3322311, 'web-single': 3230998 };
+export function verkleinere(b, name) { const p = STELLE[name]; if (!p || b[p] !== 0x41 || b[p + 1] !== 0x80 || b[p + 2] !== 0x10 || b[p + 3] !== 0x10) return VOLL; b[p + 2] = 4; return REIHEN; }
 export const SPRACHEN = { de: 'german', en: 'english', fr: 'french', es: 'spanish', it: 'italian', pt: 'portuguese', ru: 'russian', ja: 'japanese', ko: 'korean', zh: 'chinese' };
 const art = e => { try { return JSON.parse(String(e?.message ?? e)).kind; } catch { return null; } }, sagt = (e, kern) => { try { return JSON.parse(String(e?.message ?? e)).message; } catch { const p = kern?.last_panic?.(); return String(e?.message ?? e) + (p ? ' (' + p + ')' : ''); } };
 
 export class Qwen {
-  constructor(kerne) { this.kerne = kerne; }
+  /* sparsam: iPhone und iPad, dort darf eine Seite nur wenig Speicher belegen. voll: unveränderter Rechenkern, nur zum Vergleichen */
+  constructor(kerne, sparsam, voll) { this.kerne = kerne; this.sparsam = sparsam; this.voll = voll; }
+  get speicher() { return this.raum?.buffer.byteLength || 0; }
   async lade(melde, signal) {
     if (this.bereit) return; const plan = await hole(DATEIEN.qPlan, undefined, signal), text = new TextDecoder().decode(plan); await this.#start(text, signal); await this.#gewichte(JSON.parse(text), melde, signal); this.bereit = true;
   }
@@ -18,11 +25,11 @@ export class Qwen {
     if (this.kern) { this.rt = new this.kern.Runtime(plan); return; } let letzter;
     for (const mehrere of this.kerne > 1 ? [true, false] : [false]) {
       /* Reicht der Platz nicht für die volle Reservierung (iPhone, iPad), wird eine kleinere versucht */
-      const name = (mehrere ? 'web-threaded' : 'web-single') + RELAXED, code = new TextDecoder().decode(await hole(DATEIEN[mehrere ? 'qMehrere' : 'qEiner'], undefined, signal)).replace(/from\s*['"]\.\/snippets\/[^'"]+['"]/, `from '${new URL('../../fremd/qwen/thread-host.js', import.meta.url).href}'`), modul = await WebAssembly.compile(await hole(DATEIEN[name], undefined, signal));
+      const name = (mehrere ? 'web-threaded' : 'web-single') + RELAXED, code = new TextDecoder().decode(await hole(DATEIEN[mehrere ? 'qMehrere' : 'qEiner'], undefined, signal)).replace(/from\s*['"]\.\/snippets\/[^'"]+['"]/, `from '${new URL('../../fremd/qwen/thread-host.js', import.meta.url).href}'`), roh = await hole(DATEIEN[name], undefined, signal), reihen = this.voll ? VOLL : verkleinere(roh, name), modul = await WebAssembly.compile(roh);
       for (const seiten of mehrere ? [65536, 40960, 32768, 26624] : [0]) {
         try {
-          const kern = await import(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))); await kern.default({ module_or_path: modul, ...(seiten ? { memory: new WebAssembly.Memory({ initial: 27, maximum: seiten, shared: true }) } : {}) }); if (mehrere) await kern.initThreadPool(this.kerne);
-          this.kern = kern; this.bau = name; this.faeden = mehrere ? this.kerne : 1; this.rt = new kern.Runtime(plan); return;
+          const kern = await import(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))); const aus = await kern.default({ module_or_path: modul, ...(seiten ? { memory: new WebAssembly.Memory({ initial: 27, maximum: seiten, shared: true }) } : {}) }); if (mehrere) await kern.initThreadPool(this.kerne);
+          this.kern = kern; this.raum = aus.memory; this.reihen = reihen; this.bau = name; this.faeden = mehrere ? this.kerne : 1; this.rt = new kern.Runtime(plan); return;
         } catch (e) { letzter = e; console.warn('Qwen startet nicht mit', name, seiten, e); }
       }
     } throw letzter;
@@ -35,19 +42,27 @@ export class Qwen {
     let lege = !!ordner; if (alles && lege) try { const { quota, usage } = await navigator.storage.estimate(); if (quota - usage < alles + 4e8) lege = false; } catch {}
     const sag = n => { da += n; melde(da, alles); }; melde(0, alles);
     const schlange = teile.sort((a, b) => b.da - a.da), bahn = async () => { for (let t = schlange.shift(); t; t = schlange.shift()) { if (signal?.aborted) throw new DOMException('', 'AbortError'); await this.#teil(t, ordner, liegt, sag, signal, lege); } };
-    try { await Promise.all([bahn(), bahn(), bahn()]); } catch (e) { this.rt = null; if (e.name === 'AbortError' || e instanceof NetzFehler) throw e; throw Object.assign(new Error(sagt(e, this.kern)), { name: 'QwenFehler' }); }
+    try { await Promise.all(this.sparsam ? [bahn(), bahn()] : [bahn(), bahn(), bahn()]); } catch (e) { this.rt = null; if (e.name === 'AbortError' || e instanceof NetzFehler) throw e; throw Object.assign(new Error(sagt(e, this.kern)), { name: 'QwenFehler' }); }
     /* Reste früherer Fassungen wegräumen */
     if (ordner) try { const gut = new Set(plan.parts.map(t => t.blake3)); for await (const n of ordner.keys()) if (!gut.has(n)) await ordner.removeEntry(n); } catch {}
   }
+  /* Schon gespeicherte Teile in kleinen Happen lesen, immer in denselben Puffer. Ein Datenstrom liest in Safari alles auf einmal ein, das sprengt auf dem iPhone den Speicher. */
+  async #lies(t, f, ordner, signal) {
+    const halt = () => { if (signal?.aborted) throw new DOMException('', 'AbortError'); }; let platte = null; try { platte = await (await ordner.getFileHandle(t.blake3)).createSyncAccessHandle(); } catch {}
+    try {
+      if (platte) { const b = this.puffer ||= new Uint8Array(SCHUB); for (let ab = 0; ab < t.bytes;) { const n = platte.read(b, { at: ab }); if (!n) throw new NetzFehler('Gespeicherte Datei ist unvollständig'); this.rt.write_part(t.nr, b.subarray(0, n)); ab += n; await 0; halt(); } }
+      else for (let ab = 0; ab < t.bytes; ab += SCHUB) { this.rt.write_part(t.nr, new Uint8Array(await f.slice(ab, Math.min(t.bytes, ab + SCHUB)).arrayBuffer())); halt(); }
+    } finally { try { platte?.close(); } catch {} }
+  }
   async #teil(t, ordner, liegt, sag, signal, lege) {
-    if (t.da) { const f = await liegt(t); try { if (f) { await this.#schiebe(t.nr, f.stream()); this.rt.end_part(t.nr); return; } } catch (e) { if (art(e) !== 'integrity') throw e; await ordner.removeEntry(t.blake3).catch(() => {}); this.rt.restart_part(t.nr); } }
+    if (t.da) { const f = await liegt(t); try { if (f) { await this.#lies(t, f, ordner, signal); this.rt.end_part(t.nr); return; } } catch (e) { if (art(e) !== 'integrity') throw e; await ordner.removeEntry(t.blake3).catch(() => {}); this.rt.restart_part(t.nr); } }
     for (let mal = 0; ; mal++) {
       let platte = null, ab = 0, versuche = 0; if (lege) try { platte = await (await ordner.getFileHandle(t.blake3, { create: true })).createSyncAccessHandle(); platte.truncate(0); } catch { platte = null; }
       try {
         while (ab < t.bytes) {
           const vor = ab; try {
-            const a = await fetch(Q_WO + t.file, { headers: ab ? { Range: `bytes=${ab}-` } : {}, signal, credentials: 'omit', cache: 'no-store' }); if (!a.ok || ab && a.status !== 206) throw new NetzFehler('Antwort ' + a.status, a.status);
-            await this.#schiebe(t.nr, a.body, b => { if (platte) try { platte.write(b, { at: ab }); } catch { try { platte.close(); } catch {} platte = null; ordner.removeEntry(t.blake3).catch(() => {}); } ab += b.length; sag(t.da ? 0 : b.length); }); if (ab < t.bytes) throw new NetzFehler('Verbindung abgebrochen');
+            const a = await fetch(Q_WO + t.file, { headers: { Range: `bytes=${ab}-${Math.min(t.bytes, ab + HAPPEN) - 1}` }, signal, credentials: 'omit', cache: 'no-store' }); if (!a.ok || ab && a.status !== 206) throw new NetzFehler('Antwort ' + a.status, a.status);
+            await this.#schiebe(t.nr, a.body, b => { if (platte) try { platte.write(b, { at: ab }); } catch { try { platte.close(); } catch {} platte = null; ordner.removeEntry(t.blake3).catch(() => {}); } ab += b.length; sag(t.da ? 0 : b.length); }); if (ab < t.bytes && ab < vor + HAPPEN) throw new NetzFehler('Verbindung abgebrochen'); versuche = 0;
           } catch (e) { if (signal?.aborted || art(e)) throw e; if (ab > vor) versuche = 0; if (++versuche > 6) throw e instanceof NetzFehler ? e : new NetzFehler(e.message); await new Promise(r => setTimeout(r, 400 * 2 ** versuche)); }
         }
         try { platte?.flush(); } catch {} this.rt.end_part(t.nr); return;
@@ -63,12 +78,12 @@ export class Qwen {
   /* stimme: { x: Int16Array mit 24 kHz, text: was darin gesagt wird (oder leer) }. Ohne Text zählt nur der Klang der Stimme:
      Gemessen genauso ähnlich, rechnet schneller, und niemand muss die Aufnahme abtippen. */
   async sprich(text, { stimme, sprache = 'de', zufall }, melde, pruefeAbbruch) {
-    const satz = fuerQwen(text), erwartet = Math.max(.8, satz.replace(/[^\p{L}\p{N}]/gu, '').length / 13), grenze = Math.ceil((erwartet * 2.4 + 2.5) * RATE / BILD); /* Qwen will 3 bis 20 Sekunden hören */
-    const l = Math.min(stimme.x.length, 19.8 * RATE), muster = Float32Array.from({ length: Math.max(l, 3.2 * RATE) }, (_, i) => stimme.x[i % l] / 32768); let bestes = null;
+    const satz = fuerQwen(text), erwartet = Math.max(.8, satz.replace(/[^\p{L}\p{N}]/gu, '').length / 13), l = Math.min(stimme.x.length, 19.8 * RATE), grenze = Math.min(1200, (this.reihen || VOLL) - 12 - (stimme.text ? Math.ceil(l / BILD) : 0), Math.ceil((erwartet * 2.4 + 2.5) * RATE / BILD)); /* Qwen will 3 bis 20 Sekunden hören */
+    const muster = Float32Array.from({ length: Math.max(l, 3.2 * RATE) }, (_, i) => stimme.x[i % l] / 32768); let bestes = null;
     for (let mal = 0; mal < 3; mal++) {
       const keim = Math.floor(zufall.u() * 2 ** 31), stuecke = []; let bilder = 0, naehe = null;
       try {
-        this.rt.start(JSON.stringify({ text: satz, language: SPRACHEN[sprache] || 'german', reference_text: stimme.text || '', seed: keim, max_frames: Math.min(1200, grenze) }), muster);
+        this.rt.start(JSON.stringify({ text: satz, language: SPRACHEN[sprache] || 'german', reference_text: stimme.text || '', seed: keim, max_frames: grenze }), muster);
         for (;;) { await pruefeAbbruch(); const p = JSON.parse(this.rt.step()), x = this.rt.speech(); if (x.length) stuecke.push(x); bilder = p.frames; melde(Math.min(.98, bilder * BILD / RATE / erwartet)); if (p.done) { naehe = p.similarity; break; } }
       } catch (e) { try { this.rt.cancel(); } catch {} if (e?.name === 'AbortError' || !e?.message) throw e; throw Object.assign(new Error(sagt(e, this.kern)), { name: 'QwenFehler' }); }
       const pcm = new Float32Array(stuecke.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of stuecke) { pcm.set(x, o); o += x.length; }
