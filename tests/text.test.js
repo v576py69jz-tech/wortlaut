@@ -82,6 +82,7 @@ d('info@beispiel.de', 'info ät beispiel Punkt de');
 for (const s of ['Hallo, wie geht es dir?', 'Das ist ein ganz normaler Satz.', 'Er sagte: „Komm mit!“ und ging.', 'Groß-Umstadt liegt in Hessen.', 'Ja – genau so.']) d(s, s);
 gleich(sprechbar('Der Wai-Wai lacht.', 'de', leseAussprache('Wai-Wai = Wei-Wei')), 'Der Wei-Wei lacht.', 'Aussprache');
 gleich(sprechbar('I have 3 apples.', 'en', []), 'I have 3 apples.', 'Englisch');
+gleich(sprechbar('Wir treffen uns in der 2. Etage.', 'de', []), 'Wir treffen uns in der zweiten Etage.', 'Ordnungszahl nach Verhältniswort'); gleich(sprechbar('Der 3. Tag beginnt.', 'de', []), 'Der dritte Tag beginnt.', 'Ordnungszahl im ersten Fall');
 
 /* Sätze */
 gleich(saetze('Hallo. Wie geht es? Gut! „Komm“, sagte er. Ende'), ['Hallo.', 'Wie geht es?', 'Gut!', '„Komm“, sagte er.', 'Ende'], 'Sätze');

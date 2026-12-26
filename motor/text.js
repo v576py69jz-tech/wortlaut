@@ -1,7 +1,7 @@
 /* Macht aus geschriebenem Text sprechbaren Text: Zahlen, Datum, Uhrzeit, Geld, Einheiten,
    Abkürzungen und Bibelstellen werden ausgeschrieben. Danach wird in Rollen, Absätze und
    Sätze zerlegt. Läuft ohne Browser, damit es sich testen lässt (tests/text.test.js). */
-import { abschnitte } from './regie.js?v=20261226-180813';
+import { abschnitte } from './regie.js?v=20261226-182841';
 
 /* ---------- Zahlen ---------- */
 const EINER = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
@@ -202,7 +202,7 @@ export function deutsch(t) {
     const artikelDavor = /^(am|zum|beim|vom|im|dem|den|des|zur|der|die|das|ab|bis|ein|eine|einem|einen|einer|jeder|jede|jedes|jeden|jedem|dieser|diese|dieses|mein|meine|sein|seine|ihr|ihre|unser|unsere|und|oder|seit|nach|vor)$/i.test(wort);
     if (!artikelDavor && w && !/^(Weltkrieg|Advent|Platz|Klasse|Etage|Stock|Teil|Kapitel|Akt|Szene|Tag|Mal|Runde|Liga|Halbzeit|Jahrhundert|Auflage|Quartal|Semester|Geburtstag|Bundesliga|Weihnachtstag)/.test(danach)) return m;
     if (/^(Der|Die|Das|Ein|Eine|Er|Sie|Es|Wir|Ich|Ihr|Und|Aber|Dann|Danach|Dort|Hier|Heute|Als|Wenn|Doch|So|Nun|In|Im|Am|Auf|Mit)$/.test(danach) && wort) return m;
-    let e = ordEndung(wort); if (e === 'e' && !artikelDavor) e = /^(Weltkrieg|Advent|Platz|Akt|Stock|Teil|Tag|Geburtstag|Weihnachtstag)/.test(danach) ? 'er' : /^(Kapitel|Mal|Jahrhundert|Quartal|Semester)/.test(danach) ? 'es' : 'e';
+    let e = /^(?:der|einer|dieser|jeder|meiner|deiner|seiner|ihrer|unserer)$/i.test(wort) && /(?:^|\P{L})(?:in|an|auf|von|aus|bei|mit|nach|seit|zu|unter|über|vor|neben|hinter|zwischen|ab|während|wegen|statt|trotz)\s+$/iu.test(ganz.slice(0, pos)) ? 'en' : ordEndung(wort); if (e === 'e' && !artikelDavor) e = /^(Weltkrieg|Advent|Platz|Akt|Stock|Teil|Tag|Geburtstag|Weihnachtstag)/.test(danach) ? 'er' : /^(Kapitel|Mal|Jahrhundert|Quartal|Semester)/.test(danach) ? 'es' : 'e';
     const s = ordnung(n, e) + ' ';
     return (w || '') + (!w && (pos === 0 || /[.!?\n]\s*$/.test(ganz.slice(0, pos))) ? s[0].toUpperCase() + s.slice(1) : s);
   });
