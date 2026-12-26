@@ -1,17 +1,17 @@
 /* Sorgt dafür, dass der Motor alles über eine Stimme weiß, bevor er mit ihr spricht.
    Qwen ahmt nach und braucht je Stimme ein kurzes Vorbild. Bei geklonten Stimmen ist das die Aufnahme selbst.
    Bei fertigen und gebauten spricht das leichte Modell einmal ein paar Sätze, die danach im Browser liegen bleiben. */
-import { vorbildMotor } from '../motor/stimmen.js?v=20261226-182841';
-import { umrechnen, zuFloat, zu16 } from '../motor/klang.js?v=20261226-182841';
-import { PAKETE, fehlt, groesse, qFehlt } from '../motor/laden.js?v=20261226-182841';
-import * as lager from './lager.js?v=20261226-182841';
-import { sicher, auftrag, platzFuer, qwenPaket } from './motoren.js?v=20261226-182841';
-import { melde as meldeText } from './helfer.js?v=20261226-182841';
+import { vorbildMotor } from '../motor/stimmen.js?v=20261226-183216';
+import { umrechnen, zuFloat, zu16 } from '../motor/klang.js?v=20261226-183216';
+import { PAKETE, fehlt, groesse, qFehlt } from '../motor/laden.js?v=20261226-183216';
+import * as lager from './lager.js?v=20261226-183216';
+import { sicher, auftrag, platzFuer, qwenPaket, geladen } from './motoren.js?v=20261226-183216';
+import { melde as meldeText } from './helfer.js?v=20261226-183216';
 
 export const VORBILDTEXT = 'Guten Tag. Ich lese dir jetzt etwas vor, ganz ruhig und deutlich. Manche Geschichten sind kurz, andere brauchen etwas mehr Zeit.';
 export const kern = { eigene: [], fehlend: { fertig: 0, eigen: 0, klonen: 0, qwen: 0 }, quelle: null, rechnet: null, band: null, sag: null };
 const RATE = 24000, bekannt = new Set(), da = new Map(), eigene = id => kern.eigene.find(s => s.id === id);
-export async function pruefeModelle() { try { for (const a of ['fertig', 'eigen', 'klonen']) kern.fehlend[a] = groesse(await fehlt(PAKETE[a])); kern.fehlend.qwen = await qFehlt() + groesse(await fehlt(qwenPaket())); } catch {} }
+export async function pruefeModelle() { try { for (const a of ['fertig', 'eigen', 'klonen']) kern.fehlend[a] = geladen(a) ? 0 : groesse(await fehlt(PAKETE[a])); kern.fehlend.qwen = geladen('qwen') ? 0 : await qFehlt() + groesse(await fehlt(qwenPaket())); } catch {} }
 export async function kenneVorbilder() { try { const k = await lager.schluessel('proben', 'vorbild:'); if (k.length > 120) { const a = (await lager.alle('proben')).filter(x => x.id.startsWith('vorbild:')).slice(60).map(x => x.id); await lager.wegMit('proben', a); for (const x of k) if (!a.includes(x)) bekannt.add(x.slice(8)); } else for (const x of k) bekannt.add(x.slice(8)); } catch {} }
 
 /* Welche Modelle diese Sprechstücke brauchen, und wie viele Bytes davon noch fehlen. v ist, was fuerMotor liefert. */

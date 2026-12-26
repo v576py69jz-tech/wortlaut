@@ -1,13 +1,13 @@
 /* Regiebuch (Modus Erweitert): eine Zeile sprechen lassen, wie sie gemeint ist, Geräusche und Musik als Tondatei,
    einfügen, verschieben, Szenen teilen. b: { akt, geaendert(), reihenfolge() } kommt von der Seite „Stücke“. */
-import { ablauf, kennung } from '../motor/stueck.js?v=20261226-182841';
-import * as lager from './lager.js?v=20261226-182841';
-import { mp3Teil } from './motoren.js?v=20261226-182841';
-import { ausDatei } from './mikro.js?v=20261226-182841';
-import { schneide } from './schnitt.js?v=20261226-182841';
-import { stellenRegler, stimmungText, fach } from './pult.js?v=20261226-182841';
-import { kern, spieler, stimme, hoer, spiele, zeigeHoerer } from './kern.js?v=20261226-182841';
-import { RATE, $, el, komma, uhr, setze, melde, frage, knopf, regler, auswahl, waehleDatei, wachse } from './helfer.js?v=20261226-182841';
+import { ablauf, kennung } from '../motor/stueck.js?v=20261226-183216';
+import * as lager from './lager.js?v=20261226-183216';
+import { mp3Teil } from './motoren.js?v=20261226-183216';
+import { ausDatei } from './mikro.js?v=20261226-183216';
+import { schneide } from './schnitt.js?v=20261226-183216';
+import { stellenRegler, stimmungText, fach } from './pult.js?v=20261226-183216';
+import { kern, spieler, stimme, hoer, spiele, zeigeHoerer } from './kern.js?v=20261226-183216';
+import { RATE, $, el, komma, uhr, setze, melde, frage, knopf, regler, auswahl, waehleDatei, wachse } from './helfer.js?v=20261226-183216';
 
 const ARTEN = { regie: 'Regieanweisung, wird nicht gesprochen', ton: 'Geräusch', musik: 'Musik', still: 'Pause', auf: 'Auftritt', ab: 'Abgang' };
 /* ---------- Tondateien ---------- */
