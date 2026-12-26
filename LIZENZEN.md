@@ -6,7 +6,7 @@
 https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base
 https://huggingface.co/fusorlabs/qwen3-tts-12hz-0.6b-base-web
 
-**Supertonic 3** von Supertone Inc., Lizenz BigScience OpenRAIL-M. Spricht die Vorbilder für die fertigen Stimmen, dazu alles im leichten Modell.
+**Supertonic 3** von Supertone Inc., Lizenz BigScience OpenRAIL-M. Spricht im leichten Modell, dazu gemeinsame Zeilen („Alle“) und Sprachen, die Qwen nicht kann.
 Verwendet werden verkleinerte (veränderte) Fassungen von soniqo und thuongvv, als Ausweg das Original.
 Die Nutzungsbeschränkungen aus Anhang A der Lizenz gelten auch hier. Unter anderem nicht erlaubt: jemanden ohne Einwilligung nachahmen, künstlich Erzeugtes als echt ausgeben, Desinformation, Betrug, Belästigung.
 https://huggingface.co/supertone-oss-archive/supertonic-3
@@ -17,6 +17,12 @@ https://huggingface.co/thuongvv/Supertonic-3-Vocoder-ONNX-W8
 **Pocket TTS** von Kyutai, Lizenz CC BY 4.0. Für geklonte Stimmen im leichten Modell, deutsches Paket, als ONNX exportiert von KevinAHM (Code Apache 2.0). Nicht erlaubt: Stimmen ohne ausdrückliche Einwilligung klonen, täuschen, Betrug.
 https://huggingface.co/kyutai/pocket-tts
 https://huggingface.co/KevinAHM/pocket-tts-onnx
+
+## Vorbilder für die fertigen Stimmen
+
+**LibriVox**, gemeinfrei (Public Domain). Freiwillige haben die Hörbücher eingelesen, gespeichert sind sie beim Internet Archive. Wortlaut lädt daraus Stellen von etwa fünf Sekunden und mischt für jede Stimme mindestens zwei Menschen. Keine Stimme soll jemand Bestimmtes nachahmen. Alle Bücher und Dateien stehen in `motor/quellen.js`.
+https://librivox.org/pages/public-domain/
+https://archive.org/details/librivoxaudio
 
 ## Programme
 

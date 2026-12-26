@@ -1,13 +1,13 @@
 /* Feineinstellung (nur im Modus Erweitert): gilt für den Text oder für das geöffnete Stück */
-import * as lager from './lager.js?v=20261226-203730';
-import { belegt, wegwerfen } from '../motor/laden.js?v=20261226-203730';
-import { leseAussprache } from '../motor/text.js?v=20261226-203730';
-import { fuerMotor, istQwen, stelleModell, QWEN_SPRACHEN } from '../motor/stimmen.js?v=20261226-203730';
-import { beende } from './motoren.js?v=20261226-203730';
-import { vertoner } from './vertoner.js?v=20261226-203730';
-import { z, kern, merken, pruefeModelle, hoer, stimme, spieler } from './kern.js?v=20261226-203730';
-import { fach, kettenRegler, kettenText, kacheln } from './pult.js?v=20261226-203730';
-import { $, el, komma, gross, reihe, frage, knopf, regler, auswahl, haken, melde } from './helfer.js?v=20261226-203730';
+import * as lager from './lager.js?v=20261226-212656';
+import { belegt, wegwerfen } from '../motor/laden.js?v=20261226-212656';
+import { leseAussprache } from '../motor/text.js?v=20261226-212656';
+import { fuerMotor, istQwen, stelleModell, QWEN_SPRACHEN } from '../motor/stimmen.js?v=20261226-212656';
+import { beende } from './motoren.js?v=20261226-212656';
+import { vertoner } from './vertoner.js?v=20261226-212656';
+import { z, kern, merken, pruefeModelle, hoer, stimme, spieler } from './kern.js?v=20261226-212656';
+import { fach, kettenRegler, kettenText, kacheln } from './pult.js?v=20261226-212656';
+import { $, el, komma, gross, reihe, frage, knopf, regler, auswahl, haken, melde } from './helfer.js?v=20261226-212656';
 
 export const SPRACHEN = { de: 'Deutsch', en: 'Englisch', fr: 'Französisch', es: 'Spanisch', it: 'Italienisch', pt: 'Portugiesisch', nl: 'Niederländisch', pl: 'Polnisch', cs: 'Tschechisch', da: 'Dänisch', sv: 'Schwedisch', fi: 'Finnisch', et: 'Estnisch', lv: 'Lettisch', lt: 'Litauisch', hu: 'Ungarisch', ro: 'Rumänisch', bg: 'Bulgarisch', hr: 'Kroatisch', sl: 'Slowenisch', sk: 'Slowakisch', el: 'Griechisch', tr: 'Türkisch', ru: 'Russisch', uk: 'Ukrainisch', ar: 'Arabisch', hi: 'Hindi', id: 'Indonesisch', vi: 'Vietnamesisch', ja: 'Japanisch', ko: 'Koreanisch' };
 const VORLAGEN = [['Standard', {}], ['Hörbuch', { tempo: .95, pauseSatz: .45, pauseAbsatz: 1.2, leben: .95, kette: { bass: 1.5, dichte: .25 } }], ['Podcast', { tempo: 1.05, pauseSatz: .2, pauseAbsatz: .5, ziel: -16, kette: { mitte: 1.5, dichte: .5 } }], ['Andacht', { tempo: .9, pauseSatz: .7, pauseAbsatz: 1.7, leben: .9, kette: { raum: .12 } }], ['Kinderbuch', { tempo: .95, pauseSatz: .5, pauseAbsatz: 1.2, leben: 1.08, regie: 1.3 }], ['Durchsage', { tempo: .9, pauseSatz: .6, kette: { mitte: 3, dichte: .6, raum: .2 } }], ['Lernen', { tempo: .8, pauseSatz: 1.2, pauseAbsatz: 2 }]];
@@ -40,7 +40,7 @@ function woerterbuch(e, stueck) {
   liste.append(...zeilen.map(zeile)); return fach('Aussprache', [el('p', 'leise', 'Spricht Wortlaut einen Namen falsch, schreib ihn hier so, wie er klingen soll. Zum Beispiel Nguyen als Nujen.'), liste, knopf('Wort hinzufügen', () => { const p = ['', '']; zeilen.push(p); const d = zeile(p); liste.append(d); d.querySelector('input').focus(); })], { stand: () => zeilen.length ? zeilen.length + (zeilen.length === 1 ? ' Wort' : ' Wörter') : '' });
 }
 /* Welches Sprachmodell spricht. Bei einem Wechsel wird alles neu geplant, gespeicherte Aufnahmen bleiben. */
-const MODELLE = { qwen: ['Qwen3-TTS, das große Modell', 'Lädt einmal 1,18 GB und braucht ein eher neues Gerät. Trifft geklonte Stimmen genauer und spricht mit ihnen neun Sprachen.'], leicht: ['Leicht, klein und schnell', 'Lädt 109 MB, für geklonte Stimmen 165 MB. Rechnet deutlich schneller. Geklonte Stimmen sprechen damit nur Deutsch.'] };
+const MODELLE = { qwen: ['Qwen3-TTS, das große Modell', 'Lädt einmal 1,07 GB und braucht ein eher neues Gerät. Die fertigen Stimmen klingen wie Hörbuchsprecher, geklonte trifft es genauer. Neun Sprachen.'], leicht: ['Leicht, klein und schnell', 'Lädt 109 MB, für geklonte Stimmen 165 MB. Rechnet deutlich schneller. Geklonte Stimmen sprechen damit nur Deutsch.'] };
 export function wechsle(m) { if (z.modell === m) return; vertoner.halt(); beende(); z.modell = m; stelleModell(m); merken(); dispatchEvent(new Event('eingelesen')); dispatchEvent(new Event('hashchange')); }
 function modellWahl(nach) { const t = el('p', 'leise', MODELLE[z.modell][1]); return [auswahl({ name: 'Es spricht', werte: Object.entries(MODELLE).map(([k, [n]]) => [k, n]), wert: z.modell, nach: v => { t.textContent = MODELLE[v][1]; nach ? nach(v) : wechsle(v); } }), t]; }
 function hilfe() { const p = el('div', 'feld'); p.innerHTML = '<p><b>[Pause 2]</b> macht zwei Sekunden Pause.<br><b>[flüsternd]</b>, <b>[wütend]</b>, <b>[langsam]</b> oder <b>[traurig]</b> ändert, wie es weitergeht. <b>[normal]</b> beendet das.<br>' + (istQwen() ? '<b>[lacht]</b> und <b>[seufzt]</b> werden zu einem kurzen „Haha“ oder „Hach“.' : '<b>[lacht]</b>, <b>[seufzt]</b> und <b>[atmet]</b> gehen bei den fertigen Stimmen.') + '<br><b>Anna: Hallo!</b> gibt der Zeile eine eigene Stimme.</p>'; return fach('Im Text schreiben', [p]); }

@@ -1,19 +1,19 @@
 /* Gemeinsamer Stand der Oberfläche: Einstellungen, Stimmen, Abspieler. Jede Seite greift hierauf zu. */
-import { FERTIG, QWEN_SPRACHEN, fuerMotor, sprache, stelleModell, istQwen } from '../motor/stimmen.js?v=20261226-203730';
-import { mischeKette } from '../motor/klang.js?v=20261226-203730';
-import { kennung } from '../motor/stueck.js?v=20261226-203730';
-import { sprechbar, leseAussprache } from '../motor/text.js?v=20261226-203730';
-import * as lager from './lager.js?v=20261226-203730';
-import { Klang, Spieler } from './spieler.js?v=20261226-203730';
-import { vorrang, belegt, abbrechen } from './motoren.js?v=20261226-203730';
-import { kern, pruefeModelle, zuLaden, sprecheMit } from './vorbild.js?v=20261226-203730';
-import { RATE, gross, melde, frage, wach, deute } from './helfer.js?v=20261226-203730';
+import { FERTIG, QWEN_SPRACHEN, fuerMotor, sprache, stelleModell, istQwen } from '../motor/stimmen.js?v=20261226-212656';
+import { mischeKette } from '../motor/klang.js?v=20261226-212656';
+import { kennung } from '../motor/stueck.js?v=20261226-212656';
+import { sprechbar, leseAussprache } from '../motor/text.js?v=20261226-212656';
+import * as lager from './lager.js?v=20261226-212656';
+import { Klang, Spieler } from './spieler.js?v=20261226-212656';
+import { vorrang, belegt, abbrechen } from './motoren.js?v=20261226-212656';
+import { kern, pruefeModelle, zuLaden, sprecheMit } from './vorbild.js?v=20261226-212656';
+import { RATE, gross, melde, frage, wach, deute } from './helfer.js?v=20261226-212656';
 
 export const z = lager.merke(), spieler = new Spieler(); export { kern, pruefeModelle, zuLaden, sprecheMit }; stelleModell(z.modell);
 export const merken = () => lager.sichere(z);
 export const erweitert = () => z.modus === 'erweitert';
 export const findeStimme = id => FERTIG.find(s => s.id === id) || kern.eigene.find(s => s.id === id);
-export const stimme = id => findeStimme(id) || FERTIG[1];
+export const stimme = id => findeStimme(id) || FERTIG.find(s => s.id === 'F1');
 export const PROBE = 'Hallo, das bin ich. So klinge ich, wenn ich dir etwas vorlese.';
 
 /* Auto: Wortlaut entscheidet selbst. Erweitert: Es gilt, was eingestellt ist. Die Aussprache-Liste gilt immer. */

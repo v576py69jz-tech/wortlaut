@@ -1,9 +1,9 @@
 /* Macht aus den Absätzen eines Dokuments ein Stück: Szenen, Reden, Regie, Geräusche und Rollen.
    Leitet je Rolle ein Stimmbild ab (wer spricht, wie alt, in welchem Ton) und besetzt sie passend.
    Läuft ohne Browser (tests/stueck.test.js). */
-import { saetze, sprechbar, stuecke, leseAussprache, rohText } from './text.js?v=20261226-203730';
-import { FERTIG, fuerMotor, artFuer } from './stimmen.js?v=20261226-203730';
-import { deute, abschnitte, staerke, zusammen, ausStelle } from './regie.js?v=20261226-203730';
+import { saetze, sprechbar, stuecke, leseAussprache, rohText } from './text.js?v=20261226-212656';
+import { FERTIG, fuerMotor, artFuer } from './stimmen.js?v=20261226-212656';
+import { deute, abschnitte, staerke, zusammen, ausStelle } from './regie.js?v=20261226-212656';
 
 /* ---------- Wörterlisten ---------- */
 const menge = s => new Set(s.toLowerCase().split(/[\s|]+/));
@@ -127,7 +127,7 @@ export function bildText(b) {
 /* ---------- Besetzung ----------
    Jede Rolle bekommt die Stimme, die am besten zu ihrem Stimmbild passt. Wer in derselben Szene spricht, klingt nie gleich. */
 const STRENG = /zornig|streng|laut|bestimmt|spöttisch|kühl/, SANFT = /sanft|leise|andächtig|zögernd|ängstlich|traurig|ruhig/, FROH = /fröhlich|heiter|staunend|gehetzt/;
-const NEIGUNG = { viktor: STRENG, F4: STRENG, gerda: STRENG, walter: STRENG, M2: STRENG, simon: SANFT, F5: SANFT, ida: SANFT, helene: SANFT, M4: SANFT, felix: FROH, F2: FROH, paula: FROH, M1: FROH, emma: FROH };
+const NEIGUNG = { marit: STRENG, karl: STRENG, hanna: FROH, justus: FROH, luise: SANFT, theodor: SANFT, viktor: STRENG, F4: STRENG, gerda: STRENG, walter: STRENG, M2: STRENG, simon: SANFT, F5: SANFT, ida: SANFT, helene: SANFT, M4: SANFT, felix: FROH, F2: FROH, paula: FROH, M1: FROH, emma: FROH };
 const FIGUR = [[/Riese|Troll|Drache|Monster|Ungeheuer/i, 'bruno'], [/Kobold|Zwerg|Wichtel|Elf/i, 'fips'], [/Hexe/i, 'walburga'], [/Geist|Gespenst|Schatten/i, 'schemen'], [/Robot|Computer|Maschine/i, 'robo'], [/Funk|Leitstelle|Zentrale/i, 'funker']];
 export function besetze(rollen) {
   const reihe = [...rollen].sort((a, b) => b.sek - a.sek), aus = {}, benutzt = new Map(); let unklar = 0, erz = 0;

@@ -242,6 +242,8 @@ export function formeKette(x, rate, k, halbtoeneZurueck = 0) {
   const eq = [k.bass && kante('tief', 220, k.bass, rate), k.mitte && glocke(1500, k.mitte, rate), k.hoehen && kante('hoch', 3800, k.hoehen, rate)].filter(Boolean); if (eq.length) { const y = new Float32Array(x.length); for (let i = 0; i < y.length; i++) { let v = x[i]; for (const g of eq) v = g(v); y[i] = v; } x = y; }
   return k.dichte ? verdichte(x, rate, k.dichte) : x;
 }
+/* Eine Aufnahme als andere Stimme: Halbtöne und Körpergröße. natur: Beim Verschieben bleibt die Körpergröße. */
+export function versetze(x, rate, hoehe, koerper = 0, natur = true) { if (hoehe) x = umrechnen(tempo(x, rate, 1 / 2 ** (hoehe / 12)), hoeheRate(rate, hoehe), rate); return koerper || natur && hoehe ? formeKette(x, rate, { koerper }, natur ? hoehe : 0) : x; }
 /* Alles, was der Bearbeiter kann, in fester Reihenfolge. Zeiten in Sekunden, laut in dB. weg: Bereiche, die herausgeschnitten sind, [[von, bis], …] */
 export const ROH = { von: 0, bis: 0, weg: null, rauschen: 0, tempo: 1, hoehe: 0, natur: false, laut: 0, ziel: -18, fx: '', pausen: false, ein: 0, aus: 0, kette: null };
 /* Die Teile, die nach dem Schneiden übrig bleiben */
