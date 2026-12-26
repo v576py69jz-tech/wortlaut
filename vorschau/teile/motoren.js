@@ -2,7 +2,7 @@
    Es rechnet immer nur einer: Was du gerade willst, geht vor, das Vertonen eines Stücks wartet so lange. */
 import { ComputePool, SPAWN_COMPUTE } from '../../fremd/qwen/compute.js';
 
-import { RELAXED } from '../motor/laden.js?v=p205209';
+import { RELAXED } from '../motor/laden.js?v=p205425';
 
 const APFEL = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const kerne = Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) * .6)));
@@ -17,7 +17,7 @@ export const qwenPaket = () => crossOriginIsolated && !einzeln && viele > 1 ? ['
 export function beende(art) { for (const a of art ? [art] : Object.keys(arbeiter)) { const x = arbeiter[a]; if (!x) continue; delete arbeiter[a]; x.w.terminate(); x.helfer?.terminate(); for (const f of [...x.offen.values()]) f({ art: 'abgebrochen' }); } }
 function hol(art) {
   if (!arbeiter[art]) {
-    const w = new Worker(new URL('../motor/arbeiter.js?v=p205209&motor=' + art + '&kerne=' + (art === 'qwen' ? einzeln ? 1 : viele : fest), import.meta.url), { type: 'module', name: 'wortlaut-' + art }); const a = arbeiter[art] = { w, offen: new Map() };
+    const w = new Worker(new URL('../motor/arbeiter.js?v=p205425&motor=' + art + '&kerne=' + (art === 'qwen' ? einzeln ? 1 : viele : fest), import.meta.url), { type: 'module', name: 'wortlaut-' + art }); const a = arbeiter[art] = { w, offen: new Map() };
     /* Qwen rechnet mit mehreren Helfern, die der Hauptteil der Seite startet und auch wieder beendet */
     const kaputt = m => { for (const f of [...a.offen.values()]) f({ art: 'fehler', name: 'ArbeiterFehler', text: m }); beende(art); };
     w.onmessage = ({ data }) => { if (data?.type === SPAWN_COMPUTE) { a.helfer?.terminate(); a.helfer = new ComputePool(kaputt); a.helfer.spawn(data); return; } if (data?.art === 'bereit') a.bereit = true; a.offen.get(data.id)?.(data); };
@@ -63,7 +63,7 @@ const helfer = {}; function hilf(datei, art, m, transfer) {
   const w = helfer[datei] ||= new Worker(new URL(datei, import.meta.url), art ? { type: art } : undefined), id = ++nr;
   return new Promise((ja, nein) => { const zu = () => { w.removeEventListener('message', h); w.removeEventListener('error', f); }, h = ({ data }) => { if (data.id !== id) return; zu(); data.blob ? ja(data.blob) : nein(new Error(data.fehler)); }, f = e => { zu(); delete helfer[datei]; w.terminate(); nein(new Error(e.message || 'Helfer abgestürzt')); }; w.addEventListener('message', h); w.addEventListener('error', f); w.postMessage({ ...m, id }, transfer || []); });
 }
-const MP3 = '../motor/mp3.js?v=p205209', PULT = '../motor/pult.js?v=p205209';
+const MP3 = '../motor/mp3.js?v=p205425', PULT = '../motor/pult.js?v=p205425';
 export function alsMp3(x16, rate, titel, kbit) { const k = x16.slice(); return hilf(MP3, null, { x: k, rate, titel, kbit }, [k.buffer]); }
 /* Ein Sprechstück als MP3-Bilder ohne Kopf: { b: Bytes, n: Zahl der Bilder } */
 export const mp3Teil = (x16, rate) => hilf(MP3, null, { x: x16, rate, teil: true }, [x16.buffer]);
