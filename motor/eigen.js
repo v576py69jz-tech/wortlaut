@@ -1,11 +1,11 @@
 /* Eigene Stimmen. Modell: Pocket TTS (Kyutai, CC BY 4.0), deutsches Paket, als ONNX von KevinAHM.
    Klonen heißt hier: Die Aufnahme wird einmal in einen Stimmabdruck umgerechnet. Mit ihm
    spricht das Modell danach jeden Text, Bild für Bild zu je 80 Millisekunden. */
-import { holeGruppen } from './laden.js?v=20261226-145741';
-import { ohneGefuehl, saetze } from './text.js?v=20261226-145741';
-import { Woerter } from './woerter.js?v=20261226-145741';
-import { zuschneiden, pausenKuerzen } from './klang.js?v=20261226-145741';
-import { zufall } from './zufall.js?v=20261226-145741';
+import { holeGruppen } from './laden.js?v=20261226-150435';
+import { ohneGefuehl, saetze } from './text.js?v=20261226-150435';
+import { Woerter } from './woerter.js?v=20261226-150435';
+import { zuschneiden, pausenKuerzen } from './klang.js?v=20261226-150435';
+import { zufall } from './zufall.js?v=20261226-150435';
 
 const RATE = 24000, BILD = 1920, STUECKE = 44, ANLAUF = 'Hier kommt der nächste Satz.', DANACH = ' Und dann geht es weiter.';
 const FELD = { float32: Float32Array, int64: BigInt64Array, bool: Uint8Array };
@@ -77,7 +77,7 @@ export class Eigen {
     }
     wahl.sort((a, b) => a.s - b.s); const w = wahl[wahl.length >> 1], an = { von: vorspruch, text, bilder: w?.bilder || null, max: w?.max || 0, s: w?.s || text.length / 14, tempo: Math.max(9, Math.min(19, w ? text.length / w.s : 14)) };
     /* Manche Stimmen schweigen nach einem vorgegebenen Satz. Dann wird er jedes Mal mitgesprochen und wieder abgeschnitten. */
-    if (an.bilder) for (const p of ['Wir gehen jetzt los.', 'Das weiß ich noch nicht.', 'Und dann kam der Regen.']) { const r = await this.#teil(this.woerter.zerlege(text + ' ' + p), basis.zustand, { ...opt, an, bilder: 25, mindest: 25, stumm: an.max * .08 }, melde, pruefeAbbruch); if (r.still) { an.bilder = null; break; } }
+    if (an.bilder) { let stumm = 0; for (const p of ['Wir gehen jetzt los.', 'Das weiß ich noch nicht.', 'Und dann kam der Regen.']) { const r = await this.#teil(this.woerter.zerlege(text + ' ' + p), basis.zustand, { ...opt, an, bilder: 25, mindest: 25, stumm: an.max * .08 }, melde, pruefeAbbruch); if (r.still) stumm++; } if (stumm > 1) an.bilder = null; }
     return basis.anlauf = an;
   }
   async sprich(text, { stimme, schritte, ausdruck, zufall, probe = {} }, melde, pruefeAbbruch) {
@@ -108,7 +108,7 @@ export class Eigen {
       const r = await this.klang.run({ latent: this.T('float32', d, [1, offen.length, L]), ...klang }), neu = this.weiter(this.klang, r, this.bau.mimi_state_manifest, 1); for (const k in klang) weg(klang[k]); klang = neu; pcm.push(Float32Array.from(r[this.klang.outputNames[0]].data)); offen = [];
     };
     await klinge(); pcm.length = 0;
-    /* Mitten im Text mehr als eine Sekunde Stille heißt: Es kommt nichts mehr. Dann gleich neu ansetzen statt bis zum Ende zu warten. */
+    /* Mitten im Text fast zwei Sekunden Stille heißen: Es kommt nichts mehr. Dann gleich neu ansetzen statt bis zum Ende zu warten. */
     let gesprochen = false, ruhe = 0, laut = stumm / .08; const horche = x => { for (let a = 0; a + 480 <= x.length; a += 480) { let s = 0; for (let k = a; k < a + 480; k++) s += x[k] * x[k]; s = Math.sqrt(s / 480); if (s > laut * .06 && s > .002) { ruhe = 0; if (s > .01) gesprochen = true; } else ruhe += 480; if (s > laut) laut = s; } };
     for (let i = 0; i < grenze; i++) {
       if (i % 3 === 0) { await pruefeAbbruch(); melde(Math.min(.98, i * 1.7 / grenze)); }
@@ -116,7 +116,7 @@ export class Eigen {
       if (ende < 0 && i >= mindest && r.ende > -4) ende = i; if (ende >= 0 && i >= ende + nachher) break;
       let x = new Float32Array(L); const st = i < sanft ? std * .6 : std; for (let k = 0; k < L; k++) x[k] = st * zufall.normal();
       for (let s = 0; s < schritte; s++) { const f = (await this.fluss.run({ c: r.hinweis, s: this.T('float32', new Float32Array([s * dt]), [1, 1]), t: this.T('float32', new Float32Array([(s + 1) * dt]), [1, 1]), x: this.T('float32', x, [1, L]) }))[this.fluss.outputNames[0]].data, y = new Float32Array(L); for (let k = 0; k < L; k++) y[k] = x[k] + f[k] * dt; x = y; }
-      offen.push(x); bilder.push(x); vor = x; if (offen.length >= 12 || ende < 0 && gesprochen && offen.length >= 6) { await klinge(); horche(pcm.at(-1)); if (stumm && i >= 23 && !gesprochen) { still = true; break; } if (ende < 0 && gesprochen && ruhe > 1.05 * RATE) { still = true; break; } }
+      offen.push(x); bilder.push(x); vor = x; if (offen.length >= 12 || ende < 0 && gesprochen && offen.length >= 6) { await klinge(); horche(pcm.at(-1)); if (stumm && i >= 23 && !gesprochen) { still = true; break; } if (ende < 0 && gesprochen && ruhe > 1.7 * RATE) { still = true; break; } }
     }
     await klinge(); for (const k in zustand) weg(zustand[k]); for (const k in klang) weg(klang[k]);
     const y = new Float32Array(pcm.reduce((s, a) => s + a.length, 0)); let o = 0; for (const a of pcm) { y.set(a, o); o += a.length; } return { pcm: y, bilder, ende, still, fertig: ende >= 0 };
