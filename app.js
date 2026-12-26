@@ -1,16 +1,16 @@
 /* Wortlaut: Start, Menü und Modus. Jede Seite hat ihre eigene Datei in teile/, gerechnet wird in motor/. */
-import { schluessel, wegMit, alle } from './teile/lager.js?v=20261226-200507';
-import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=20261226-200507';
-import { belegt } from './teile/motoren.js?v=20261226-200507';
-import { $, frage } from './teile/helfer.js?v=20261226-200507';
-import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=20261226-200507';
-import { blattAn, oeffneBlatt, wechsle } from './teile/blatt.js?v=20261226-200507';
-import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=20261226-200507';
-import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=20261226-200507';
-import { klonenAn, zeigeKlon, klonVerlassen, klonRechnet } from './teile/klonen.js?v=20261226-200507';
-import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=20261226-200507';
-import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=20261226-200507';
-import { sicherungAn } from './teile/sicherung.js?v=20261226-200507';
+import { schluessel, wegMit, alle } from './teile/lager.js?v=20261226-200634';
+import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=20261226-200634';
+import { belegt } from './teile/motoren.js?v=20261226-200634';
+import { $, frage } from './teile/helfer.js?v=20261226-200634';
+import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=20261226-200634';
+import { blattAn, oeffneBlatt, wechsle } from './teile/blatt.js?v=20261226-200634';
+import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=20261226-200634';
+import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=20261226-200634';
+import { klonenAn, zeigeKlon, klonVerlassen, klonRechnet } from './teile/klonen.js?v=20261226-200634';
+import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=20261226-200634';
+import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=20261226-200634';
+import { sicherungAn } from './teile/sicherung.js?v=20261226-200634';
 
 const SEITEN = { sprechen: 'sprechen', stuecke: 'stuecke', stueck: 'stuecke', stimmen: 'stimmen', bauen: 'stimmen', klonen: 'stimmen', aufnahmen: 'aufnahmen' };
 let vorher = null;
