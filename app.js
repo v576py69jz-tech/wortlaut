@@ -1,11 +1,11 @@
 /* Wortlaut: Oberfläche. Rechnen tun die Arbeiter in motor/, hier wird geplant, gezeigt und gespeichert. */
-import { plan, schaetze, rollen } from './motor/text.js?v=20261226-143116';
-import { wav, pruefe, zu16 } from './motor/klang.js?v=20261226-143116';
-import { PAKETE, fehlt, belegt, wegwerfen, groesse } from './motor/laden.js?v=20261226-143116';
-import * as lager from './teile/lager.js?v=20261226-143116';
-import { Klang, Spieler } from './teile/spieler.js?v=20261226-143116';
-import { sicher, auftrag, abbrechen, laeuft, platzFuer, alsMp3, istApfel } from './teile/motoren.js?v=20261226-143116';
-import { nimmAuf, ausDatei } from './teile/mikro.js?v=20261226-143116';
+import { plan, schaetze, rollen } from './motor/text.js?v=20261226-143902';
+import { wav, pruefe, zu16 } from './motor/klang.js?v=20261226-143902';
+import { PAKETE, fehlt, belegt, wegwerfen, groesse } from './motor/laden.js?v=20261226-143902';
+import * as lager from './teile/lager.js?v=20261226-143902';
+import { Klang, Spieler } from './teile/spieler.js?v=20261226-143902';
+import { sicher, auftrag, abbrechen, laeuft, platzFuer, alsMp3, istApfel } from './teile/motoren.js?v=20261226-143902';
+import { nimmAuf, ausDatei } from './teile/mikro.js?v=20261226-143902';
 
 const RATE = 44100, $ = s => document.querySelector(s), el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
 const FERTIG = [

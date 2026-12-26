@@ -1,10 +1,10 @@
 /* Rechnet im Hintergrund, damit die Oberfläche flüssig bleibt. Je Modell läuft ein eigener Arbeiter:
    Wird er beendet, ist auch sein Speicher wieder frei. */
 import * as ort from '../fremd/ort/ort.wasm.min.mjs';
-import { Fertig } from './fertig.js?v=20261226-143116';
-import { Eigen } from './eigen.js?v=20261226-143116';
-import { zufall } from './zufall.js?v=20261226-143116';
-import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, hoeheRate, hall, funk, fluestern, mische, faerbung, blech } from './klang.js?v=20261226-143116';
+import { Fertig } from './fertig.js?v=20261226-143902';
+import { Eigen } from './eigen.js?v=20261226-143902';
+import { zufall } from './zufall.js?v=20261226-143902';
+import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, hoeheRate, hall, funk, fluestern, mische, faerbung, blech } from './klang.js?v=20261226-143902';
 
 const frage = new URL(import.meta.url).searchParams, art = new URL(self.location.href).searchParams.get('motor') || frage.get('motor') || 'fertig', kerne = Number(new URL(self.location.href).searchParams.get('kerne')) || 1;
 ort.env.wasm.wasmPaths = new URL('../fremd/ort/', import.meta.url).href; ort.env.wasm.numThreads = self.crossOriginIsolated ? kerne : 1; ort.env.logLevel = 'error';
