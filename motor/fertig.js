@@ -1,7 +1,7 @@
-/* Die zehn fertigen Stimmen. Modell: Supertonic 3 (Supertone Inc., OpenRAIL-M), 44,1 kHz, 31 Sprachen.
+/* Die zehn Grundstimmen, aus denen alle fertigen und gebauten Stimmen entstehen. Modell: Supertonic 3 (Supertone Inc., OpenRAIL-M), 44,1 kHz, 31 Sprachen.
    Ablauf: Dauer schätzen, Text verstehen, aus Rauschen in wenigen Schritten Sprache formen, Klang erzeugen. */
-import { holeGruppen, hole, stil } from './laden.js?v=20261226-150435';
-import { mitGefuehl } from './text.js?v=20261226-150435';
+import { holeGruppen, hole, stil } from './laden.js?v=20261226-150638';
+import { mitGefuehl } from './text.js?v=20261226-150638';
 
 const KANAL = 144, STUECK = 3072, RATE = 44100;
 const ERSATZ = [[/[–—‑]/g, '-'], [/[“”„»«]/g, '"'], [/[‘’‚´`]/g, "'"], [/[_\[\]|/#→←]/g, ' '], [/[♥☆♡©\\*]/g, ''], [/ ([,.!?;:'])/g, '$1'], [/"{2,}/g, '"'], [/'{2,}/g, "'"], [/\s+/g, ' ']];
@@ -30,6 +30,8 @@ export class Fertig {
     this.dauer = await auf(b.dauer || b.dauerGross); this.text = await auf(b.text || b.textGross);
     if (b.gewichte) { let r = ausrollen(b.gewichte); delete b.gewichte; this.form = await auf(b.form, { externalData: [{ path: r.pfad, data: r.daten }] }); r = null; } else { this.form = await auf(b.formGross); delete b.formGross; }
     this.klang = await auf(b.klang || b.klangGross); this.bereit = true;
+    /* Die Stile aller Grundstimmen nebenbei holen, damit danach jede Stimme ohne Internet geht */
+    (async () => { for (const n of ['F1', 'F2', 'F3', 'F4', 'F5', 'M1', 'M2', 'M3', 'M4', 'M5']) await hole(stil(n)); })().catch(() => {});
   }
   /* „M1“ ist eine der zehn Stimmen, „M1*M3@30“ mischt 30 % der zweiten dazu und klingt wie eine eigene Person */
   async stil(id) {

@@ -1,11 +1,11 @@
 /* Aufnahme bearbeiten (Modus Erweitert): schneiden, Rauschen, Lautstärke, Tempo, Höhe, Klang, Raum.
    Gerechnet wird im Hintergrund, beim Anhören nur der Ausschnitt ab der Stelle, an der du stehst. */
-import { ROH } from '../motor/klang.js?v=20261226-150435';
-import { formeTon } from './motoren.js?v=20261226-150435';
-import { Welle, pegelVon } from './welle.js?v=20261226-150435';
-import { kern, spieler, halt, zeigeHoerer } from './kern.js?v=20261226-150435';
-import { Klang } from './spieler.js?v=20261226-150435';
-import { RATE, $, el, komma, uhr, lang, setze, melde, knopf, regler, auswahl, haken } from './helfer.js?v=20261226-150435';
+import { ROH } from '../motor/klang.js?v=20261226-150638';
+import { formeTon } from './motoren.js?v=20261226-150638';
+import { Welle, pegelVon } from './welle.js?v=20261226-150638';
+import { kern, spieler, halt, zeigeHoerer } from './kern.js?v=20261226-150638';
+import { Klang } from './spieler.js?v=20261226-150638';
+import { RATE, $, el, komma, uhr, lang, setze, melde, knopf, regler, auswahl, haken } from './helfer.js?v=20261226-150638';
 
 const vz = v => (v > 0 ? '+' : '') + komma(v), HOECHSTENS = 40;
 /* was: { x, rate, kopf, ja, nur: 'schnitt' (zum Klonen) | '', nimm(y) }. nimm bekommt Int16 in RATE, beim Klonen Float32 in der eigenen Rate. */

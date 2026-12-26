@@ -1,18 +1,18 @@
 /* Seite „Stücke“: Dokument laden, Rollen besetzen, das ganze Stück vertonen, anhören und sichern */
-import { gliedere, rollenVon, besetze, faerbe, vorschlaege, bildText, ablauf, dauerVon, ohneRegie } from '../motor/stueck.js?v=20261226-150435';
-import { ausPdf, ausWord, ausText, entziffere } from '../motor/dokument.js?v=20261226-150435';
-import { fuerMotor, grundtonVon, hoehenWort, sprache } from '../motor/stimmen.js?v=20261226-150435';
-import { packe } from '../motor/zip.js?v=20261226-150435';
-import * as lager from './lager.js?v=20261226-150435';
-import { vertoner, vorhanden } from './vertoner.js?v=20261226-150435';
-import { BandSpieler, bytes, BILD } from './bandspieler.js?v=20261226-150435';
-import { maleStimmbild, maleBand, ziehbar } from './welle.js?v=20261226-150435';
-import { mp3Kopf } from './motoren.js?v=20261226-150435';
-import { z, kern, spieler, erweitert, stimme, findeStimme, hoer, pruefeModelle, zeigeHoerer } from './kern.js?v=20261226-150435';
-import { oeffneBlatt } from './blatt.js?v=20261226-150435';
-import { feinText } from './sprechen.js?v=20261226-150435';
-import { bildVon } from './stimmseite.js?v=20261226-150435';
-import { $, el, uhr, komma, mb, setze, melde, frage, deute, reihe, uebergib, dateiname, knopf, regler, auswahl, haken, waehleDatei, zahl, Satz } from './helfer.js?v=20261226-150435';
+import { gliedere, rollenVon, besetze, faerbe, vorschlaege, bildText, ablauf, dauerVon, ohneRegie } from '../motor/stueck.js?v=20261226-150638';
+import { ausPdf, ausWord, ausText, entziffere } from '../motor/dokument.js?v=20261226-150638';
+import { fuerMotor, grundtonVon, hoehenWort, sprache } from '../motor/stimmen.js?v=20261226-150638';
+import { packe } from '../motor/zip.js?v=20261226-150638';
+import * as lager from './lager.js?v=20261226-150638';
+import { vertoner, vorhanden } from './vertoner.js?v=20261226-150638';
+import { BandSpieler, bytes, BILD } from './bandspieler.js?v=20261226-150638';
+import { maleStimmbild, maleBand, ziehbar } from './welle.js?v=20261226-150638';
+import { mp3Kopf } from './motoren.js?v=20261226-150638';
+import { z, kern, spieler, erweitert, stimme, findeStimme, hoer, pruefeModelle, zeigeHoerer } from './kern.js?v=20261226-150638';
+import { oeffneBlatt } from './blatt.js?v=20261226-150638';
+import { feinText } from './sprechen.js?v=20261226-150638';
+import { bildVon } from './stimmseite.js?v=20261226-150638';
+import { $, el, uhr, komma, mb, setze, melde, frage, deute, reihe, uebergib, dateiname, knopf, regler, auswahl, haken, waehleDatei, zahl, Satz } from './helfer.js?v=20261226-150638';
 
 const band = kern.band = new BandSpieler(), minuten = s => s < 90 ? Math.max(1, Math.round(s)) + ' Sekunden' : Math.round(s / 60) + ' Minuten', VORGABE = { ...lager.VORGABE, pauseWechsel: .45 };
 let akt = null, reiter = 'rollen', panne = null, fertigeDatei = null, beruehrt = 0;

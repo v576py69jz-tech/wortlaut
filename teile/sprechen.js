@@ -1,14 +1,14 @@
 /* Seite „Sprechen“: Text schreiben, Stimmen verteilen, sprechen lassen */
-import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=20261226-150435';
-import { rollenVon, besetze, kennung } from '../motor/stueck.js?v=20261226-150435';
-import { fuerMotor } from '../motor/stimmen.js?v=20261226-150435';
-import * as lager from './lager.js?v=20261226-150435';
-import { Klang } from './spieler.js?v=20261226-150435';
-import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-150435';
-import { sicher, abbrechen, belegt, platzFuer, alsMp3, vorrang } from './motoren.js?v=20261226-150435';
-import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, abdruck, pruefeModelle, merkeTakt, halt } from './kern.js?v=20261226-150435';
-import { RATE, $, el, komma, mb, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute } from './helfer.js?v=20261226-150435';
-import { SPRACHEN } from './blatt.js?v=20261226-150435';
+import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=20261226-150638';
+import { rollenVon, besetze, kennung } from '../motor/stueck.js?v=20261226-150638';
+import { fuerMotor } from '../motor/stimmen.js?v=20261226-150638';
+import * as lager from './lager.js?v=20261226-150638';
+import { Klang } from './spieler.js?v=20261226-150638';
+import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-150638';
+import { sicher, abbrechen, belegt, platzFuer, alsMp3, vorrang } from './motoren.js?v=20261226-150638';
+import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, abdruck, pruefeModelle, merkeTakt, halt } from './kern.js?v=20261226-150638';
+import { RATE, $, el, komma, mb, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute } from './helfer.js?v=20261226-150638';
+import { SPRACHEN } from './blatt.js?v=20261226-150638';
 
 let p = null, e = null, besetzung = {}, lage = 'leer', stand = {}, haupt = null, lauf = null, vorrat = new Map(); const beiEnde = [];
 export const neueAufnahme = f => beiEnde.push(f);

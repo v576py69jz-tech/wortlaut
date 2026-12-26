@@ -1,6 +1,6 @@
 /* Kleine Helfer, die jede Seite braucht */
-import { wav } from '../motor/klang.js?v=20261226-150435';
-import { alsMp3, istApfel } from './motoren.js?v=20261226-150435';
+import { wav } from '../motor/klang.js?v=20261226-150638';
+import { alsMp3, istApfel } from './motoren.js?v=20261226-150638';
 
 export const RATE = 44100, $ = s => document.querySelector(s), el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
 export const komma = (n, s = 1) => n.toLocaleString('de-DE', { maximumFractionDigits: s }), mb = b => Math.max(1, Math.round(b / 1e6));
