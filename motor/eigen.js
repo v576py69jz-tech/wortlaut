@@ -1,11 +1,11 @@
 /* Eigene Stimmen. Modell: Pocket TTS (Kyutai, CC BY 4.0), deutsches Paket, als ONNX von KevinAHM.
    Klonen heißt hier: Die Aufnahme wird einmal in einen Stimmabdruck umgerechnet. Mit ihm
    spricht das Modell danach jeden Text, Bild für Bild zu je 80 Millisekunden. */
-import { holeGruppen } from './laden.js?v=20261226-145103';
-import { ohneGefuehl, saetze } from './text.js?v=20261226-145103';
-import { Woerter } from './woerter.js?v=20261226-145103';
-import { zuschneiden, pausenKuerzen } from './klang.js?v=20261226-145103';
-import { zufall } from './zufall.js?v=20261226-145103';
+import { holeGruppen } from './laden.js?v=20261226-145741';
+import { ohneGefuehl, saetze } from './text.js?v=20261226-145741';
+import { Woerter } from './woerter.js?v=20261226-145741';
+import { zuschneiden, pausenKuerzen } from './klang.js?v=20261226-145741';
+import { zufall } from './zufall.js?v=20261226-145741';
 
 const RATE = 24000, BILD = 1920, STUECKE = 44, ANLAUF = 'Hier kommt der nächste Satz.', DANACH = ' Und dann geht es weiter.';
 const FELD = { float32: Float32Array, int64: BigInt64Array, bool: Uint8Array };
@@ -13,8 +13,6 @@ const FELD = { float32: Float32Array, int64: BigInt64Array, bool: Uint8Array };
 const weg = t => { try { const b = t?.data?.buffer; if (b?.byteLength > 65536) b.transfer ? b.transfer(0) : structuredClone(b, { transfer: [b] }); } catch {} };
 const npy = b => { const v = new DataView(b.buffer, b.byteOffset), k = v.getUint16(8, true); return new Float32Array(b.slice(10 + k).buffer); };
 
-/* Lauteste Zehntelsekunde */
-const spitze = teile => { let m = 0; for (const x of teile) for (let i = 0; i + 2400 <= x.length; i += 2400) { let s = 0; for (let k = i; k < i + 2400; k++) s += x[k] * x[k]; m = Math.max(m, Math.sqrt(s / 2400)); } return m; };
 /* Sucht die Pause nach dem ersten Satz: Sie liegt zwischen fruehestens und spaetestens (Sekunden nach dem ersten Laut) und ist dort die längste */
 function naht(x, fruehestens, spaetestens) {
   const f = 480, n = Math.floor(x.length / f), e = new Float32Array(n); let max = 0; for (let k = 0; k < n; k++) { let s = 0; for (let j = k * f; j < (k + 1) * f; j++) s += x[j] ** 2; e[k] = Math.sqrt(s / f); if (e[k] > max) max = e[k]; }
@@ -90,8 +88,8 @@ export class Eigen {
       for (const [versuch, weg] of (probe.wege || (an.bilder ? ['anlauf', 'vorweg', 'anlauf', 'kalt'] : ['vorweg', 'vorweg', 'kalt', 'vorweg'])).entries()) {
         const mit = weg === 'anlauf' && an.bilder ? an : null, davor = weg === 'vorweg' ? Math.ceil(an.s * this.bau.frame_rate) : 0; this.notiz.versuche++;
         const r = await this.#teil(this.woerter.zerlege(weg === 'kalt' ? satz : an.text + ' ' + satz), basis.zustand, { ...m, bilder: m.bilder + davor + (davor && 8), mindest: m.mindest + davor, ausdruck: ausdruck * (versuch ? .8 : 1), an: mit, sanft: mit ? 0 : 8, stumm: mit ? an.max * .08 : 0 }, a => melde((i + a) / teile.length), pruefeAbbruch);
-        if (davor) { const k = naht(r.pcm, an.s * .6, an.s * 1.6); if (k) r.pcm = r.pcm.slice(Math.max(k.ende, k.weiter - Math.round(.06 * RATE))); else r.fertig = false; }
-        r.s = zuschneiden(r.pcm, RATE).length / RATE; r.gut = r.fertig && r.s > sek * .5 && r.s < sek * 2 + 1; r.weit = Math.abs(Math.log(Math.max(.1, r.s) / sek)) + (r.fertig ? 0 : 1);
+        if (davor) { const k = naht(r.pcm, an.s * .6, an.s * 1.6); if (k) r.pcm = r.pcm.slice(Math.max(k.ende, k.weiter - Math.round(.06 * RATE))); else { r.fertig = false; r.still = false; } }
+        r.s = zuschneiden(r.pcm, RATE).length / RATE; r.gut = (r.fertig || r.still && r.s > sek * .8) && r.s > sek * .5 && r.s < sek * 2 + 1; r.weit = Math.abs(Math.log(Math.max(.1, r.s) / sek)) + (r.fertig ? 0 : 1);
         this.notiz.bericht += `${weg[0]}${r.fertig ? 'E' + r.ende : r.still ? 's' : 'x'}/${r.bilder.length}:${r.s.toFixed(1)}/${sek.toFixed(1)} `; if (!best || r.gut || r.weit < best.weit && !best.gut) best = r; if (r.gut) break;
       }
       if (aus.length) aus.push(new Float32Array(Math.round(.16 * RATE))); aus.push(pausenKuerzen(best.pcm, RATE, .6));
@@ -110,13 +108,15 @@ export class Eigen {
       const r = await this.klang.run({ latent: this.T('float32', d, [1, offen.length, L]), ...klang }), neu = this.weiter(this.klang, r, this.bau.mimi_state_manifest, 1); for (const k in klang) weg(klang[k]); klang = neu; pcm.push(Float32Array.from(r[this.klang.outputNames[0]].data)); offen = [];
     };
     await klinge(); pcm.length = 0;
+    /* Mitten im Text mehr als eine Sekunde Stille heißt: Es kommt nichts mehr. Dann gleich neu ansetzen statt bis zum Ende zu warten. */
+    let gesprochen = false, ruhe = 0, laut = stumm / .08; const horche = x => { for (let a = 0; a + 480 <= x.length; a += 480) { let s = 0; for (let k = a; k < a + 480; k++) s += x[k] * x[k]; s = Math.sqrt(s / 480); if (s > laut * .06 && s > .002) { ruhe = 0; if (s > .01) gesprochen = true; } else ruhe += 480; if (s > laut) laut = s; } };
     for (let i = 0; i < grenze; i++) {
       if (i % 3 === 0) { await pruefeAbbruch(); melde(Math.min(.98, i * 1.7 / grenze)); }
       const r = await this.denke(this.T('float32', vor, [1, 1, L]), nichts, zustand); zustand = r.zustand;
       if (ende < 0 && i >= mindest && r.ende > -4) ende = i; if (ende >= 0 && i >= ende + nachher) break;
       let x = new Float32Array(L); const st = i < sanft ? std * .6 : std; for (let k = 0; k < L; k++) x[k] = st * zufall.normal();
       for (let s = 0; s < schritte; s++) { const f = (await this.fluss.run({ c: r.hinweis, s: this.T('float32', new Float32Array([s * dt]), [1, 1]), t: this.T('float32', new Float32Array([(s + 1) * dt]), [1, 1]), x: this.T('float32', x, [1, L]) }))[this.fluss.outputNames[0]].data, y = new Float32Array(L); for (let k = 0; k < L; k++) y[k] = x[k] + f[k] * dt; x = y; }
-      offen.push(x); bilder.push(x); vor = x; if (offen.length >= 12) { await klinge(); if (stumm && i === 23 && spitze(pcm) < stumm) { still = true; break; } }
+      offen.push(x); bilder.push(x); vor = x; if (offen.length >= 12 || ende < 0 && gesprochen && offen.length >= 6) { await klinge(); horche(pcm.at(-1)); if (stumm && i >= 23 && !gesprochen) { still = true; break; } if (ende < 0 && gesprochen && ruhe > 1.05 * RATE) { still = true; break; } }
     }
     await klinge(); for (const k in zustand) weg(zustand[k]); for (const k in klang) weg(klang[k]);
     const y = new Float32Array(pcm.reduce((s, a) => s + a.length, 0)); let o = 0; for (const a of pcm) { y.set(a, o); o += a.length; } return { pcm: y, bilder, ende, still, fertig: ende >= 0 };

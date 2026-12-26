@@ -1,13 +1,13 @@
 /* Seite „Klonen“: aufnehmen, Datei wählen oder Link einfügen, prüfen, Stimme anlegen */
-import { pruefe, zu16, besteStelle } from '../motor/klang.js?v=20261226-145103';
-import * as lager from './lager.js?v=20261226-145103';
-import { nimmAuf, ausDatei } from './mikro.js?v=20261226-145103';
-import { Klang } from './spieler.js?v=20261226-145103';
-import { auftrag, abbrechen, belegt, platzFuer, vorrang } from './motoren.js?v=20261226-145103';
-import { schneide } from './schnitt.js?v=20261226-145103';
-import { geaendert } from './sprechen.js?v=20261226-145103';
-import { z, kern, spieler, erweitert, pruefeModelle, spiele, halt, hoerStimme, zeigeHoerer } from './kern.js?v=20261226-145103';
-import { $, el, mb, lang, uhr, setze, melde, frage, wach, deute, knopf, waehleDatei, Satz } from './helfer.js?v=20261226-145103';
+import { pruefe, zu16, besteStelle } from '../motor/klang.js?v=20261226-145741';
+import * as lager from './lager.js?v=20261226-145741';
+import { nimmAuf, ausDatei } from './mikro.js?v=20261226-145741';
+import { Klang } from './spieler.js?v=20261226-145741';
+import { auftrag, abbrechen, belegt, platzFuer, vorrang } from './motoren.js?v=20261226-145741';
+import { schneide } from './schnitt.js?v=20261226-145741';
+import { geaendert } from './sprechen.js?v=20261226-145741';
+import { z, kern, spieler, erweitert, pruefeModelle, spiele, halt, hoerStimme, zeigeHoerer } from './kern.js?v=20261226-145741';
+import { $, el, mb, lang, uhr, setze, melde, frage, wach, deute, knopf, waehleDatei, Satz } from './helfer.js?v=20261226-145741';
 
 const LESETEXT = 'Heute Morgen war es noch dunkel, als ich losging. Die Straße war leer, nur beim Bäcker brannte schon Licht. Ich habe zwei Brötchen gekauft und bin den langen Weg am Fluss entlang gelaufen. Kennst du das, wenn alles still ist und man plötzlich richtig gut nachdenken kann?', GENUG = 15;
 let klon = null;

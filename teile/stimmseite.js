@@ -1,10 +1,10 @@
 /* Seite „Stimmen“: anhören und aussuchen. Seite „Bauen“: eine Stimme beschreiben oder von Hand einstellen. */
-import { FERTIG, GRUPPEN, fuerMotor, grundtonVon, hoehenWort, beschreibe, teileVon, mischId, hertz } from '../motor/stimmen.js?v=20261226-145103';
-import * as lager from './lager.js?v=20261226-145103';
-import { maleStimmbild } from './welle.js?v=20261226-145103';
-import { z, kern, spieler, erweitert, stimme, findeStimme, hoer, hoerStimme, halt, zeigeHoerer, PROBE } from './kern.js?v=20261226-145103';
-import { $, el, komma, zahl, setze, melde, frage, knopf, regler, auswahl, css, wachse } from './helfer.js?v=20261226-145103';
-import { geaendert } from './sprechen.js?v=20261226-145103';
+import { FERTIG, GRUPPEN, fuerMotor, grundtonVon, hoehenWort, beschreibe, teileVon, mischId, hertz } from '../motor/stimmen.js?v=20261226-145741';
+import * as lager from './lager.js?v=20261226-145741';
+import { maleStimmbild } from './welle.js?v=20261226-145741';
+import { z, kern, spieler, erweitert, stimme, findeStimme, hoer, hoerStimme, halt, zeigeHoerer, PROBE } from './kern.js?v=20261226-145741';
+import { $, el, komma, zahl, setze, melde, frage, knopf, regler, auswahl, css, wachse } from './helfer.js?v=20261226-145741';
+import { geaendert } from './sprechen.js?v=20261226-145741';
 
 let gruppe = 'alle', offen = false;
 export const stimmenZu = () => { gruppe = 'alle'; offen = false; };

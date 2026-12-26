@@ -1,8 +1,9 @@
 /* Spielt ein vertontes Stück. Es läuft über ein <audio>, damit es bei gesperrtem Bildschirm weitergeht.
    Eine Strecke reicht bis zum Ende der Szene oder bis zur ersten Lücke, danach folgt die nächste. */
-import { mp3Leer } from './motoren.js?v=20261226-145103';
-import { zeile } from './vertoner.js?v=20261226-145103';
-import { RATE } from './helfer.js?v=20261226-145103';
+import { mp3Leer } from './motoren.js?v=20261226-145741';
+import { zeile } from './vertoner.js?v=20261226-145741';
+import { wav } from '../motor/klang.js?v=20261226-145741';
+import { RATE } from './helfer.js?v=20261226-145741';
 
 export const BILD = 1152 / 44100; export const alsBilder = s => Math.max(0, Math.round(s / BILD));
 /* Die MP3-Bytes für die Sprechstücke von a bis b, mit allen Pausen. lang(i): Bilder des Stücks oder null, wenn es fehlt. */
@@ -10,6 +11,7 @@ export async function bytes(id, teile, da, a, b, pauseAmEnde = true) {
   const leer = await mp3Leer(RATE), aus = [], still = n => { for (let i = 0; i < n; i++) aus.push(leer[i % leer.length]); };
   for (let i = a; i <= b; i++) { const s = teile[i]; if (s.stumm) still(alsBilder(s.sek)); else { const x = await zeile(id, s.k, da.get(s.k)); if (x) aus.push(x); else { da.delete(s.k); still(alsBilder(s.sek)); } } if (i < b || pauseAmEnde) still(alsBilder(s.pause)); } return aus;
 }
+let LEISE = '';
 export class BandSpieler extends EventTarget {
   constructor() {
     super(); const a = this.a = new Audio(); a.preload = 'auto'; a.setAttribute('playsinline', ''); this.st = null; this.i = 0; this.t = 0; this.an = false; this.wartet = false; this.strecke = null; this.lauf = 0;
@@ -23,7 +25,7 @@ export class BandSpieler extends EventTarget {
   bereit(i) { const s = this.st.teile[i]; return !!s && (s.stumm || this.st.da.has(s.k)); }
   /* Muss direkt im Tippen aufgerufen werden: Ein kurzer stiller Ton schaltet das Abspielen auf iPhone und iPad frei. */
   async spiele(i = this.i, t = i === this.i ? this.t : 0) {
-    if (!this.st) return; const nr = ++this.lauf; if (!this.frei) { this.wechselt = true; mp3Leer(RATE).then(l => { if (!this.frei && this.lauf === nr) { this.a.src = URL.createObjectURL(new Blob(l, { type: 'audio/mpeg' })); this.a.play().then(() => { this.frei = true; }, () => {}); } }); }
+    if (!this.st) return; const nr = ++this.lauf; if (!this.frei) { this.wechselt = true; this.a.src = LEISE ||= URL.createObjectURL(new Blob([wav(new Int16Array(4410), 44100)], { type: 'audio/wav' })); this.a.play().catch(() => {}); }
     this.an = true; this.wartet = false; this.i = i; this.t = t; const s = this.strecke; if (s && s.st === this.st.teile && i >= s.von && i <= s.bis) { this.wechselt = true; this.a.currentTime = s.start[i - s.von] + t; await this.#los(nr); return; }
     await this.#lade(i, t, nr);
   }

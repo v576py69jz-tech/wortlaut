@@ -1,18 +1,18 @@
 /* Seite „Stücke“: Dokument laden, Rollen besetzen, das ganze Stück vertonen, anhören und sichern */
-import { gliedere, rollenVon, besetze, faerbe, vorschlaege, bildText, ablauf, dauerVon, ohneRegie } from '../motor/stueck.js?v=20261226-145103';
-import { ausPdf, ausWord, ausText, entziffere } from '../motor/dokument.js?v=20261226-145103';
-import { fuerMotor, grundtonVon, hoehenWort, sprache } from '../motor/stimmen.js?v=20261226-145103';
-import { packe } from '../motor/zip.js?v=20261226-145103';
-import * as lager from './lager.js?v=20261226-145103';
-import { vertoner, vorhanden } from './vertoner.js?v=20261226-145103';
-import { BandSpieler, bytes, BILD } from './bandspieler.js?v=20261226-145103';
-import { maleStimmbild, maleBand, ziehbar } from './welle.js?v=20261226-145103';
-import { mp3Kopf } from './motoren.js?v=20261226-145103';
-import { z, kern, spieler, erweitert, stimme, findeStimme, hoer, pruefeModelle, zeigeHoerer } from './kern.js?v=20261226-145103';
-import { oeffneBlatt } from './blatt.js?v=20261226-145103';
-import { feinText } from './sprechen.js?v=20261226-145103';
-import { bildVon } from './stimmseite.js?v=20261226-145103';
-import { $, el, uhr, komma, mb, setze, melde, frage, deute, uebergib, dateiname, knopf, regler, auswahl, haken, waehleDatei, zahl, Satz } from './helfer.js?v=20261226-145103';
+import { gliedere, rollenVon, besetze, faerbe, vorschlaege, bildText, ablauf, dauerVon, ohneRegie } from '../motor/stueck.js?v=20261226-145741';
+import { ausPdf, ausWord, ausText, entziffere } from '../motor/dokument.js?v=20261226-145741';
+import { fuerMotor, grundtonVon, hoehenWort, sprache } from '../motor/stimmen.js?v=20261226-145741';
+import { packe } from '../motor/zip.js?v=20261226-145741';
+import * as lager from './lager.js?v=20261226-145741';
+import { vertoner, vorhanden } from './vertoner.js?v=20261226-145741';
+import { BandSpieler, bytes, BILD } from './bandspieler.js?v=20261226-145741';
+import { maleStimmbild, maleBand, ziehbar } from './welle.js?v=20261226-145741';
+import { mp3Kopf } from './motoren.js?v=20261226-145741';
+import { z, kern, spieler, erweitert, stimme, findeStimme, hoer, pruefeModelle, zeigeHoerer } from './kern.js?v=20261226-145741';
+import { oeffneBlatt } from './blatt.js?v=20261226-145741';
+import { feinText } from './sprechen.js?v=20261226-145741';
+import { bildVon } from './stimmseite.js?v=20261226-145741';
+import { $, el, uhr, komma, mb, setze, melde, frage, deute, reihe, uebergib, dateiname, knopf, regler, auswahl, haken, waehleDatei, zahl, Satz } from './helfer.js?v=20261226-145741';
 
 const band = kern.band = new BandSpieler(), minuten = s => s < 90 ? Math.max(1, Math.round(s)) + ' Sekunden' : Math.round(s / 60) + ' Minuten', VORGABE = { ...lager.VORGABE, pauseWechsel: .45 };
 let akt = null, reiter = 'rollen', panne = null, fertigeDatei = null, beruehrt = 0;
@@ -42,15 +42,16 @@ export async function nimmDokument(datei) {
 async function textEinfuegen() { const a = await frage({ text: 'Text einfügen', mehr: 'Schreib vor jede Zeile, wer spricht, zum Beispiel „Anna: Komm rein!“.', ja: 'Weiter', lang: '' }); if (a.wahl === 'ja' && a.feld) try { await lege(ausText(a.feld), ''); } catch (e) { console.error(e); melde('Damit kann ich nichts anfangen.'); } }
 async function lege(absaetze, name) {
   const st = gliedere(absaetze, name); if (!st.rollen.length) throw new Satz('Kein Text gefunden', 'In diesem Dokument steht nichts, was man sprechen könnte.');
-  const s = { id: 's' + Date.now().toString(36), titel: (st.titel || name.replace(/\.[^.]+$/, '') || 'Ohne Titel').slice(0, 90), angelegt: Date.now(), st, wahl: besetze(st.rollen), farben: faerbe(st.rollen), e: { ...VORGABE, aussprache: z.e.aussprache, sprache: sprache(st.zeilen.filter(x => x.a === 'rede').slice(0, 60).map(x => x.t).join(' ')) }, ansagen: false, fertig: 0 };
-  s.dauer = ablauf({ ...st, ansagen: false }, s.wahl, s.e, stimme).reduce((x, y) => x + dauerVon(y, s.e) + y.pause, 0); await lager.lege('stuecke', s); reiter = 'rollen'; location.hash = 'stueck-' + s.id; navigator.storage?.persist?.().catch(() => {});
+  const s = { id: 's' + Date.now().toString(36), titel: (st.titel || reihe(st.rollen.filter(r => !r.bild.erz).slice(0, 3).map(r => r.name)) || 'Ohne Titel').slice(0, 90), angelegt: Date.now(), st, wahl: besetze(st.rollen), farben: faerbe(st.rollen), sprache: sprache(st.zeilen.filter(x => x.a === 'rede').slice(0, 60).map(x => x.t).join(' ')), e: { ...VORGABE, aussprache: z.e.aussprache }, ansagen: false, fertig: 0 };
+  s.dauer = ablauf({ ...st, ansagen: false }, s.wahl, wirksam(s), stimme).reduce((x, y) => x + dauerVon(y, s.e) + y.pause, 0); await lager.lege('stuecke', s); reiter = 'rollen'; location.hash = 'stueck-' + s.id; navigator.storage?.persist?.().catch(() => {});
 }
 
 /* ---------- Ein Stück ---------- */
+const wirksam = s => ({ ...s.e, sprache: s.e.sprache === 'auto' ? s.sprache || 'de' : s.e.sprache });
 const ganzDa = () => akt.teile.every((_, i) => da(i)), da = i => { const s = akt.teile[i]; return s.stumm || akt.da.has(s.k); };
 function rechne() {
   const { s } = akt, vor = akt.teile?.[band.ist(s.id) ? band.i : 0]; let ersatz = null; for (const r of s.st.rollen) { const w = s.wahl[r.name]; if (!w || !w.bau && !findeStimme(w.id)) { ersatz ||= besetze(s.st.rollen); s.wahl[r.name] = ersatz[r.name]; } s.farben[r.name] ||= '#A79C82'; }
-  akt.teile = ablauf({ ...s.st, ansagen: s.ansagen }, s.wahl, s.e, stimme); messe(); if (vor && band.ist(s.id)) { const i = akt.teile.findIndex(x => x.z === vor.z); band.halt(); band.i = Math.max(0, i); band.t = 0; } band.strecke = null; if (band.ist(s.id) || !band.an) band.setze({ id: s.id, titel: s.titel, teile: akt.teile, da: akt.da, szenen: s.st.szenen }); fertigeDatei = null;
+  akt.e = wirksam(s); akt.teile = ablauf({ ...s.st, ansagen: s.ansagen }, s.wahl, akt.e, stimme); messe(); if (vor && band.ist(s.id)) { const i = akt.teile.findIndex(x => x.z === vor.z); band.halt(); band.i = Math.max(0, i); band.t = 0; } band.strecke = null; if (band.ist(s.id) || !band.an) band.setze({ id: s.id, titel: s.titel, teile: akt.teile, da: akt.da, szenen: s.st.szenen }); fertigeDatei = null;
 }
 /* Zeiten: gemessen, wo es schon Ton gibt, sonst geschätzt */
 function messe() {
@@ -71,17 +72,17 @@ function buehne() {
   if (panne) { a = panne.kopf; b = panne.text; } else if (j?.laden) { a = j.laden.da >= j.laden.alles ? 'Gleich geht es los' : 'Noch ' + mb(j.laden.alles - j.laden.da) + ' MB'; b = j.laden.da >= j.laden.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Das Sprachmodell wird einmal geladen. Danach geht es ohne Internet.'; anteil = j.laden.da / j.laden.alles; }
   else if (j) { const r = vertoner.rest(); a = r === null ? 'Gleich geht es los' : 'Noch ' + minuten(r); b = proz + ' % sind vertont. Du kannst schon reinhören.'; } else { a = minuten(akt.ganz); b = alles ? 'Alles ist vertont.' : akt.fertig > .001 ? proz + ' % sind vertont.' : (s.st.szenen.length > 1 ? s.st.szenen.length + ' Szenen und ' : '') + zahl(s.st.rollen.length, 'Rolle', 'Rollen') + '. So lang wird es ungefähr.'; }
   if (spielt && !panne) b = band.wartet ? 'Diese Stelle ist gleich fertig.' : x?.r ? x.r + (x.stumm ? ', das bist du' : ', gesprochen von ' + (x.chor ? 'mehreren Stimmen' : stimme(s.wahl[x.r].id).name)) : 'Ansage';
-  $('#buehne').classList.toggle('fehler', !!panne); setze($('#btitel'), s.titel); setze($('#bkopf'), a); setze($('#bneben'), b); $('#bpegel').style.transform = `scaleX(${anteil})`; setze($('#bsname'), szTitel(sz)); setze($('#bzeit'), uhr(ortJetzt()) + ' / ' + uhr(sz?.sek || 0)); const k = $('#bspiel'); k.toggleAttribute('data-an', spielt && !band.wartet); k.toggleAttribute('data-warte', spielt && band.wartet); k.setAttribute('aria-label', spielt ? 'Anhalten' : 'Abspielen'); k.classList.toggle('haupt', alles || !!j);
+  $('#buehne').classList.toggle('fehler', !!panne); setze($('#btitel span'), s.titel); setze($('#bkopf'), a); setze($('#bneben'), b); $('#bpegel').style.transform = `scaleX(${anteil})`; setze($('#bsname'), szTitel(sz)); setze($('#bzeit'), uhr(ortJetzt()) + ' / ' + uhr(sz?.sek || 0)); const k = $('#bspiel'); k.toggleAttribute('data-an', spielt && !band.wartet); k.toggleAttribute('data-warte', spielt && band.wartet); k.setAttribute('aria-label', spielt ? 'Anhalten' : 'Abspielen'); k.classList.toggle('haupt', alles || !!j);
   $('#bvor').hidden = $('#bnach').hidden = s.st.szenen.length < 2; $('#bsichern').hidden = akt.fertig < .001; const v = $('#vertonen'); v.hidden = alles && !j; setze(v, j ? 'Vertonen anhalten' : panne ? 'Nochmal versuchen' : laden > 2e6 ? 'Einmal laden und vertonen (' + mb(laden) + ' MB)' : akt.fertig > .001 ? 'Weiter vertonen' : 'Alles vertonen'); v.classList.toggle('ruhig', !!j); setze($('#bfeinstand'), feinText(s.e)); const w = $('#band'); w.setAttribute('aria-valuemax', Math.round(sz?.sek || 0)); w.setAttribute('aria-valuenow', Math.round(ortJetzt())); w.setAttribute('aria-valuetext', uhr(ortJetzt()) + ' von ' + uhr(sz?.sek || 0) + (x?.r ? ', ' + x.r : '')); maleOben();
 }
 const maleOben = () => { const s = szeneJetzt(); if (s) maleBand($('#band canvas'), s.stuecke, { ort: ortJetzt(), sek: s.sek }); };
 function spieleAb(i, t = 0) { if (i < 0 || !akt.teile[i]) return; spieler.halt(); if (!band.ist(akt.s.id)) { band.halt(); band.setze({ id: akt.s.id, titel: akt.s.titel, teile: akt.teile, da: akt.da, szenen: akt.s.st.szenen }, i); } if (!da(i) && !vertoner.laeuft(akt.s.id)) vertone(i); band.spiele(i, t); }
 async function vertone(ab) {
   const s = akt.s; panne = null; await pruefeModelle(); if (vertoner.job && !vertoner.laeuft(s.id)) { if ((await frage({ text: 'Dieses Stück zuerst?', mehr: 'Gerade wird noch ein anderes vertont. Es bleibt liegen, du kannst es später fortsetzen.', ja: 'Dieses zuerst' })).wahl !== 'ja') return; }
-  vertoner.start(s.id, akt.teile, akt.da, s.e, ab ?? jetzt()); buehne();
+  vertoner.start(s.id, akt.teile, akt.da, akt.e, ab ?? jetzt()); buehne();
 }
 /* Nach jeder Änderung: neu planen, sichern, und wenn gerade vertont wird, damit weitermachen */
-async function geaendert({ rollen = false } = {}) { const j = vertoner.laeuft(akt.s.id); if (j) vertoner.halt(); if (rollen) { akt.s.st.rollen = rollenVon(akt.s.st); akt.s.farben = { ...faerbe(akt.s.st.rollen), ...akt.s.farben }; } rechne(); await sichere(); if (j) vertoner.start(akt.s.id, akt.teile, akt.da, akt.s.e, jetzt()); buehne(); zeigeInhalt(); }
+async function geaendert({ rollen = false } = {}) { const j = vertoner.laeuft(akt.s.id); if (j) vertoner.halt(); if (rollen) { akt.s.st.rollen = rollenVon(akt.s.st); akt.s.farben = { ...faerbe(akt.s.st.rollen), ...akt.s.farben }; } rechne(); await sichere(); if (j) vertoner.start(akt.s.id, akt.teile, akt.da, akt.e, jetzt()); buehne(); zeigeInhalt(); }
 
 /* ---------- Unten: Rollen, Szenen, Text ---------- */
 function zeigeInhalt() {
@@ -112,13 +113,13 @@ function markiere(sofort) {
   if (!hier()) return; const l = $('#bliste'), an = band.ist(akt.s.id) && (band.an || band.i || band.t), x = akt.teile[jetzt()]; l.querySelectorAll('.jetzt').forEach(e => e.classList.remove('jetzt')); if (!an || !x) return; const e = reiter === 'text' ? l.querySelector(`[data-z="${x.z}"]`) : reiter === 'szenen' ? l.querySelector(`[data-szene="${x.s}"]`) : null; if (!e) return; e.classList.add('jetzt'); if (reiter === 'text' && (sofort || performance.now() - beruehrt > 5000)) { const o = e.offsetTop - l.offsetTop - l.clientHeight * .3; l.scrollTo({ top: o, behavior: sofort || matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
 }
 const satzVon = r => { const a = akt.s.st.zeilen.filter(x => x.a === 'rede' && x.r === r.name).map(x => ohneRegie(x.t)).filter(t => t.length > 3); return (a.find(t => t.length > 40 && t.length < 150) || a.sort((x, y) => Math.abs(x.length - 80) - Math.abs(y.length - 80))[0] || 'Hallo.').slice(0, 220).replace(/\s\S*$/, m => /[.!?…“"]$/.test(m) ? m : m + '.'); };
-const hoerRolle = (r, w = akt.s.wahl[r.name], q = 'part:' + r.name) => hoer(q, satzVon(r), fuerMotor(stimme(w.id), {}, { ...w, fx: (w.fx || '') + (r.echo ? 'h' : '') }), { sag: t => t ? setze($('#bneben'), t) : buehne() });
+const hoerRolle = (r, w = akt.s.wahl[r.name], q = 'part:' + r.name, sag = t => t ? setze($('#bneben'), t) : buehne()) => hoer(q, satzVon(r), fuerMotor(stimme(w.id), {}, { ...w, fx: (w.fx || '') + (r.echo ? 'h' : '') }), { sag });
 
 /* ---------- Rolle und Zeile ändern ---------- */
 function zeigeRolle(name) {
-  const r = akt.s.st.rollen.find(x => x.name === name), d = $('#rblatt'), f = d.querySelector('form'); if (!r) return; const w = { ...akt.s.wahl[name] }, b = r.bild, kopf = el('div', 'rollenkopf'), spiel = el('button', 'spiel'), c = el('canvas'), h = el('h2', '', name), p = el('p'); h.id = 'rname'; spiel.type = 'button'; spiel.dataset.q = 'part:' + name; spiel.setAttribute('aria-label', name + ' anhören'); spiel.onclick = () => hoerRolle(r, w); const wellen = el('div', 'stimmbild'); wellen.append(spiel, c); kopf.append(h, p, wellen);
+  const r = akt.s.st.rollen.find(x => x.name === name), d = $('#rblatt'), f = d.querySelector('form'); if (!r) return; const w = { ...akt.s.wahl[name] }, b = r.bild, kopf = el('div', 'rollenkopf'), spiel = el('button', 'spiel'), c = el('canvas'), h = el('h2', '', name), p = el('p'); h.id = 'rname'; spiel.type = 'button'; spiel.dataset.q = 'part:' + name; spiel.setAttribute('aria-label', name + ' anhören'); const sag = t => t ? setze(p, t) : zeig(); spiel.onclick = () => hoerRolle(r, w, 'part:' + name, sag); const wellen = el('div', 'stimmbild'); wellen.append(spiel, c); kopf.append(h, p, wellen);
   let neuerName = name, mit = ''; const hz = () => grundtonVon(stimme(w.id)) * 2 ** ((w.hoehe || 0) / 12) || null, zeig = () => { setze(p, `${bildText(b)}. ${zahl(r.zeilen, 'Einsatz', 'Einsätze')}${akt.s.st.szenen.length > 1 ? ' in ' + zahl(r.szenen.length, 'Szene', 'Szenen') : ''}, ${komma(r.anteil * 100, r.anteil < .01 ? 1 : 0)} % der Sprechzeit.`); maleStimmbild(c, { ...bildVon(stimme(w.id), { ...w, fx: (w.fx || '') + (r.echo ? 'h' : '') }) }, akt.s.farben[name]); for (const e of f.querySelectorAll('.wer')) { const an = e.dataset.id === w.id; e.classList.toggle('ist', an); e.querySelector('.name').toggleAttribute('aria-current', an); } };
-  const liste = el('div', 'werliste'), zeile = s => { const e = el('div', 'eintrag wer'), a = el('button', 'hoer'), n = el('button', 'name'); a.type = n.type = 'button'; e.dataset.id = s.id; a.dataset.q = 'wer:' + s.id; a.setAttribute('aria-label', s.name + ' anhören'); a.onclick = () => hoerRolle(r, { ...w, id: s.id, hoehe: s.id === w.id ? w.hoehe : 0 }, 'wer:' + s.id); n.append(el('b', '', s.name), el('span', '', s.wie || 'eigene Stimme')); n.onclick = () => { if (w.id !== s.id) { w.id = s.id; w.hoehe = 0; hoch?.setze(0); } zeig(); }; e.append(a, n); return e; };
+  const liste = el('div', 'werliste'), zeile = s => { const e = el('div', 'eintrag wer'), a = el('button', 'hoer'), n = el('button', 'name'); a.type = n.type = 'button'; e.dataset.id = s.id; a.dataset.q = 'wer:' + s.id; a.setAttribute('aria-label', s.name + ' anhören'); a.onclick = () => hoerRolle(r, { ...w, id: s.id, hoehe: s.id === w.id ? w.hoehe : 0 }, 'wer:' + s.id, sag); n.append(el('b', '', s.name), el('span', '', s.wie || 'eigene Stimme')); n.onclick = () => { if (w.id !== s.id) { w.id = s.id; w.hoehe = 0; hoch?.setze(0); } zeig(); }; e.append(a, n); return e; };
   const passend = vorschlaege(r, 5), alle = [stimme(w.id), ...kern.eigene.filter(s => s.id !== w.id).slice(0, 4), ...passend.filter(s => s.id !== w.id)]; liste.append(el('h3', '', 'Diese Stimmen passen'), ...alle.map(zeile), knopf('Alle Stimmen', () => { nimm(false); kern.waehlt = { kopf: 'Wer spricht ' + name + '?', hinweis: 'Zum Anhören sagt jede Stimme einen Satz von ' + name + '.', jetzt: w.id, probe: satzVon(r), zurueck: 'stueck-' + akt.s.id, nimm: async id => { akt.s.wahl[name] = { ...akt.s.wahl[name], id, hoehe: 0 }; await geaendert(); } }; d.close('weg'); location.hash = 'stimmen'; }));
   const mitte = el('div', 'rollenmitte'); mitte.append(liste, haken({ text: 'Diese Rolle spreche ich selbst. Statt der Stimme bleibt eine Pause.', an: !!w.stumm, nach: v => { w.stumm = v; } })); let hoch = null;
   if (erweitert()) {
@@ -129,9 +130,13 @@ function zeigeRolle(name) {
   const nimm = async zeigen => { const ziel = mit || (neuerName && neuerName !== name ? neuerName : ''), vorher = JSON.stringify(akt.s.wahl[name]); if (ziel) { for (const x of akt.s.st.zeilen) if (x.r === name) x.r = ziel; if (!akt.s.wahl[ziel]) { akt.s.wahl[ziel] = w; akt.s.farben[ziel] = akt.s.farben[name]; } delete akt.s.wahl[name]; delete akt.s.farben[name]; await geaendert({ rollen: true }); } else if (JSON.stringify(w) !== vorher) { akt.s.wahl[name] = w; if (zeigen !== false) await geaendert(); } };
   const fuss = el('div', 'blattfuss'), nein = knopf('Abbrechen', () => d.close('weg')), ja = knopf('Übernehmen', () => { d.close('weg'); nimm(); }, 'wichtig'); fuss.append(nein, ja); f.replaceChildren(kopf, mitte, fuss); d.showModal(); mitte.scrollTop = 0; requestAnimationFrame(zeig); zeig(); zeigeHoerer(); d.addEventListener('close', () => { if (/^(wer|part):/.test(kern.quelle || '')) spieler.halt(); }, { once: true });
 }
+/* Gefällt eine Betonung nicht: nur diese Zeile wird neu gesprochen, danach spielt sie */
+async function neuSprechen(nr) {
+  band.halt(); const s = akt.s, i = akt.teile.findIndex(y => y.z === nr && y.r), k = new Set(akt.teile.filter(y => y.z === nr && y.r).map(y => y.k)); await lager.wegMit('zeilen', [...k].filter(x => akt.da.has(x)).map(x => `${s.id}:${x}:${akt.da.get(x)}`)); for (const x of k) akt.da.delete(x); rechne(); await vertone(i); band.spiele(i, 0);
+}
 function zeigeZeile(nr) {
   const x = akt.s.st.zeilen[nr], d = $('#rblatt'), f = d.querySelector('form'), feld = el('div', 'feld'), l = el('label', '', 'Text'), t = el('textarea'), h = el('h2', '', 'Zeile ändern'); let r = x.r; h.id = 'rname'; l.htmlFor = t.id = 'zeilentext'; t.rows = 5; t.value = x.t; feld.append(l, t, el('p', '', 'Klammern sind Regie und werden nicht vorgelesen: (leise), (wütend), (Pause).'));
-  const mitte = el('div', 'rollenmitte'); mitte.append(h, feld, auswahl({ name: 'Wer spricht?', werte: reihenfolge().map(y => [y.name, y.name]), wert: x.r, nach: v => { r = v; } }), knopf('Zeile löschen', async () => { d.close('weg'); akt.s.st.zeilen.splice(nr, 1); await geaendert({ rollen: true }); })); const fuss = el('div', 'blattfuss'); fuss.append(knopf('Abbrechen', () => d.close('weg')), knopf('Übernehmen', async () => { d.close('weg'); const neu = t.value.trim(); if (!neu) return; x.t = neu; x.r = r; await geaendert({ rollen: true }); }, 'wichtig')); f.replaceChildren(mitte, fuss); d.showModal(); t.focus();
+  const mitte = el('div', 'rollenmitte'); mitte.append(h, feld, auswahl({ name: 'Wer spricht?', werte: reihenfolge().map(y => [y.name, y.name]), wert: x.r, nach: v => { r = v; } }), ...(akt.teile.some((y, i) => y.z === nr && y.r && !y.stumm && da(i)) ? [knopf('Neu sprechen lassen', async () => { d.close('weg'); await neuSprechen(nr); })] : []), knopf('Zeile löschen', async () => { d.close('weg'); akt.s.st.zeilen.splice(nr, 1); await geaendert({ rollen: true }); })); const fuss = el('div', 'blattfuss'); fuss.append(knopf('Abbrechen', () => d.close('weg')), knopf('Übernehmen', async () => { d.close('weg'); const neu = t.value.trim(); if (!neu) return; x.t = neu; x.r = r; await geaendert({ rollen: true }); }, 'wichtig')); f.replaceChildren(mitte, fuss); d.showModal(); t.focus();
 }
 
 /* ---------- Sichern ---------- */

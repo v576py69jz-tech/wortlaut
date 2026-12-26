@@ -1,11 +1,12 @@
 /* Gemeinsamer Stand der Oberfläche: Einstellungen, Stimmen, Abspieler. Jede Seite greift hierauf zu. */
-import { FERTIG, fuerMotor, sprache } from '../motor/stimmen.js?v=20261226-145103';
-import { PAKETE, fehlt, groesse } from '../motor/laden.js?v=20261226-145103';
-import { kennung } from '../motor/stueck.js?v=20261226-145103';
-import * as lager from './lager.js?v=20261226-145103';
-import { Klang, Spieler } from './spieler.js?v=20261226-145103';
-import { sicher, vorrang, belegt, abbrechen, platzFuer } from './motoren.js?v=20261226-145103';
-import { RATE, mb, melde, frage, wach, deute } from './helfer.js?v=20261226-145103';
+import { FERTIG, fuerMotor, sprache } from '../motor/stimmen.js?v=20261226-145741';
+import { PAKETE, fehlt, groesse } from '../motor/laden.js?v=20261226-145741';
+import { kennung } from '../motor/stueck.js?v=20261226-145741';
+import { sprechbar, leseAussprache } from '../motor/text.js?v=20261226-145741';
+import * as lager from './lager.js?v=20261226-145741';
+import { Klang, Spieler } from './spieler.js?v=20261226-145741';
+import { sicher, vorrang, belegt, abbrechen, platzFuer } from './motoren.js?v=20261226-145741';
+import { RATE, mb, melde, frage, wach, deute } from './helfer.js?v=20261226-145741';
 
 export const z = lager.merke(), spieler = new Spieler(), kern = { eigene: [], fehlend: { fertig: 0, eigen: 0, klonen: 0 }, quelle: null, rechnet: null, band: null, sag: null };
 export const merken = () => lager.sichere(z);
@@ -47,7 +48,7 @@ export async function hoer(q, text, v, { behalten = false, sag = kern.sag || (()
     if (fehl > 2e6 && (await frage({ text: 'Einmal ' + mb(fehl) + ' MB laden?', mehr: v.art === 'fertig' ? 'Danach kannst du alle fertigen Stimmen ohne Internet nutzen.' : 'Danach kannst du eigene Stimmen ohne Internet nutzen.', ja: 'Laden' })).wahl !== 'ja') return;
     spieler.wecke().catch(() => {}); kern.rechnet = q; zeigeHoerer(); wach(true);
     try {
-      await vorrang(async () => { platzFuer(v.art); const e = { ...lager.VORGABE, sprache: sprache(text), qualitaet: 'normal' }; await sicher(v.art, { tun: 'sprechen', stuecke: [zumMotor(0, text, v, e)], stimmen: v.art === 'eigen' ? { [v.stimme]: abdruck(v.stimme) } : {}, e }, d => { if (d.art === 'laden' && d.alles > 2e6) sag(d.da >= d.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Noch ' + mb(d.alles - d.da) + ' MB laden.'); else if (d.art === 'bereit') sag(''); else if (d.art === 'teil') x = d.pcm; }); });
+      await vorrang(async () => { platzFuer(v.art); const e = { ...lager.VORGABE, sprache: sprache(text), qualitaet: 'normal' }; await sicher(v.art, { tun: 'sprechen', stuecke: [zumMotor(0, sprechbar(text, e.sprache, leseAussprache(z.e.aussprache)), v, e)], stimmen: v.art === 'eigen' ? { [v.stimme]: abdruck(v.stimme) } : {}, e }, d => { if (d.art === 'laden' && d.alles > 2e6) sag(d.da >= d.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Noch ' + mb(d.alles - d.da) + ' MB laden.'); else if (d.art === 'bereit') sag(''); else if (d.art === 'teil') x = d.pcm; }); });
       if (x) { zuletzt.set(id, x); if (zuletzt.size > 24) zuletzt.delete(zuletzt.keys().next().value); if (behalten) lager.lege('proben', { id, x, angelegt: Date.now() }).catch(() => {}); }
     } catch (e) { if (e.name !== 'AbortError') { const f = deute(e); melde(f.kopf + '. ' + f.text); } }
     finally { kern.rechnet = null; wach(false); sag(''); zeigeHoerer(); pruefeModelle(); }
