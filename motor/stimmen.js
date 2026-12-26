@@ -1,7 +1,7 @@
 /* Die Stimmen: zehn fertige, dazu selbst gebaute und geklonte.
    Eine gebaute Stimme mischt zwei fertige („M1*M3@30“ heißt 70 % Jonas, 30 % David) und verschiebt Höhe, Tempo und Klang.
    beschreibe() macht aus Worten so eine Stimme. Läuft ohne Browser (tests/stueck.test.js). */
-import { mischeKette } from './klang.js?v=20261226-155332';
+import { mischeKette } from './klang.js?v=20261226-155708';
 /* Kürzel, Name, Klang, Hörprobe, Gruppe, Alter. Die ersten zehn sind die Grundstimmen, alle anderen sind daraus gebaut. */
 const LISTE = [
   ['M5', 'Anton', 'warm, erzählend', 'Es war einmal ein Haus am Rand der Stadt.', 'erzaehlen', 'mittel'],
@@ -14,8 +14,8 @@ const LISTE = [
   ['F4', 'Vera', 'bestimmt, ausdrucksstark', 'Das machen wir jetzt, und zwar richtig.', 'frauen', 'mittel'],
   ['F2', 'Mia', 'hell, fröhlich, jung', 'Hey, schön, dass du da bist! Los geht es.', 'frauen', 'jung'],
   ['nora', 'Nora', 'freundlich, zum Erklären', 'Das ist einfacher, als du denkst. Schau mal.', 'frauen', 'mittel', 'F3', 'F5', 45, { hoehe: .3 }],
-  ['paula', 'Paula', 'jung, lebhaft', 'Das glaubst du mir nie! Hör zu.', 'frauen', 'jung', 'F2', 'F4', 45, { hoehe: -.6, tempo: 1.05, klang: .15 }],
-  ['sabine', 'Sabine', 'sachlich, erwachsen', 'Der Bericht liegt auf deinem Tisch.', 'frauen', 'mittel', 'F4', 'F1', 40, { hoehe: -.9, klang: .1 }],
+  ['paula', 'Paula', 'jung, lebhaft', 'Das glaubst du mir nie! Hör zu.', 'frauen', 'jung', 'F2', 'F3', 40, { hoehe: -.4, tempo: 1.06, klang: .1, leben: 1.08 }],
+  ['sabine', 'Sabine', 'sachlich, erwachsen', 'Der Bericht liegt auf deinem Tisch.', 'frauen', 'mittel', 'F1', 'F3', 45, { hoehe: -1, klang: .1, kette: { koerper: .15 } }],
   ['ida', 'Ida', 'schüchtern, leise', 'Ich wollte nur kurz fragen, ob das geht.', 'frauen', 'jung', 'F5', 'F2', 45, { hoehe: .9, tempo: .97, klang: -.15, laut: -2 }],
   ['helene', 'Helene', 'ältere Dame, gütig', 'Komm her, Kind, und trink erst einmal einen Tee.', 'frauen', 'alt', 'F1', 'F5', 35, { hoehe: -1.8, tempo: .92, klang: -.25 }],
   ['gerda', 'Gerda', 'ältere Dame, resolut', 'Zu meiner Zeit hätte es das nicht gegeben.', 'frauen', 'alt', 'F1', 'F4', 55, { hoehe: -2.8, tempo: .95, klang: .2 }],
@@ -24,27 +24,27 @@ const LISTE = [
   ['M2', 'Konrad', 'tief und ernst', 'Vor langer Zeit stand an dieser Stelle ein Wald.', 'maenner', 'mittel'],
   ['paul', 'Paul', 'freundlich, alltäglich', 'Bringst du auf dem Rückweg Brot mit?', 'maenner', 'mittel', 'M1', 'M5', 50, {}],
   ['felix', 'Felix', 'jung, fröhlich', 'Los, wer zuerst am Wasser ist!', 'maenner', 'jung', 'M1', 'M4', 45, { hoehe: .9, tempo: 1.05, klang: .15 }],
-  ['simon', 'Simon', 'nachdenklich, sanft', 'Manchmal frage ich mich, wie alles angefangen hat.', 'maenner', 'mittel', 'M4', 'M5', 55, { hoehe: -.8, tempo: .94, klang: -.25 }],
+  ['simon', 'Simon', 'nachdenklich, sanft', 'Manchmal frage ich mich, wie alles angefangen hat.', 'maenner', 'mittel', 'M4', 'M5', 30, { hoehe: -1.4, tempo: .93, klang: -.2, kette: { hauch: .12 } }],
   ['thomas', 'Thomas', 'klar, für Durchsagen', 'Bitte beachten Sie den geänderten Ablauf.', 'maenner', 'mittel', 'M3', 'M1', 35, { hoehe: .5, klang: .3 }],
   ['viktor', 'Viktor', 'streng, befehlend', 'Niemand verlässt diesen Raum.', 'maenner', 'mittel', 'M3', 'M2', 45, { hoehe: -1.8, klang: .3, laut: 1 }],
   ['moritz', 'Moritz', 'Jugendlicher', 'Kein Plan, aber wir kriegen das hin.', 'maenner', 'jung', 'M4', 'M1', 25, { hoehe: 2, tempo: 1.05, klang: .1 }],
-  ['heinrich', 'Heinrich', 'Großvater, brummig', 'Na, dann erzähl mal, was hast du angestellt?', 'maenner', 'alt', 'M2', 'M5', 45, { hoehe: -2, tempo: .9, klang: -.35 }],
-  ['walter', 'Walter', 'älterer Mann, trocken', 'Das habe ich kommen sehen. Wie immer.', 'maenner', 'alt', 'M5', 'M3', 45, { hoehe: -2.2, tempo: .92, klang: .3 }],
+  ['heinrich', 'Heinrich', 'Großvater, brummig', 'Na, dann erzähl mal, was hast du angestellt?', 'maenner', 'alt', 'M2', 'M5', 40, { hoehe: -2, tempo: .89, klang: -.3, kette: { koerper: .4, rau: .12 } }],
+  ['walter', 'Walter', 'älterer Mann, trocken', 'Das habe ich kommen sehen. Wie immer.', 'maenner', 'alt', 'M3', 'M5', 45, { hoehe: -.8, tempo: .92, klang: .25, kette: { koerper: -.4, rau: .14, zittern: .1 } }],
   ['lotta', 'Lotta', 'kleines Mädchen', 'Darf ich auch mal? Bitte, bitte!', 'kinder', 'kind', 'F2', 'F5', 30, { hoehe: 4.4, tempo: 1.02 }],
   ['emma', 'Emma', 'Mädchen, aufgeweckt', 'Ich hab eine Idee, kommt mit!', 'kinder', 'kind', 'F2', 'F3', 40, { hoehe: 2.6, tempo: 1.04, klang: .1 }],
   ['finn', 'Finn', 'kleiner Junge', 'Guck mal, was ich gefunden habe!', 'kinder', 'kind', 'F4', 'F2', 40, { hoehe: 3.6, tempo: 1.04, klang: .15 }],
   ['ben', 'Ben', 'Junge, etwas älter', 'Das schaffe ich schon allein.', 'kinder', 'kind', 'M4', 'F2', 55, { hoehe: 3, tempo: 1.03 }],
-  ['bruno', 'Bruno', 'Riese', 'Wer klopft da an meine Tür?', 'figuren', 'mittel', 'M2', null, 0, { hoehe: -5.5, tempo: .84, klang: -.45, laut: 1 }],
-  ['fips', 'Fips', 'Kobold', 'Hihi, mich fängst du nie!', 'figuren', 'jung', 'M1', 'M4', 50, { hoehe: 6.5, tempo: 1.1, klang: .3 }],
-  ['walburga', 'Walburga', 'Hexe', 'Knusper, knusper, wer ist denn da?', 'figuren', 'alt', 'F4', 'F1', 25, { hoehe: -4, tempo: .96, klang: .8 }],
+  ['bruno', 'Bruno', 'Riese', 'Wer klopft da an meine Tür?', 'figuren', 'mittel', 'M2', null, 0, { hoehe: -4.8, tempo: .84, klang: -.35, laut: 1, kette: { koerper: .7, bass: 2 } }],
+  ['fips', 'Fips', 'Kobold', 'Hihi, mich fängst du nie!', 'figuren', 'jung', 'M1', 'M4', 50, { hoehe: 5.5, tempo: 1.1, klang: .3, leben: 1.08, kette: { koerper: -.6, rau: .15 } }],
+  ['walburga', 'Walburga', 'Hexe', 'Knusper, knusper, wer ist denn da?', 'figuren', 'alt', 'F4', 'F1', 25, { hoehe: -3.6, tempo: .96, klang: .6, kette: { rau: .3, zittern: .2, koerper: -.2 } }],
   ['schemen', 'Schemen', 'Geist, mit Nachhall', 'Ich war schon hier, bevor ihr kamt.', 'figuren', 'mittel', 'M5', 'M2', 50, { hoehe: -1, tempo: .86, klang: -.3, laut: -2, fx: 'h' }],
   ['robo', 'Robo', 'Roboter', 'Ich habe die Aufgabe berechnet.', 'figuren', 'mittel', 'M3', 'F3', 50, { tempo: .98, klang: .2, fx: 'b' }],
   ['funker', 'Leitstelle', 'wie aus dem Funkgerät', 'Hier Leitstelle, bitte kommen.', 'figuren', 'mittel', 'M3', 'M1', 20, { tempo: 1.04, fx: 'r' }]
 ];
 export const FERTIG = LISTE.map(([id, name, wie, probe, gruppe, alter, grund, zweite, anteil, reg]) => ({ id, name, wie, probe, gruppe, alter, art: grund ? 'bau' : 'fertig', ...(grund ? { grund, zweite, anteil, reg } : {}), g: gruppe === 'kinder' ? /Junge/.test(wie) ? 'm' : 'w' : /^[MF]\d$/.test(id) ? id[0] === 'M' ? 'm' : 'w' : grund[0] === 'M' ? 'm' : 'w' }));
 export const GRUPPEN = { erzaehlen: 'Erzählen', frauen: 'Frauen', maenner: 'Männer', kinder: 'Kinder', figuren: 'Figuren' };
-/* Grundton in Hertz (gemessen) und Wesen: Alter, Helligkeit, Kraft, Lebhaftigkeit, Wärme, Erzählton, Nachrichtenton */
-const WESEN = { F1: [163, .6, .25, .4, .2, .5, .5, .3], F2: [211, .1, .95, .55, .95, .3, .2, .1], F3: [186, .45, .6, .6, .45, .3, .5, .95], F4: [182, .5, .5, .95, .7, .2, .4, .5], F5: [190, .35, .4, .15, .25, .95, .7, .2], M1: [118, .3, .65, .6, .9, .5, .4, .3], M2: [89, .8, .05, .6, .15, .3, .7, .4], M3: [108, .55, .45, .75, .45, .2, .4, .95], M4: [138, .1, .8, .25, .5, .6, .3, .1], M5: [104, .65, .3, .35, .3, .95, .95, .3] };
+/* Grundton in Hertz (gemessen, Mittel mehrerer Sätze) und Wesen: Alter, Helligkeit, Kraft, Lebhaftigkeit, Wärme, Erzählton, Nachrichtenton */
+const WESEN = { F1: [175, .6, .25, .4, .2, .5, .5, .3], F2: [211, .1, .95, .55, .95, .3, .2, .1], F3: [184, .45, .6, .6, .45, .3, .5, .95], F4: [194, .5, .5, .95, .7, .2, .4, .5], F5: [177, .35, .4, .15, .25, .95, .7, .2], M1: [128, .3, .65, .6, .9, .5, .4, .3], M2: [91, .8, .05, .6, .15, .3, .7, .4], M3: [106, .55, .45, .75, .45, .2, .4, .95], M4: [135, .1, .8, .25, .5, .6, .3, .1], M5: [92, .65, .3, .35, .3, .95, .95, .3] };
 export const teileVon = id => { const m = String(id).match(/^([FM]\d)(?:\*([FM]\d)(?:@(\d+))?)?$/); return m ? [m[1], m[2] || null, m[2] ? Number(m[3] || 50) : 0] : null; };
 /* Mischpult: „M1=40+M3=35+F2=25|F1“ mischt bis zu vier Grundstimmen, hinter dem Strich steht, wessen Sprechrhythmus gilt */
 export function gewichte(id) { const [m, takt] = String(id).split('|'); if (!m.includes('=')) { const t = teileVon(m); return { teile: t ? t[1] ? [[t[0], 1 - t[2] / 100], [t[1], t[2] / 100]] : [[t[0], 1]] : [[m, 1]], takt: takt || null }; } const l = m.split('+').map(x => x.split('=')).map(([a, n]) => [a, Number(n)]).filter(x => x[1] > 0), s = l.reduce((a, x) => a + x[1], 0) || 1; return { teile: l.map(([a, n]) => [a, n / s]), takt: takt || null }; }
