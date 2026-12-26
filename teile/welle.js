@@ -1,5 +1,5 @@
 /* Alles, was gezeichnet wird: Klangwelle, Stimmbild, Szenenband. Und Flächen, an denen man ziehen kann. */
-import { RATE, css } from './helfer.js?v=20261226-150638';
+import { RATE, css } from './helfer.js?v=20261226-154017';
 
 const ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Bringt die Zeichenfläche auf die Auflösung des Bildschirms */
@@ -10,13 +10,13 @@ export const pegelVon = (x, rate = RATE) => { const f = rate / 50, n = Math.ceil
 export class Welle {
   constructor(c, werte, feld) { this.c = c; this.werte = werte; this.feld = feld; this.geburt = []; this.beob = new ResizeObserver(() => this.male()); this.beob.observe(c); }
   male() {
-    const f = flaeche(this.c); if (!f) return; const { g, b, h } = f, { pegel, dauer, ort, von = 0, bis = Infinity } = this.werte(), n = Math.floor(b / 5), jetzt = performance.now(), still = ruhig();
+    const f = flaeche(this.c); if (!f) return; const { g, b, h } = f, { pegel, dauer, ort, ab = 0, von = 0, bis = Infinity, weg = [], raus = null } = this.werte(), n = Math.floor(b / 5), jetzt = performance.now(), still = ruhig();
     this.feld?.style.setProperty('transform', `scaleX(${Math.min(1, ort / (dauer || 1))})`);
     const hell = css('--hell'), hell2 = css('--hell2'), da = pegel.length / 50; let waechst = false, hoechster = 90; for (let i = 0; i < pegel.length; i++) if (pegel[i] > hoechster) hoechster = pegel[i];
     for (let i = 0; i < n; i++) {
-      const t0 = i / n * dauer, t1 = (i + 1) / n * dauer; let w = 0; g.fillStyle = t1 <= ort ? hell : hell2; g.globalAlpha = t1 <= ort ? 1 : .8;
+      const t0 = ab + i / n * dauer, t1 = ab + (i + 1) / n * dauer, m = (t0 + t1) / 2; let w = 0; g.fillStyle = t1 <= ort ? hell : hell2; g.globalAlpha = t1 <= ort ? 1 : .8;
       if (t0 < da) { const a = Math.floor(t0 * 50), e = Math.max(a + 1, Math.min(pegel.length, Math.ceil(t1 * 50))); let s = 0; for (let k = a; k < e; k++) s = Math.max(s, pegel[k]); w = s / hoechster; if (!this.geburt[i]) this.geburt[i] = jetzt + (still ? -1000 : 0); const u = Math.min(1, (jetzt - this.geburt[i]) / 700); if (u < 1) waechst = true; w *= 1 - (1 - u) ** 3; } else g.globalAlpha = .35;
-      if (t1 <= von || t0 >= bis) g.globalAlpha = .22; const hoch = Math.max(2, w * (h - 6)); g.fillRect(i * 5 + (b - n * 5) / 2, h - hoch, 3, hoch);
+      if (t1 <= von || t0 >= bis || weg.some(x => m > x[0] && m < x[1])) g.globalAlpha = .22; if (raus && m > raus.von && m < raus.bis) { g.fillStyle = css('--akzent'); g.globalAlpha = 1; } const hoch = Math.max(2, w * (h - 6)); g.fillRect(i * 5 + (b - n * 5) / 2, h - hoch, 3, hoch);
     }
     g.globalAlpha = 1; if (waechst) { cancelAnimationFrame(this.r); this.r = requestAnimationFrame(() => this.male()); }
   }

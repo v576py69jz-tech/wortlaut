@@ -7,7 +7,13 @@ Text wird Stimme, direkt im Browser: https://v576py69jz-tech.github.io/wortlaut/
 - **Eigene Stimmen klonen:** aufnehmen, Datei wählen oder Link zu einer Audiodatei, 15 Sekunden genügen
 - **Eigene Stimmen bauen:** beschreiben („ältere Frau, warm und ruhig“) oder von Hand mischen
 - **Ganze Stücke:** PDF, Word oder Text laden. Wortlaut erkennt Szenen, Rollen und Regie, zeigt je Rolle ein Stimmbild, besetzt alle Stimmen und vertont das Stück. Sichern als MP3, auch jede Szene einzeln. Die eigene Rolle lässt sich zum Üben stumm schalten.
-- **Zwei Modi:** Auto entscheidet alles selbst. Erweitert öffnet Feineinstellung, Regler für jede Stimme und Rolle und das Bearbeiten von Aufnahmen (schneiden, entrauschen, Tempo, Höhe, Klang, Raum)
+- **Zwei Modi:** Auto entscheidet alles selbst. Erweitert ist das Studio dazu:
+  - jeder Satz einzeln: 15 Stimmungen, mehrere Fassungen, Tempo, Höhe, Lautstärke, Pause, andere Stimme
+  - Mischpult für Stimmen: bis zu vier mischen, dazu Körpergröße, Hauch, Rauheit, Zittern, Klang und Raum
+  - Regiebuch für Stücke: Zeilen und Szenen einfügen, verschieben, umbenennen, Tondateien für Geräusche und Musik, Rückgängig
+  - Aufnahmen bearbeiten: Stellen herausschneiden, entrauschen, Klang, Lautheit, Vergleich mit vorher
+  - Ausgabe als MP3 (128 bis 320 kbit/s), WAV, Untertitel (SRT, VTT), Text mit Zeiten und einzelne Abschnitte
+- **Umziehen:** Stimmen, Stücke und Aufnahmen in eine Datei sichern und auf einem anderen Gerät einlesen
 - **Aufnahmen** bleiben gespeichert und lassen sich als MP3 (192 kbit/s) oder WAV sichern
 
 Es gibt keinen Server und kein Konto. Texte, Stimmen und Aufnahmen bleiben im Browser. Nur die Sprachmodelle werden beim ersten Mal von Hugging Face geladen und danach auf dem Gerät aufbewahrt.
@@ -31,7 +37,7 @@ Zahlen, Datum, Uhrzeit, Geld, Einheiten, Abkürzungen und Bibelstellen werden im
 | `teile/` | die Seiten, Abspielen, Speichern, Mikrofon, Steuerung der Rechenarbeiter |
 | `motor/` | Text, Dokumente, Rollen, Klang, Stimmen, beide Sprachmodelle |
 | `fremd/` | ONNX Runtime Web, PDF.js und lamejs |
-| `tests/` | `npm test` prüft Text, Klang und die Rollenerkennung, `tests/hoerprobe.html` prüft die Sprache mit einer Spracherkennung |
+| `tests/` | `npm test` prüft Text, Klang, Rollenerkennung und die Studiofunktionen, `tests/hoerprobe.html` prüft die Sprache mit einer Spracherkennung |
 
 Vor jedem Hochladen `node werkzeug/stand.mjs` ausführen, damit alle Geräte die neue Fassung holen.
 

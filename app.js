@@ -1,14 +1,15 @@
 /* Wortlaut: Start, Menü und Modus. Jede Seite hat ihre eigene Datei in teile/, gerechnet wird in motor/. */
-import { schluessel, wegMit, alle } from './teile/lager.js?v=20261226-150638';
-import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=20261226-150638';
-import { belegt } from './teile/motoren.js?v=20261226-150638';
-import { $ } from './teile/helfer.js?v=20261226-150638';
-import { blattAn, oeffneBlatt } from './teile/blatt.js?v=20261226-150638';
-import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=20261226-150638';
-import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=20261226-150638';
-import { klonenAn, zeigeKlon, klonVerlassen, klonRechnet } from './teile/klonen.js?v=20261226-150638';
-import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=20261226-150638';
-import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=20261226-150638';
+import { schluessel, wegMit, alle } from './teile/lager.js?v=20261226-154017';
+import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=20261226-154017';
+import { belegt } from './teile/motoren.js?v=20261226-154017';
+import { $ } from './teile/helfer.js?v=20261226-154017';
+import { blattAn, oeffneBlatt } from './teile/blatt.js?v=20261226-154017';
+import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=20261226-154017';
+import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=20261226-154017';
+import { klonenAn, zeigeKlon, klonVerlassen, klonRechnet } from './teile/klonen.js?v=20261226-154017';
+import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=20261226-154017';
+import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=20261226-154017';
+import { sicherungAn } from './teile/sicherung.js?v=20261226-154017';
 
 const SEITEN = { sprechen: 'sprechen', stuecke: 'stuecke', stueck: 'stuecke', stimmen: 'stimmen', bauen: 'stimmen', klonen: 'stimmen', aufnahmen: 'aufnahmen' };
 let vorher = null;
@@ -30,7 +31,7 @@ function an() {
   vv?.addEventListener('resize', passe); vv?.addEventListener('scroll', passe); t.addEventListener('focus', () => setTimeout(passe, 60)); t.addEventListener('blur', () => setTimeout(passe, 60)); const neu = () => { maleWelle(); maleStueck(); if (!$('#stimmen').hidden) zeigeStimmen(); }; matchMedia('(prefers-color-scheme:dark)').addEventListener?.('change', neu); document.fonts?.ready.then(maleWelle);
 }
 /* Töne von Stücken, die es nicht mehr gibt (Löschen wurde unterbrochen), belegen nur Platz */
-async function raeumeAuf() { try { const da = new Set((await alle('stuecke')).map(s => s.id)), k = (await schluessel('zeilen', 's')).filter(x => !da.has(x.split(':')[0])); if (k.length) await wegMit('zeilen', k); } catch {} }
+async function raeumeAuf() { try { const da = new Set((await alle('stuecke')).map(s => s.id)), weg = k => k.includes(':') && !da.has(k.split(':')[0]); for (const l of ['zeilen', 'toene']) { const k = (await schluessel(l, 's')).filter(weg); if (k.length) await wegMit(l, k); } } catch {} }
 /* Der Dienst im Hintergrund macht die Seite offline nutzbar und schaltet mehrere Rechenkerne frei. Dafür lädt sie beim allerersten Besuch einmal neu. */
 async function dienst() {
   if (!('serviceWorker' in navigator) || !isSecureContext) return;
@@ -38,5 +39,5 @@ async function dienst() {
 }
 
 if (!window.zuAlt) {
-  setzeModus(z.modus, false); an(); sprechenAn(); blattAn(); stimmenAn(); klonenAn(); aufnahmenAn(); stueckeAn(); kern.eigene = await alle('stimmen').catch(() => []); await pruefeModelle(); planen(); geh(); document.body.dataset.bereit = '1'; dienst(); raeumeAuf();
+  setzeModus(z.modus, false); an(); sprechenAn(); blattAn(); stimmenAn(); klonenAn(); aufnahmenAn(); stueckeAn(); sicherungAn(); kern.eigene = await alle('stimmen').catch(() => []); await pruefeModelle(); planen(); geh(); document.body.dataset.bereit = '1'; dienst(); raeumeAuf();
 }

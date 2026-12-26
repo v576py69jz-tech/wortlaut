@@ -1,14 +1,17 @@
 /* Seite „Sprechen“: Text schreiben, Stimmen verteilen, sprechen lassen */
-import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=20261226-150638';
-import { rollenVon, besetze, kennung } from '../motor/stueck.js?v=20261226-150638';
-import { fuerMotor } from '../motor/stimmen.js?v=20261226-150638';
-import * as lager from './lager.js?v=20261226-150638';
-import { Klang } from './spieler.js?v=20261226-150638';
-import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-150638';
-import { sicher, abbrechen, belegt, platzFuer, alsMp3, vorrang } from './motoren.js?v=20261226-150638';
-import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, abdruck, pruefeModelle, merkeTakt, halt } from './kern.js?v=20261226-150638';
-import { RATE, $, el, komma, mb, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute } from './helfer.js?v=20261226-150638';
-import { SPRACHEN } from './blatt.js?v=20261226-150638';
+import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=20261226-154017';
+import { rollenVon, besetze, kennung, zusatz } from '../motor/stueck.js?v=20261226-154017';
+import { staerke, zusammen, ausStelle } from '../motor/regie.js?v=20261226-154017';
+import { fuerMotor, FERTIG } from '../motor/stimmen.js?v=20261226-154017';
+import * as lager from './lager.js?v=20261226-154017';
+import { Klang } from './spieler.js?v=20261226-154017';
+import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-154017';
+import { sicher, abbrechen, belegt, platzFuer, alsMp3, vorrang } from './motoren.js?v=20261226-154017';
+import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, abdruck, pruefeModelle, merkeTakt, halt, hoer, zeigeHoerer } from './kern.js?v=20261226-154017';
+import { stellenRegler, stimmungText } from './pult.js?v=20261226-154017';
+import { oeffneAusgabe } from './ausgabe.js?v=20261226-154017';
+import { RATE, $, el, komma, mb, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute, zahl, knopf, auswahl, haken } from './helfer.js?v=20261226-154017';
+import { SPRACHEN, vorlageVon } from './blatt.js?v=20261226-154017';
 
 let p = null, e = null, besetzung = {}, lage = 'leer', stand = {}, haupt = null, lauf = null, vorrat = new Map(); const beiEnde = [];
 export const neueAufnahme = f => beiEnde.push(f);
@@ -27,7 +30,11 @@ export function planen() {
   const r = rollen(z.text); e = einstellung(z.text); if (!erweitert() && haupt?.text === z.text) e.qualitaet = haupt.guete; if (r) verteile(r); const wer = n => { const w = n ? wahlVon(n) : { id: findeStimme(z.stimme) ? z.stimme : 'F1' }, s = stimme(w.id); return { id: s.id, art: s.art === 'eigen' ? 'eigen' : 'fertig', w }; };
   /* Geklonte Stimmen können nur Deutsch */
   p = plan(z.text, e, wer); if (e.sprache !== 'de' && p.stuecke.some(s => s.stimme.art === 'eigen')) { e.sprache = 'de'; p = plan(z.text, e, wer); }
-  for (const s of p.stuecke) { s.v = fuerMotor(stimme(s.stimme.id), s.d, s.stimme.w); s.k = kennung(JSON.stringify([s.v, s.text, e.sprache, e.tempo, e.qualitaet])); }
+  /* Jeder Abschnitt hat einen festen Namen aus Rolle und Text, daran hängt, was von Hand eingestellt ist */
+  const oft = new Map(), mehr = zusatz(e); for (const [i, s] of p.stuecke.entries()) {
+    const n = kennung((s.rolle || '') + '|' + s.text), o = oft.get(n) || 0; oft.set(n, o + 1); s.nr = i; s.name = n + '.' + o; const st = s.st = erweitert() ? z.stellen[s.name] : null; if (st?.stimme && findeStimme(st.stimme)) { const x = stimme(st.stimme); s.stimme = { id: x.id, art: x.art === 'eigen' ? 'eigen' : 'fertig', w: { id: x.id } }; } if (st?.pause != null) s.pause = st.pause;
+    s.v = fuerMotor(stimme(s.stimme.id), zusammen(staerke(s.d, e.regie ?? 1), ausStelle(st)), s.stimme.w); s.start = parseInt(kennung([s.name, st?.fassung || 0, z.wurf].join('/')).slice(0, 6), 36); s.k = kennung(JSON.stringify([s.v, s.text, e.sprache, e.tempo, e.qualitaet, mehr, s.start]));
+  }
   p.dauer = schaetze(p, e.tempo); p.key = JSON.stringify(p.stuecke.map(s => [s.k, s.pause])); if (!lauf) lage = lage === 'fehler' ? lage : !p.stuecke.length ? 'leer' : haupt?.key === p.key ? 'fertig' : 'text';
 }
 const braucht = () => [...new Set(p.stuecke.map(s => s.v.art))];
@@ -55,27 +62,28 @@ export function zeige() {
   if (da) { const t = spieltHaupt() ? spieler.zeit : 0; setze($('#zeit'), uhr(t) + ' / ' + (haupt.klang.fertig ? '' : '~') + uhr(gesamt())); const w = $('#welle'); w.setAttribute('aria-valuemax', Math.round(gesamt())); w.setAttribute('aria-valuenow', Math.round(t)); w.setAttribute('aria-valuetext', uhr(t) + ' von ' + uhr(gesamt())); }
   for (const x of document.querySelectorAll('#spieler .sichern')) x.hidden = !haupt?.klang.fertig;
   const laden = p.stuecke.length ? braucht().reduce((s, x) => s + kern.fehlend[x], 0) : 0;
-  setze(los, rechnet ? 'Abbrechen' : lage === 'fehler' ? 'Nochmal versuchen' : passt ? 'Nochmal anders sprechen lassen' : laden > 2e6 ? 'Einmal laden und sprechen lassen (' + mb(laden) + ' MB)' : 'Sprechen lassen');
-  los.disabled = window.zuAlt || (!rechnet && !p.stuecke.length); los.classList.toggle('ruhig', rechnet || !!passt); $('#leeren').hidden = !z.text;
+  const neu = !rechnet && !passt && haupt && erweitert() ? p.stuecke.filter(s => !vorrat.has(s.k)).length : -1; $('#spieler').classList.toggle('kurz', erweitert());
+  setze(los, rechnet ? 'Abbrechen' : lage === 'fehler' ? 'Nochmal versuchen' : passt ? 'Nochmal anders sprechen lassen' : laden > 2e6 ? 'Einmal laden und sprechen lassen (' + mb(laden) + ' MB)' : neu === 0 ? 'Neu zusammensetzen' : neu > 0 && neu < p.stuecke.length ? zahl(neu, 'Abschnitt neu sprechen', 'Abschnitte neu sprechen') : 'Sprechen lassen');
+  los.disabled = window.zuAlt || (!rechnet && !p.stuecke.length); los.classList.toggle('ruhig', rechnet || !!passt); $('#leeren').hidden = !z.text || listeAn();
 }
-export const feinText = e => [e.tempo === 1 ? '' : komma(e.tempo, 2) + '-fach', e.qualitaet === 'normal' ? '' : e.qualitaet, e.sprache === 'auto' || e.sprache === 'de' ? '' : SPRACHEN[e.sprache]].filter(Boolean).join(', ') || 'Normal';
+export const feinText = e => [vorlageVon(e), e.sprache === 'auto' || e.sprache === 'de' ? '' : SPRACHEN[e.sprache]].filter(Boolean).join(', ');
 export function zeigeWer() {
   const w = $('#wer'); w.replaceChildren(); const zeile = (name, id, rolle) => { const b = el('button', 'zeile'); b.append(el('b', '', name), el('span', '', stimme(id).name)); b.onclick = () => { kern.waehlt = { kopf: rolle ? 'Wer spricht ' + rolle + '?' : null, jetzt: id, zurueck: 'sprechen', nimm: neu => { if (rolle) z.rollen[rolle] = { id: neu }; else z.stimme = neu; geaendert(true); } }; location.hash = 'stimmen'; }; w.append(b); };
   if (p.namen) for (const n of p.namen) zeile(n, wahlVon(n).id, n); else zeile('Stimme', findeStimme(z.stimme) ? z.stimme : 'F1', null); setze($('#feinstand'), feinText(z.e));
 }
-let planUhr; export function geaendert(sofort) { clearTimeout(planUhr); const tu = () => { if (lage === 'fehler') lage = 'text'; planen(); merken(); zeigeWer(); zeige(); }; sofort ? tu() : planUhr = setTimeout(tu, z.text.length > 20000 ? 700 : 220); }
+let planUhr; export function geaendert(sofort) { clearTimeout(planUhr); const tu = () => { if (lage === 'fehler') lage = 'text'; planen(); merken(); zeigeWer(); zeige(); zeigeAbschnitte(); }; sofort ? tu() : planUhr = setTimeout(tu, z.text.length > 20000 ? 700 : 220); }
 
 /* ---------- Ablauf ---------- */
 export const spricht = () => !!lauf;
 async function los() {
   if (lauf) { lauf.aus = true; abbrechen(); return; }
   if (belegt()) { melde('Es wird gerade noch etwas anderes berechnet.'); return; }
-  spieler.wecke().catch(() => {}); clearTimeout(planUhr); planen(); if (!p.stuecke.length) return; navigator.storage?.persist?.().catch(() => {}); halt();
-  const nochmal = haupt?.key === p.key && !e.gleich, alt = nochmal ? new Map() : vorrat, st = p.stuecke;
+  spieler.wecke().catch(() => {}); clearTimeout(planUhr); planen(); if (!p.stuecke.length) return; if (haupt?.key === p.key) { z.wurf++; merken(); planen(); haupt = null; } navigator.storage?.persist?.().catch(() => {}); halt();
+  const alt = vorrat, st = p.stuecke;
   const l = lauf = { p, teile: [], anteil: [], naechstes: 0, gerechnet: 0, fertigSek: 0 }, neu = new Map(), k = new Klang(RATE), hier = e; let pegel = [], dran = null;
-  haupt = { key: p.key, klang: k, pegel, grenzen: [], text: z.text, soll: p.dauer, guete: e.qualitaet }; welle.neu(); stand = {}; lage = 'spricht'; if (spieltHaupt()) kern.quelle = null; zeige(); wach(true);
+  haupt = { key: p.key, klang: k, pegel, grenzen: [], zeiten: [], text: z.text, soll: p.dauer, guete: e.qualitaet }; welle.neu(); stand = {}; lage = 'spricht'; if (spieltHaupt()) kern.quelle = null; zeige(); wach(true);
   const reihen = () => {
-    while (l.teile[l.naechstes]) { const s = st[l.naechstes], x = l.teile[l.naechstes], still = new Int16Array(Math.round(s.pause * RATE)), g = haupt.grenzen.at(-1); if (!g || g.rolle !== s.rolle || g.stimme !== s.stimme.id) haupt.grenzen.push({ von: k.dauer, rolle: s.rolle, stimme: s.stimme.id }); k.dazu(x); if (still.length) k.dazu(still); pegel.push(...pegelVon(x), ...pegelVon(still)); l.naechstes++; }
+    while (l.teile[l.naechstes]) { const s = st[l.naechstes], x = l.teile[l.naechstes], still = new Int16Array(Math.round(s.pause * RATE)), g = haupt.grenzen.at(-1); if (!g || g.rolle !== s.rolle || g.stimme !== s.stimme.id) haupt.grenzen.push({ von: k.dauer, rolle: s.rolle, stimme: s.stimme.id }); haupt.zeiten.push({ von: k.dauer, bis: k.dauer + x.length / RATE, roh: s.roh || s.text, rolle: s.rolle || '' }); k.dazu(x); if (still.length) k.dazu(still); pegel.push(...pegelVon(x), ...pegelVon(still)); l.naechstes++; }
     haupt.soll = k.dauer + st.slice(l.naechstes).reduce((s, x) => s + dauerVon(x) + x.pause, 0);
     /* Losspielen, sobald der Vorrat reicht, um nicht mehr zu stocken */
     if (!l.gespielt && k.laenge) { const rest = haupt.soll - k.dauer, rate = l.fertigSek ? l.gerechnet / l.fertigSek : 0; if (k.dauer >= rest * (rate - 1) + .3 || l.naechstes >= st.length) { l.gespielt = true; if (!$('#sprechen').hidden) spieleHaupt(0); } }
@@ -86,7 +94,7 @@ async function los() {
     await vorrang(async () => {
       for (const art of braucht().sort((a, b) => (a === st[0].v.art ? 0 : 1) - (b === st[0].v.art ? 0 : 1))) {
         if (l.aus) throw new DOMException('', 'AbortError'); const teile = st.map((s, nr) => ({ s, nr })).filter(x => x.s.v.art === art && !l.teile[x.nr]); if (!teile.length) continue; platzFuer(art); const stimmen = {}; let rechnen = 0, ton = 0; if (art === 'eigen') for (const x of teile) stimmen[x.s.v.stimme] ||= abdruck(x.s.v.stimme);
-        await sicher(art, { tun: 'sprechen', stuecke: teile.map(x => zumMotor(x.nr, x.s.text, x.s.v, hier)), stimmen, e: { ...hier, start: hier.gleich ? 4711 : undefined } }, d => {
+        await sicher(art, { tun: 'sprechen', stuecke: teile.map(x => zumMotor(x.nr, x.s.text, x.s.v, hier, x.s.start)), stimmen, e: hier }, d => {
           if (l.aus) return;
           if (d.art === 'laden') stand = d; else if (d.art === 'bereit') { stand = d; dran = performance.now(); kern.fehlend[art] = 0; }
           else if (d.art === 'schritt') l.anteil[d.nr] = d.anteil;
@@ -95,25 +103,46 @@ async function los() {
         }); if (l.aus) throw new DOMException('', 'AbortError'); merkeTakt(art, hier.qualitaet, rechnen, ton);
       }
     });
-    k.fertig = true; vorrat = neu; lauf = null; lage = 'fertig'; haupt.pegel = Uint8Array.from(pegel); planen(); zeige(); welle.male(); sichereAufnahme(haupt).catch(f => { console.error(f); melde('Die Aufnahme ließ sich nicht speichern. Sichere sie als MP3.'); });
+    k.fertig = true; vorrat = erweitert() ? stutze(new Map([...vorrat, ...neu])) : neu; lauf = null; lage = 'fertig'; haupt.pegel = Uint8Array.from(pegel); planen(); zeige(); welle.male(); sichereAufnahme(haupt).catch(f => { console.error(f); melde('Die Aufnahme ließ sich nicht speichern. Sichere sie als MP3.'); });
   } catch (f) {
     vorrat = new Map([...vorrat, ...neu]); lauf = null; if (spieltHaupt()) { spieler.halt(); kern.quelle = null; } haupt = null;
     if (f.name === 'AbortError') { lage = 'text'; planen(); } else { lage = 'fehler'; stand = deute(f); } zeige();
   } finally { lauf = null; wach(false); pruefeModelle().then(zeige); }
 }
+/* Frühere Fassungen bleiben greifbar, höchstens etwa 25 Minuten Ton */
+function stutze(m) { let s = 0; for (const x of m.values()) s += x.length / RATE; for (const [k, x] of m) { if (s < 1500) break; m.delete(k); s -= x.length / RATE; } return m; }
 function spieleHaupt(ab) { if (!haupt) return; kern.band?.halt(); if (!spieltHaupt() || spieler.klang !== haupt.klang) { spieler.setze(haupt.klang); kern.quelle = 'haupt'; } return spieler.spiele(ab); }
 async function sichereAufnahme(h) {
   const id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), x = h.klang.alles(); h.id = id; h.mp3 = alsMp3(x, RATE, titel(h.text)); h.mp3.catch(() => {});
-  await lager.lege('toene', { id, x }); await lager.lege('aufnahmen', { id, titel: titel(h.text), text: h.text, dauer: h.klang.dauer, angelegt: Date.now(), pegel: h.pegel, grenzen: h.grenzen, stimmen: [...new Set(h.grenzen.map(g => stimme(g.stimme).name))] }); for (const f of beiEnde) f();
+  await lager.lege('toene', { id, x }); await lager.lege('aufnahmen', { id, titel: titel(h.text), text: h.text, dauer: h.klang.dauer, angelegt: Date.now(), pegel: h.pegel, grenzen: h.grenzen, zeiten: h.zeiten, stimmen: [...new Set(h.grenzen.map(g => stimme(g.stimme).name))] }); for (const f of beiEnde) f();
 }
+/* ---------- Abschnitte (Erweitert) ---------- */
+const listeAn = () => erweitert() && z.ansicht === 'abschnitte';
+const hoereAbschnitt = (s, q = 'ab:' + s.name) => hoer(q, s.text, s.v, { schon: true, e, start: s.start, id: s.k, karte: vorrat, sag: t => t ? setze($('#neben'), t) : zeige() }).then(() => zeige());
+function zeigeAbschnitte() {
+  const an = listeAn(), l = $('#abschnitte'); $('#sprechen').classList.toggle('listig', an); $('#text').hidden = $('#einfuegen').hidden = an; l.hidden = !an; $('#textname').hidden = erweitert(); for (const b of document.querySelectorAll('[data-ansicht]')) b.setAttribute('aria-selected', b.dataset.ansicht === z.ansicht); if (!an || !p) return;
+  if (!p.stuecke.length) { l.replaceChildren(el('p', 'bedarf', 'Schreib erst einen Text. Danach kannst du hier jeden Abschnitt einzeln anhören und einstellen.')); return; }
+  const mehrere = p.namen || p.stuecke.some(s => s.st?.stimme); l.replaceChildren(...p.stuecke.map(s => { const d = el('div', 'eintrag abschnitt'), h = el('button', 'hoer'), n = el('button', 'name'), w = [s.rolle, mehrere || s.st?.stimme ? stimme(s.stimme.id).name : '', stimmungText(s.st)].filter(Boolean).join(', '); d.dataset.nr = s.nr; h.dataset.q = 'ab:' + s.name; h.setAttribute('aria-label', 'Abschnitt ' + (s.nr + 1) + ' anhören'); h.onclick = () => hoereAbschnitt(s); n.append(el('span', 'absatz', s.roh || s.text), ...(w ? [el('span', 'wie', w)] : [])); n.onclick = () => aendereAbschnitt(s); d.classList.toggle('neu', !!haupt && !vorrat.has(s.k)); d.append(h, n); return d; })); zeigeHoerer();
+}
+function aendereAbschnitt(s) {
+  const d = $('#rblatt'), f = d.querySelector('form'), st = structuredClone(s.st || {}), kopf = el('div', 'rollenkopf'), h = el('h2', '', 'Abschnitt ' + (s.nr + 1)), q = el('p', 'zitat', s.roh || s.text), spiel = el('button', 'spiel'), zeile = el('div', 'spieler'), w = el('span', 'zeit'); h.id = 'rname'; spiel.type = 'button'; spiel.dataset.q = 'probe:' + s.name; spiel.setAttribute('aria-label', 'Anhören'); zeile.append(spiel, w); kopf.append(h, q, zeile);
+  /* So, wie es nach dem Übernehmen wäre */
+  const probe = () => { const alt = z.stellen[s.name]; z.stellen[s.name] = st; planen(); const x = p.stuecke[s.nr]; if (alt) z.stellen[s.name] = alt; else delete z.stellen[s.name]; planen(); return x; }, hoeren = () => hoereAbschnitt(probe(), 'probe:' + s.name), zeig = () => setze(w, stimmungText(st) || 'wie im Text'); spiel.onclick = hoeren; let alle = false; const bis = (s.d && (s.d.laut || s.d.tempo !== 1 || s.d.fx)) ? 'Im Text steht hier schon eine Regieanweisung. Beides gilt zusammen.' : '';
+  const mitte = el('div', 'rollenmitte'), stimmen = [['', 'Wie eingestellt: ' + stimme(s.rolle ? wahlVon(s.rolle).id : findeStimme(z.stimme) ? z.stimme : 'F1').name], ...kern.eigene.map(x => [x.id, x.name + ', eigene']), ...FERTIG.map(x => [x.id, x.name + ', ' + x.wie])]; mitte.append(...(bis ? [el('p', 'leise', bis)] : []), ...stellenRegler(st, { nach: zeig, hoeren }), auswahl({ name: 'Andere Stimme nur hier', werte: stimmen, wert: st.stimme || '', nach: v => { if (v) st.stimme = v; else delete st.stimme; hoeren(); } }), haken({ text: s.rolle ? 'Für alles übernehmen, was ' + s.rolle + ' sagt' : 'Für alle Abschnitte übernehmen', an: false, nach: v => { alle = v; } }));
+  const fuss = el('div', 'blattfuss'); fuss.append(knopf('Zurücksetzen', () => { delete z.stellen[s.name]; d.close('weg'); geaendert(true); }), knopf('Übernehmen', () => { const { fassung, von, ...rest } = st, leer = x => !Object.keys(x).some(k => k !== 'von'); if (leer(st)) delete z.stellen[s.name]; else z.stellen[s.name] = st; if (alle) for (const x of p.stuecke) if (x !== s && x.name !== s.name && x.rolle === s.rolle) { const y = { ...rest, ...(x.st?.fassung ? { fassung: x.st.fassung, von: x.st.von } : {}) }; if (leer(y)) delete z.stellen[x.name]; else z.stellen[x.name] = y; } raeumeStellen(); d.close('weg'); geaendert(true); }, 'wichtig')); f.replaceChildren(kopf, mitte, fuss); d.showModal(); mitte.scrollTop = 0; zeig(); zeigeHoerer(); d.addEventListener('close', () => { if (/^probe:/.test(kern.quelle || '')) spieler.halt(); }, { once: true });
+}
+function raeumeStellen() { const k = Object.keys(z.stellen); if (k.length < 300) return; const da = new Set(p.stuecke.map(s => s.name)); for (const x of k) if (!da.has(x)) delete z.stellen[x]; }
+const EINFUEGEN = [['[Pause 1] ', 'Pause'], ['[normal] ', 'normal'], ['[flüsternd] ', 'flüsternd'], ['[leise] ', 'leise'], ['[laut] ', 'laut'], ['[langsam] ', 'langsam'], ['[schnell] ', 'schnell'], ['[fröhlich] ', 'fröhlich'], ['[traurig] ', 'traurig'], ['[wütend] ', 'wütend'], ['[ängstlich] ', 'ängstlich'], ['[feierlich] ', 'feierlich'], ['[lacht] ', 'lacht'], ['[seufzt] ', 'seufzt'], ['[atmet] ', 'atmet'], ['Name: ', 'Rolle']];
+function einfuegenAn() { const t = $('#text'); $('#einfuegen').append(...EINFUEGEN.map(([x, n]) => { const b = el('button', '', n); b.type = 'button'; b.onpointerdown = ev => ev.preventDefault(); b.onclick = () => { const a = t.selectionStart ?? t.value.length, davor = t.value.slice(0, a), neu = (x === 'Name: ' && davor && !/\n$/.test(davor) ? '\n' : /\S$/.test(davor) ? ' ' : '') + x; t.focus(); if (!document.execCommand?.('insertText', false, neu)) t.setRangeText(neu, a, t.selectionEnd ?? a, 'end'); if (x === 'Name: ') { const e = t.selectionStart; t.setSelectionRange(e - 6, e - 2); } z.text = t.value; geaendert(); }; return b; })); for (const b of document.querySelectorAll('[data-ansicht]')) b.onclick = () => { z.ansicht = b.dataset.ansicht; planen(); merken(); zeigeAbschnitte(); }; }
 export function nimmText(t) { z.text = $('#text').value = t; geaendert(true); }
 
 export function sprechenAn() {
+  einfuegenAn();
   const t = $('#text'); t.value = z.text; t.oninput = () => { z.text = t.value; geaendert(); }; $('#leeren').onclick = async () => { if (z.text.length < 200 || (await frage({ text: 'Text leeren?', mehr: 'Deine Aufnahmen bleiben.', ja: 'Leeren' })).wahl === 'ja') { nimmText(''); t.focus(); } };
-  $('#los').onclick = los; $('#spiel').onclick = () => spieltHaupt() && spieler.an ? spieler.halt() : spieleHaupt(spieltHaupt() ? undefined : 0); for (const b of document.querySelectorAll('#spieler .sichern')) b.onclick = () => haupt?.klang.fertig && sichern(b.dataset.art, haupt.klang.alles(), titel(haupt.text), b, b.dataset.art === 'mp3' ? haupt.mp3 : null);
+  $('#los').onclick = los; $('#spiel').onclick = () => spieltHaupt() && spieler.an ? spieler.halt() : spieleHaupt(spieltHaupt() ? undefined : 0); for (const b of document.querySelectorAll('#spieler .sichern')) b.onclick = () => b.dataset.art === 'alle' ? haupt?.klang.fertig && oeffneAusgabe({ titel: titel(haupt.text), ton: async () => haupt.klang.alles(), zeiten: haupt.zeiten, dauer: haupt.klang.dauer }) : haupt?.klang.fertig && sichern(b.dataset.art, haupt.klang.alles(), titel(haupt.text), b, b.dataset.art === 'mp3' ? haupt.mp3 : null);
   const w = $('#welle'); ziehbar(w, gesamt, s => { s = Math.min(s, haupt.klang.dauer - .05); spieltHaupt() ? spieler.springe(s) : spieleHaupt(s); }); w.onkeydown = ev => { const d = { ArrowLeft: -5, ArrowRight: 5 }[ev.key]; if (d && haupt) { ev.preventDefault(); spieltHaupt() ? spieler.springe(spieler.zeit + d) : spieleHaupt(Math.max(0, d)); } if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); $('#spiel').click(); } };
   let bild; const takt = () => { cancelAnimationFrame(bild); if (spieltHaupt()) { zeige(); welle.male(); if (spieler.an) bild = requestAnimationFrame(takt); } }; spieler.addEventListener('stand', () => { zeige(); takt(); });
   addEventListener('keydown', ev => { if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter' && !$('#sprechen').hidden) { ev.preventDefault(); if (!lauf) los(); } });
 }
-export function zeigeSprechen() { planen(); zeigeWer(); zeige(); requestAnimationFrame(() => welle.male()); }
+export function zeigeSprechen() { planen(); zeigeWer(); zeige(); zeigeAbschnitte(); requestAnimationFrame(() => welle.male()); }
 export const maleWelle = () => welle.male();

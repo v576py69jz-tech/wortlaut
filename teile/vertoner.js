@@ -1,10 +1,10 @@
 /* Vertont ein ganzes Stück im Hintergrund, Stapel für Stapel. Jedes fertige Sprechstück liegt sofort als MP3 im Browser.
    Unterbrechen, Seite schließen, später weitermachen: Es geht immer dort weiter, wo noch etwas fehlt. */
-import * as lager from './lager.js?v=20261226-150638';
-import { sicher, abbrechenHinten, platzFuer, imHintergrund, istApfel, mp3Teil, offenes, beende } from './motoren.js?v=20261226-150638';
-import { dauerVon } from '../motor/stueck.js?v=20261226-150638';
-import { zumMotor, abdruck, merkeTakt, pruefeModelle, kern } from './kern.js?v=20261226-150638';
-import { RATE, wach } from './helfer.js?v=20261226-150638';
+import * as lager from './lager.js?v=20261226-154017';
+import { sicher, abbrechenHinten, platzFuer, imHintergrund, istApfel, mp3Teil, offenes, beende } from './motoren.js?v=20261226-154017';
+import { dauerVon } from '../motor/stueck.js?v=20261226-154017';
+import { zumMotor, abdruck, merkeTakt, pruefeModelle, kern } from './kern.js?v=20261226-154017';
+import { RATE, wach } from './helfer.js?v=20261226-154017';
 
 const STAPEL = 10;
 /* Was schon da ist: Kennung → Zahl der MP3-Bilder (je 26 Millisekunden). Beides steht im Schlüssel. */
@@ -23,7 +23,7 @@ export class Vertoner extends EventTarget {
   /* Platz machen für etwas Eiliges, danach geht es von selbst weiter */
   weiche() { const j = this.job; if (!j) return; j.weicht = true; abbrechenHinten(); return j.frei; }
   weiter() { const j = this.job; if (!j) return; j.weicht = false; j.wecke?.(); }
-  offen(j) { const s = new Set(); return j.teile.filter(x => !x.stumm && !j.da.has(x.k) && !s.has(x.k) && s.add(x.k)); }
+  offen(j) { const s = new Set(); return j.teile.filter(x => !x.stumm && !x.klang && !j.da.has(x.k) && !s.has(x.k) && s.add(x.k)); }
   /* Sekunden, die es noch dauert. null, solange es dafür keine Messung gibt. */
   rest() { const j = this.job; return j?.sek > 2 ? this.offen(j).reduce((s, x) => s + dauerVon(x, j.e), 0) * j.gerechnet / j.sek : null; }
   #stapel(j) {
@@ -44,7 +44,7 @@ export class Vertoner extends EventTarget {
   }
   async #rechne(j, st) {
     const art = st[0].v.art, stimmen = {}, wege = []; if (art === 'eigen') for (const x of st) stimmen[x.v.stimme] ||= abdruck(x.v.stimme); platzFuer(art); let seit = 0, rechnen = 0, ton = 0;
-    await sicher(art, { tun: 'sprechen', stuecke: st.map((x, i) => ({ ...zumMotor(i, x.text, x.v, j.e), chor: x.chor })), stimmen, e: j.e }, d => {
+    await sicher(art, { tun: 'sprechen', stuecke: st.map((x, i) => ({ ...zumMotor(i, x.text, x.v, j.e, x.start), chor: x.chor })), stimmen, e: j.e }, d => {
       if (d.art === 'laden') { j.laden = d.alles > 2e6 ? d : null; this.sag('stand'); } else if (d.art === 'bereit') { j.laden = null; seit = performance.now(); kern.fehlend[art] = 0; this.sag('stand'); }
       else if (d.art === 'teil') { const t = performance.now(), x = st[d.nr], s = d.pcm.length / RATE; j.gerechnet += (t - seit) / 1000; rechnen += (t - seit) / 1000; seit = t; j.sek += s; ton += s; wege.push(this.#lege(j, x.k, d.pcm)); }
     }, undefined, true).finally(() => Promise.allSettled(wege)); merkeTakt(art, j.e.qualitaet, rechnen, ton); await Promise.all(wege); pruefeModelle();

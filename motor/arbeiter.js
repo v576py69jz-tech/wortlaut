@@ -1,10 +1,10 @@
 /* Rechnet im Hintergrund, damit die Oberfläche flüssig bleibt. Je Modell läuft ein eigener Arbeiter:
    Wird er beendet, ist auch sein Speicher wieder frei. */
 import * as ort from '../fremd/ort/ort.wasm.min.mjs';
-import { Fertig } from './fertig.js?v=20261226-150638';
-import { Eigen } from './eigen.js?v=20261226-150638';
-import { zufall } from './zufall.js?v=20261226-150638';
-import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, grundton, hoeheRate, hall, funk, fluestern, mische, faerbung, blech } from './klang.js?v=20261226-150638';
+import { Fertig } from './fertig.js?v=20261226-154017';
+import { Eigen } from './eigen.js?v=20261226-154017';
+import { zufall } from './zufall.js?v=20261226-154017';
+import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, grundton, hoeheRate, hall, funk, fluestern, mische, faerbung, blech, formeKette, raum } from './klang.js?v=20261226-154017';
 
 const frage = new URL(import.meta.url).searchParams, art = new URL(self.location.href).searchParams.get('motor') || frage.get('motor') || 'fertig', kerne = Number(new URL(self.location.href).searchParams.get('kerne')) || 1;
 ort.env.wasm.wasmPaths = new URL('../fremd/ort/', import.meta.url).href; ort.env.wasm.numThreads = self.crossOriginIsolated ? kerne : 1; ort.env.logLevel = 'error';
@@ -24,13 +24,13 @@ async function sprechen(m, l) {
   for (const s of stuecke) {
     const eigen = art === 'eigen', wahl = s.chor?.length > 1 && !eigen ? s.chor : [{ id: s.stimme, hoehe: s.hoehe }], teile = []; let dauer = 0;
     for (const [n, v] of wahl.entries()) {
-      const h = v.hoehe || 0, t = (s.tempo ?? e.tempo) / 2 ** (h / 12), opt = { stimme: eigen ? { id: v.id, ...m.stimmen[v.id] } : v.id, sprache: e.sprache, schritte: SCHRITTE[art][e.qualitaet] || SCHRITTE[art].normal, ausdruck: s.ausdruck ?? e.ausdruck ?? .3, tempo: t, zufall: rng, probe: e.probe, dauer: n && dauer * 2 ** (h / 12) };
+      const h = v.hoehe || 0, t = (s.tempo ?? e.tempo) / 2 ** (h / 12), opt = { stimme: eigen ? { id: v.id, ...m.stimmen[v.id] } : v.id, sprache: e.sprache, schritte: art === 'fertig' && e.schritte || SCHRITTE[art][e.qualitaet] || SCHRITTE[art].normal, leben: s.leben ?? e.leben ?? 1, ausdruck: s.ausdruck ?? e.ausdruck ?? .3, tempo: t, zufall: s.start == null ? rng : zufall(s.start), probe: e.probe, dauer: n && dauer * 2 ** (h / 12) };
       const r = await motor.sprich(s.text, opt, a => sag({ art: 'schritt', nr: s.nr, anteil: (n + a) / wahl.length }), pruefe); if (!n) dauer = (r.dauer || 0) / 2 ** (h / 12);
       const pcm = eigen ? tempo(r.pcm, r.rate, t) : r.pcm; teile.push(zuschneiden(umrechnen(pcm, h ? hoeheRate(r.rate, h) : r.rate, RATE), RATE));
     }
     /* Regie: flüstern, Funkgerät, Gedankenstimme, lauter und leiser */
-    let x = teile.length > 1 ? mische(teile, RATE) : teile[0]; if (s.fx?.includes('f')) x = fluestern(x, RATE); if (s.klang) x = faerbung(x, RATE, s.klang); if (s.fx?.includes('b')) x = blech(x, RATE); if (s.fx?.includes('r')) x = funk(x, RATE);
-    x = angleichen(x, RATE, -18 + (s.laut || 0)); if (s.fx?.includes('h')) x = hall(x, RATE); if (!x.length) x = stille(.1, RATE);
+    let x = teile.length > 1 ? mische(teile, RATE) : teile[0]; if (s.kette || s.natur && s.hoehe) x = formeKette(x, RATE, s.kette, s.natur ? s.hoehe : 0); if (s.fx?.includes('f')) x = fluestern(x, RATE); if (s.klang) x = faerbung(x, RATE, s.klang); if (s.fx?.includes('b')) x = blech(x, RATE); if (s.fx?.includes('r')) x = funk(x, RATE);
+    x = angleichen(x, RATE, (e.ziel ?? -18) + (s.laut || 0)); if (s.fx?.includes('h')) x = hall(x, RATE); if (s.kette?.raum) x = raum(x, RATE, s.kette.raum * .6); if (!x.length) x = stille(.1, RATE);
     const y = zu16(x); sag({ art: 'teil', nr: s.nr, pcm: y, notiz: motor.notiz }, [y.buffer]);
   }
   sag({ art: 'fertig' });

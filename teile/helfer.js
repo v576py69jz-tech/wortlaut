@@ -1,6 +1,6 @@
 /* Kleine Helfer, die jede Seite braucht */
-import { wav } from '../motor/klang.js?v=20261226-150638';
-import { alsMp3, istApfel } from './motoren.js?v=20261226-150638';
+import { wav } from '../motor/klang.js?v=20261226-154017';
+import { alsMp3, istApfel } from './motoren.js?v=20261226-154017';
 
 export const RATE = 44100, $ = s => document.querySelector(s), el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
 export const komma = (n, s = 1) => n.toLocaleString('de-DE', { maximumFractionDigits: s }), mb = b => Math.max(1, Math.round(b / 1e6));
@@ -20,7 +20,7 @@ export function frage({ text, mehr = '', ja = 'Löschen', nein = 'Abbrechen', fe
 let sperre = null, wollen = 0; async function halteWach() { try { sperre ||= await navigator.wakeLock?.request('screen'); sperre?.addEventListener('release', () => { sperre = null; }); if (!wollen) { await sperre?.release(); sperre = null; } } catch { sperre = null; } }
 export async function wach(an) { wollen = Math.max(0, wollen + (an ? 1 : -1)); if (wollen) halteWach(); else { try { await sperre?.release(); } catch {} sperre = null; } }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && wollen) halteWach(); });
-export const dateiname = t => t.normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/ +/g, ' ').trim().slice(0, 60).trim() || 'Wortlaut';
+export const dateiname = t => t.normalize('NFC').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').replace(/ +/g, ' ').trim().slice(0, 60).replace(/[. ]+$/, '').trim() || 'Wortlaut';
 /* Aus Fehlern werden Sätze */
 export function deute(e) {
   const t = String(e.message || e); console.error(e);

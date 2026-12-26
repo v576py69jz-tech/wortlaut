@@ -211,11 +211,49 @@ export function raum(x, rate, anteil = .22) {
   const n = x.length + Math.round(.9 * rate), nass = new Float32Array(n), t = filter('tief', 4200, rate), h = filter('hoch', 180, rate); for (const [ms, g] of [[29.7, .74], [37.1, .7], [41.1, .68], [43.7, .66]]) { const d = Math.round(ms / 1000 * rate), p = new Float32Array(d); for (let i = 0, k = 0; i < n; i++, k = (k + 1) % d) { const v = (x[i] || 0) + p[k] * g; nass[i] += p[k] / 4; p[k] = v; } }
   for (const ms of [5, 1.7]) { const d = Math.round(ms / 1000 * rate), p = new Float32Array(d); for (let i = 0, k = 0; i < n; i++, k = (k + 1) % d) { const v = nass[i] - .7 * p[k], a = p[k] + .7 * v; p[k] = v; nass[i] = a; } } for (let i = 0; i < n; i++) nass[i] = (x[i] || 0) * (1 - anteil * .3) + h(t(nass[i])) * anteil * 1.6; return nass;
 }
-/* Alles, was der Bearbeiter kann, in fester Reihenfolge. Zeiten in Sekunden, laut in dB. */
-export const ROH = { von: 0, bis: 0, rauschen: 0, tempo: 1, hoehe: 0, bass: 0, hoehen: 0, raum: '', pausen: false, laut: 0, ein: 0, aus: 0 };
+/* ---------- Klangkette ----------
+   Alles, was eine Stimme oder Aufnahme formt, in fester Reihenfolge. 0 heißt jeweils: unverändert. */
+export const KETTE = { koerper: 0, hauch: 0, rau: 0, zittern: 0, bass: 0, mitte: 0, hoehen: 0, dichte: 0, raum: 0 };
+const GRENZE = { koerper: 1, hauch: 1, rau: 1, zittern: 1, bass: 12, mitte: 12, hoehen: 12, dichte: 1, raum: 1 };
+/* Mehrere Ketten zusammenzählen: Stimme, Rolle, Zeile und Gesamtklang. Nur was nicht 0 ist, bleibt stehen. */
+export function mischeKette(...k) { const aus = {}; for (const n in KETTE) { const s = k.reduce((s, x) => s + (x?.[n] || 0), 0), v = Math.round(Math.max(n === 'koerper' || GRENZE[n] === 12 ? -GRENZE[n] : 0, Math.min(GRENZE[n], s)) * 100) / 100; if (v) aus[n] = v; } return Object.keys(aus).length ? aus : null; }
+const glocke = (f, db, rate, q = .9) => { const A = 10 ** (db / 40), w = 2 * Math.PI * f / rate, c = Math.cos(w), a = Math.sin(w) / (2 * q), a0 = 1 + a / A, b0 = (1 + a * A) / a0, b1 = -2 * c / a0, b2 = (1 - a * A) / a0, a2 = (1 - a / A) / a0; let x1 = 0, x2 = 0, y1 = 0, y2 = 0; return v => { const y = b0 * v + b1 * x1 + b2 * x2 - b1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; return y; }; };
+/* Körpergröße: verschiebt die Klangfarbe (Formanten), der Grundton bleibt. faktor über 1 klingt kleiner und heller. */
+export function formanten(x, rate, faktor) {
+  if (Math.abs(faktor - 1) < .01 || x.length < rate * .05) return x; const N = 2 ** Math.round(Math.log2(rate * .045)), H = N >> 2, B = (N >> 1) + 1, L = Math.round(rate * .0027), w = new Float32Array(N), re = new Float64Array(N), im = new Float64Array(N), er = new Float64Array(N), ei = new Float64Array(N), g = new Float64Array(B), y = new Float32Array(x.length), T = Math.ceil((x.length + N) / H); for (let i = 0; i < N; i++) w[i] = .5 - .5 * Math.cos(2 * Math.PI * i / N);
+  for (let t = 0; t < T; t++) {
+    const p = t * H - N + H; let e = 0; for (let i = 0; i < N; i++) { re[i] = (x[p + i] || 0) * w[i]; im[i] = 0; e += re[i] ** 2; } if (e < 1e-8) continue; fft(re, im);
+    /* Hüllkurve: Logarithmus des Spektrums glätten */
+    for (let k = 0; k < N; k++) { er[k] = Math.log(Math.hypot(re[k], im[k]) + 1e-7); ei[k] = 0; } fft(er, ei, true); for (let q = L; q <= N - L; q++) er[q] = 0; ei.fill(0); er[L - 1] *= .5; er[N - L + 1] *= .5; fft(er, ei);
+    for (let k = 0; k < B; k++) { const q = k / faktor, a = Math.min(B - 2, Math.floor(q)), z = Math.min(1, q - a); g[k] = Math.exp(Math.max(-3.2, Math.min(2.6, er[a] * (1 - z) + er[a + 1] * z - er[k]))); }
+    for (let k = 0; k < B; k++) { re[k] *= g[k]; im[k] *= g[k]; if (k && k < N - k) { re[N - k] = re[k]; im[N - k] = -im[k]; } } fft(re, im, true); for (let i = 0; i < N; i++) if (p + i >= 0 && p + i < y.length) y[p + i] += re[i] * w[i] / 1.5;
+  }
+  return y;
+}
+/* Rau: die Stimmbänder schwingen unregelmäßig. Zittern: langsames Schwanken von Höhe und Lautstärke. */
+function rauh(x, rate, a) { const y = new Float32Array(x.length), t = filter('tief', 55, rate); let s = 99; for (let i = 0; i < x.length; i++) { s = Math.imul(s, 1664525) + 1013904223 | 0; const m = t(s / 2147483648) * 9 + .35 * Math.sin(2 * Math.PI * 68 * i / rate); y[i] = Math.tanh(x[i] * (1 + a * .75 * Math.max(-1.2, Math.min(1.2, m))) * (1 + a * 1.6)) / (1 + a * .9); } return y; }
+function zittern(x, rate, a) { const y = new Float32Array(x.length), tiefe = a * .0011 * rate; for (let i = 0; i < x.length; i++) { const t = i / rate, m = Math.sin(2 * Math.PI * 5.3 * t + 1.4 * Math.sin(2 * Math.PI * .7 * t)), p = i - tiefe * (1 + m), k = Math.floor(p), z = p - k; y[i] = ((x[k] || 0) * (1 - z) + (x[k + 1] || 0) * z) * (1 - a * .28 * (.5 + .5 * m)); } return y; }
+/* Dichte: leise Stellen näher an die lauten holen, wie im Tonstudio */
+export function verdichte(x, rate, a) { let e = 0; const an = Math.exp(-1 / (.004 * rate)), ab = Math.exp(-1 / (.12 * rate)), y = new Float32Array(x.length), g = 1 - 1 / (1 + 3.5 * a), schwelle = -34 + 8 * (1 - a); for (let i = 0; i < x.length; i++) { const v = Math.abs(x[i]); e = v > e ? an * e + (1 - an) * v : ab * e + (1 - ab) * v; const db = 20 * Math.log10(e + 1e-6); y[i] = x[i] * 10 ** (-Math.max(0, db - schwelle) * g / 20); } return y; }
+export function formeKette(x, rate, k, halbtoeneZurueck = 0) {
+  k = { ...KETTE, ...k }; const f = 2 ** ((-k.koerper * 4 - halbtoeneZurueck) / 12); if (f !== 1) x = formanten(x, rate, f);
+  if (k.hauch) { const w = fluestern(x, rate), y = new Float32Array(x.length); for (let i = 0; i < y.length; i++) y[i] = x[i] * (1 - .55 * k.hauch) + w[i] * .9 * k.hauch; x = y; }
+  if (k.rau) x = rauh(x, rate, k.rau); if (k.zittern) x = zittern(x, rate, k.zittern);
+  const eq = [k.bass && kante('tief', 220, k.bass, rate), k.mitte && glocke(1500, k.mitte, rate), k.hoehen && kante('hoch', 3800, k.hoehen, rate)].filter(Boolean); if (eq.length) { const y = new Float32Array(x.length); for (let i = 0; i < y.length; i++) { let v = x[i]; for (const g of eq) v = g(v); y[i] = v; } x = y; }
+  return k.dichte ? verdichte(x, rate, k.dichte) : x;
+}
+/* Alles, was der Bearbeiter kann, in fester Reihenfolge. Zeiten in Sekunden, laut in dB. weg: Bereiche, die herausgeschnitten sind, [[von, bis], …] */
+export const ROH = { von: 0, bis: 0, weg: null, rauschen: 0, tempo: 1, hoehe: 0, natur: false, laut: 0, ziel: -18, fx: '', pausen: false, ein: 0, aus: 0, kette: null };
+/* Die Teile, die nach dem Schneiden übrig bleiben */
+export function bleibt(ganz, weg) { const w = [...(weg || [])].sort((a, b) => a[0] - b[0]), aus = []; let o = 0; for (const [a, b] of w) { if (a > o) aus.push([o, a]); o = Math.max(o, b); } if (o < ganz) aus.push([o, ganz]); return aus; }
+export function schneideHeraus(x, rate, weg) {
+  if (!weg?.length) return x; const teile = bleibt(x.length / rate, weg).map(([a, b]) => x.slice(Math.round(a * rate), Math.round(b * rate))).filter(t => t.length), r = Math.round(.006 * rate), y = new x.constructor(teile.reduce((s, t) => s + t.length, 0)); let o = 0;
+  teile.forEach((t, n) => { const m = Math.min(r, t.length >> 1); if (n) for (let i = 0; i < m; i++) t[i] *= i / m; if (n < teile.length - 1) for (let i = 0; i < m; i++) t[t.length - 1 - i] *= i / m; y.set(t, o); o += t.length; }); return y;
+}
 export function bearbeite(x, rate, o, melde = () => {}) {
-  o = { ...ROH, ...o }; let y = x.slice(Math.max(0, Math.round(o.von * rate)), o.bis ? Math.min(x.length, Math.round(o.bis * rate)) : x.length); if (o.rauschen) y = entrausche(y, rate, o.rauschen); melde(.4); if (o.pausen) y = pausenKuerzen(y, rate, .45);
-  const f = 2 ** (o.hoehe / 12); if (o.hoehe) y = umrechnen(y, hoeheRate(rate, o.hoehe), rate); if (Math.abs(o.tempo / f - 1) > .005) y = tempo(y, rate, o.tempo / f); melde(.7); y = waage(y, rate, o.bass, o.hoehen);
-  if (o.raum === 'raum') y = raum(y, rate); if (o.raum === 'halle') y = raum(y, rate, .45); if (o.raum === 'echo') y = hall(y, rate); if (o.raum === 'funk') y = funk(y, rate); y = angleichen(y, rate, -18 + o.laut, 30);
+  o = { ...ROH, ...o }; let y = schneideHeraus(x.slice(Math.max(0, Math.round(o.von * rate)), o.bis ? Math.min(x.length, Math.round(o.bis * rate)) : x.length), rate, o.weg); if (o.rauschen) y = entrausche(y, rate, o.rauschen); melde(.4); if (o.pausen) y = pausenKuerzen(y, rate, .45);
+  const f = 2 ** (o.hoehe / 12); if (o.hoehe) y = umrechnen(y, hoeheRate(rate, o.hoehe), rate); if (Math.abs(o.tempo / f - 1) > .005) y = tempo(y, rate, o.tempo / f); melde(.6);
+  if (o.kette || o.natur && o.hoehe) y = formeKette(y, rate, o.kette, o.natur ? o.hoehe : 0); if (o.fx === 'f') y = fluestern(y, rate); if (o.fx === 'b') y = blech(y, rate); if (o.fx === 'r') y = funk(y, rate);
+  y = angleichen(y, rate, o.ziel + o.laut, 30); if (o.fx === 'h') y = hall(y, rate); if (o.kette?.raum) y = raum(y, rate, o.kette.raum * .6);
   const blende = (s, v) => { const n = Math.min(y.length, Math.round(Math.max(.004, s) * rate)); for (let i = 0; i < n; i++) y[v ? i : y.length - 1 - i] *= .5 - .5 * Math.cos(Math.PI * i / n); }; blende(o.ein, true); blende(o.aus, false); melde(1); return y;
 }

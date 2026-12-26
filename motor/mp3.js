@@ -15,11 +15,11 @@ function presse(x, rate, kbit) { const e = new lamejs.Mp3Encoder(1, rate, kbit),
 const KBIT = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320], HZ = [44100, 48000, 32000];
 function bilder(b) { const v = []; let p = 0; while (p + 4 <= b.length) { if (b[p] !== 255 || (b[p + 1] & 224) !== 224) { p++; continue; } const l = Math.floor(144000 * KBIT[b[p + 2] >> 4] / HZ[b[p + 2] >> 2 & 3]) + (b[p + 2] >> 1 & 1); if (!l || p + l > b.length) break; v.push(b.subarray(p, p + l)); p += l; } return v; }
 const verbinde = t => { const y = new Uint8Array(t.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of t) { y.set(x, o); o += x.length; } return y; };
-onmessage = ({ data: { id, x, rate, titel, teil, leer, kopf } }) => {
+onmessage = ({ data: { id, x, rate, titel, teil, leer, kopf, kbit } }) => {
   try {
     if (kopf) { postMessage({ id, blob: schild(kopf) }); return; }
     if (leer) { const b = bilder(verbinde(presse(new Int16Array(N * 40), rate, 128))).slice(12, 32), y = verbinde(b); postMessage({ id, blob: { b: y, n: b.length } }, [y.buffer]); return; }
     if (teil) { const b = bilder(verbinde(presse(x, rate, 128))), y = verbinde(b); postMessage({ id, blob: { b: y, n: b.length } }, [y.buffer]); return; }
-    postMessage({ id, blob: new Blob([schild(titel || 'Wortlaut'), ...presse(x, rate, 192)], { type: 'audio/mpeg' }) });
+    postMessage({ id, blob: new Blob([schild(titel || 'Wortlaut'), ...presse(x, rate, kbit || 192)], { type: 'audio/mpeg' }) });
   } catch (f) { postMessage({ id, fehler: String(f) }); }
 };

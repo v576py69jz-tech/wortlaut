@@ -1,7 +1,7 @@
 /* Macht aus geschriebenem Text sprechbaren Text: Zahlen, Datum, Uhrzeit, Geld, Einheiten,
    Abkürzungen und Bibelstellen werden ausgeschrieben. Danach wird in Rollen, Absätze und
    Sätze zerlegt. Läuft ohne Browser, damit es sich testen lässt (tests/text.test.js). */
-import { abschnitte } from './regie.js?v=20261226-150638';
+import { abschnitte } from './regie.js?v=20261226-154017';
 
 /* ---------- Zahlen ---------- */
 const EINER = ['null', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf', 'zwölf', 'dreizehn', 'vierzehn', 'fünfzehn', 'sechzehn', 'siebzehn', 'achtzehn', 'neunzehn'];
@@ -250,10 +250,11 @@ function teile(satz, max) {
   });
 }
 /* Sätze eines Absatzes zu Stücken zusammenfassen, damit die Betonung über Sätze trägt */
-export function stuecke(absatz, max) {
+/* kurz: Sobald ein Stück so lang ist, beginnt mit dem nächsten Satz ein neues. 0 packt so viel wie möglich zusammen. */
+export function stuecke(absatz, max, kurz = 0) {
   const aus = []; let j = '';
   for (const s of saetze(absatz).flatMap(x => teile(x, max))) {
-    if (j && (j + ' ' + s).length > max) { aus.push(j); j = s; } else j = j ? j + ' ' + s : s;
+    if (j && ((j + ' ' + s).length > max || kurz && j.length >= kurz)) { aus.push(j); j = s; } else j = j ? j + ' ' + s : s;
   }
   if (j) aus.push(j);
   return aus;
@@ -284,6 +285,12 @@ const TAG = { '\uE001': '<laugh>', '\uE002': '<sigh>', '\uE003': '<breath>' };
 export const mitGefuehl = t => t.replace(/[\uE001-\uE003]/g, c => ' ' + TAG[c] + ' ').replace(/ {2,}/g, ' ').trim();
 export const ohneGefuehl = t => t.replace(/\s*[\uE001-\uE003]\s*/g, ' ').replace(/ +([,.;:!?])/g, '$1').trim();
 
+/* Zu jedem Sprechstück der Text, wie er geschrieben war (gesprochen steht „zwölf Euro“, geschrieben „12 €“). Satz für Satz zugeordnet. */
+export function rohText(roh, st) {
+  roh = ohneGefuehl(roh.replace(/\[[^\]]*\]/g, ' ')).replace(/\s+/g, ' ').trim(); if (st.length < 2) return st.map(() => roh); const s = saetze(roh), n = st.map(x => saetze(ohneGefuehl(x.text)).length), ganz = n.reduce((a, b) => a + b, 0), aus = []; let i = 0;
+  if (ganz === s.length) return n.map(k => s.slice(i, i += k).join(' ')); const w = roh.split(' '), l = st.map(x => x.text.length), summe = l.reduce((a, b) => a + b, 0); let o = 0, bis = 0; for (const [k, x] of l.entries()) { bis += x; const e = k === l.length - 1 ? w.length : Math.round(w.length * bis / summe); aus.push(w.slice(o, e).join(' ')); o = e; } return aus;
+}
+
 /* Der ganze Plan: Text rein, Liste von Sprechstücken raus. Jedes trägt in d seinen Ausdruck (lauter, langsamer, geflüstert).
    wer(rolle) liefert { id, art: 'fertig' | 'eigen' }, e sind die Einstellungen. */
 export function plan(text, e, wer) {
@@ -296,8 +303,8 @@ export function plan(text, e, wer) {
       const { teile, vorweg } = abschnitte(absatz, !!r); pause(vorweg);
       for (const t of teile) {
         const fertig = sprechbar(t.t, e.sprache, regeln);
-        if (/[\p{L}\p{N}\uE001-\uE003]/u.test(fertig)) for (const s of stuecke(fertig, stimme.art === 'eigen' ? 170 : e.sprache === 'ja' || e.sprache === 'ko' ? 110 : 230)) aus.push({ rolle: b.rolle, stimme, text: s, d: t.d, pause: e.pauseSatz });
-        pause(t.pause);
+        const ab = aus.length; if (/[\p{L}\p{N}\uE001-\uE003]/u.test(fertig)) for (const s of stuecke(fertig, stimme.art === 'eigen' ? 170 : e.sprache === 'ja' || e.sprache === 'ko' ? 110 : 230, e.einzeln ? stimme.art === 'eigen' ? 70 : 16 : 0)) aus.push({ rolle: b.rolle, stimme, text: s, roh: '', d: t.d, pause: e.pauseSatz });
+        rohText(t.t, aus.slice(ab)).forEach((x, i) => { aus[ab + i].roh = x; }); pause(t.pause);
       }
       pause(e.pauseAbsatz);
     }

@@ -1,6 +1,7 @@
 /* Die Stimmen: zehn fertige, dazu selbst gebaute und geklonte.
    Eine gebaute Stimme mischt zwei fertige („M1*M3@30“ heißt 70 % Jonas, 30 % David) und verschiebt Höhe, Tempo und Klang.
    beschreibe() macht aus Worten so eine Stimme. Läuft ohne Browser (tests/stueck.test.js). */
+import { mischeKette } from './klang.js?v=20261226-154017';
 /* Kürzel, Name, Klang, Hörprobe, Gruppe, Alter. Die ersten zehn sind die Grundstimmen, alle anderen sind daraus gebaut. */
 const LISTE = [
   ['M5', 'Anton', 'warm, erzählend', 'Es war einmal ein Haus am Rand der Stadt.', 'erzaehlen', 'mittel'],
@@ -45,16 +46,20 @@ export const GRUPPEN = { erzaehlen: 'Erzählen', frauen: 'Frauen', maenner: 'Mä
 /* Grundton in Hertz (gemessen) und Wesen: Alter, Helligkeit, Kraft, Lebhaftigkeit, Wärme, Erzählton, Nachrichtenton */
 const WESEN = { F1: [163, .6, .25, .4, .2, .5, .5, .3], F2: [211, .1, .95, .55, .95, .3, .2, .1], F3: [186, .45, .6, .6, .45, .3, .5, .95], F4: [182, .5, .5, .95, .7, .2, .4, .5], F5: [190, .35, .4, .15, .25, .95, .7, .2], M1: [118, .3, .65, .6, .9, .5, .4, .3], M2: [89, .8, .05, .6, .15, .3, .7, .4], M3: [108, .55, .45, .75, .45, .2, .4, .95], M4: [138, .1, .8, .25, .5, .6, .3, .1], M5: [104, .65, .3, .35, .3, .95, .95, .3] };
 export const teileVon = id => { const m = String(id).match(/^([FM]\d)(?:\*([FM]\d)(?:@(\d+))?)?$/); return m ? [m[1], m[2] || null, m[2] ? Number(m[3] || 50) : 0] : null; };
+/* Mischpult: „M1=40+M3=35+F2=25|F1“ mischt bis zu vier Grundstimmen, hinter dem Strich steht, wessen Sprechrhythmus gilt */
+export function gewichte(id) { const [m, takt] = String(id).split('|'); if (!m.includes('=')) { const t = teileVon(m); return { teile: t ? t[1] ? [[t[0], 1 - t[2] / 100], [t[1], t[2] / 100]] : [[t[0], 1]] : [[m, 1]], takt: takt || null }; } const l = m.split('+').map(x => x.split('=')).map(([a, n]) => [a, Number(n)]).filter(x => x[1] > 0), s = l.reduce((a, x) => a + x[1], 0) || 1; return { teile: l.map(([a, n]) => [a, n / s]), takt: takt || null }; }
+export const pultId = (mix, takt) => { const l = Object.entries(mix || {}).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 4); return (l.length > 1 ? l.map(([a, n]) => a + '=' + Math.round(n)).join('+') : l[0]?.[0] || 'F1') + (takt && takt !== l[0]?.[0] || takt && l.length > 1 ? '|' + takt : ''); };
+export const motorId = s => s.mix ? pultId(s.mix, s.takt) : s.art === 'bau' ? mischId(s.grund, s.zweite, s.anteil) : s.id;
 export const mischId = (a, b, n) => !b || !n || a === b ? a : n >= 100 ? b : `${a}*${b}@${Math.round(n)}`;
-export function hertz(id, hoehe = 0) { const t = teileVon(id); if (!t) return null; const [a, b, n] = t, h = b ? WESEN[a][0] * (1 - n / 100) + WESEN[b][0] * n / 100 : WESEN[a][0]; return h * 2 ** (hoehe / 12); }
+export function hertz(id, hoehe = 0) { const { teile } = gewichte(id); if (!teile.length || teile.some(([a]) => !WESEN[a])) return null; return teile.reduce((s, [a, w]) => s + WESEN[a][0] * w, 0) * 2 ** (hoehe / 12); }
 const kurz = id => FERTIG.find(s => s.id === id)?.name || id;
 export function mischName(id, hoehe = 0) { const t = teileVon(id); if (!t) return ''; return (t[1] ? kurz(t[0]) + '/' + kurz(t[1]) : kurz(t[0])) + (hoehe >= .8 ? ', höher' : hoehe <= -.8 ? ', tiefer' : ''); }
 /* Was der Motor wissen muss, um mit dieser Stimme zu sprechen. d ist der Ausdruck aus der Regie. */
-export const grundtonVon = s => s.art === 'eigen' ? s.hz ? s.hz * 2 ** ((s.reg?.hoehe || 0) / 12) : null : hertz(s.art === 'bau' ? mischId(s.grund, s.zweite, s.anteil) : s.id, s.reg?.hoehe || 0);
+export const grundtonVon = s => s.art === 'eigen' ? s.hz ? s.hz * 2 ** ((s.reg?.hoehe || 0) / 12) : null : hertz(motorId(s), s.reg?.hoehe || 0);
 const rund = x => Math.round(x * 1000) / 1000;
 export function fuerMotor(s, d = {}, mehr = {}) {
   const r = { hoehe: 0, tempo: 1, klang: 0, laut: 0, fx: '', ...s.reg }, fx = [...new Set((r.fx || '') + (d.fx || '') + (mehr.fx || ''))].join('');
-  return { art: s.art === 'eigen' ? 'eigen' : 'fertig', stimme: s.art === 'eigen' ? s.id : s.art === 'bau' ? mischId(s.grund, s.zweite, s.anteil) : s.id, hoehe: rund(r.hoehe + (d.hoehe || 0) + (mehr.hoehe || 0)), tempo: rund(r.tempo * (d.tempo || 1) * (mehr.tempo || 1)), klang: rund(Math.max(-1, Math.min(1, r.klang + (mehr.klang || 0)))), laut: rund(r.laut + (d.laut || 0) + (mehr.laut || 0)), fx, ...(s.art === 'eigen' && r.ausdruck ? { ausdruck: r.ausdruck } : {}) };
+  return { art: s.art === 'eigen' ? 'eigen' : 'fertig', stimme: s.art === 'eigen' ? s.id : motorId(s), hoehe: rund(r.hoehe + (d.hoehe || 0) + (mehr.hoehe || 0)), tempo: rund(r.tempo * (d.tempo || 1) * (mehr.tempo || 1)), klang: rund(Math.max(-1, Math.min(1, r.klang + (mehr.klang || 0)))), laut: rund(r.laut + (d.laut || 0) + (mehr.laut || 0)), fx, ...(s.art === 'eigen' && (d.ausdruck || r.ausdruck) ? { ausdruck: d.ausdruck || r.ausdruck } : {}), ...(s.art !== 'eigen' && (d.leben || r.leben) ? { leben: d.leben || r.leben } : {}), ...(r.natur || mehr.natur ? { natur: 1 } : {}), ...((k => k ? { kette: k } : {})(mischeKette(r.kette, d.kette, mehr.kette))) };
 }
 export function hoehenWort(hz, g) { if (hz == null) return 'Eigene Stimme'; if (hz > 226) return 'Kinderstimme'; const w = g ? g === 'w' : hz > 150; return w ? hz > 200 ? 'Helle Frauenstimme' : hz > 170 ? 'Frauenstimme' : 'Tiefe Frauenstimme' : hz > 165 ? 'Hohe Stimme' : hz > 124 ? 'Helle Männerstimme' : hz > 96 ? 'Männerstimme' : hz > 74 ? 'Tiefe Männerstimme' : 'Sehr tiefe Stimme'; }
 

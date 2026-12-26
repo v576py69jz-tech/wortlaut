@@ -1,9 +1,9 @@
 /* Macht aus den Absätzen eines Dokuments ein Stück: Szenen, Reden, Regie, Geräusche und Rollen.
    Leitet je Rolle ein Stimmbild ab (wer spricht, wie alt, in welchem Ton) und besetzt sie passend.
    Läuft ohne Browser (tests/stueck.test.js). */
-import { saetze, sprechbar, stuecke, leseAussprache } from './text.js?v=20261226-150638';
-import { FERTIG, fuerMotor } from './stimmen.js?v=20261226-150638';
-import { abschnitte } from './regie.js?v=20261226-150638';
+import { saetze, sprechbar, stuecke, leseAussprache, rohText } from './text.js?v=20261226-154017';
+import { FERTIG, fuerMotor } from './stimmen.js?v=20261226-154017';
+import { deute, abschnitte, staerke, zusammen, ausStelle } from './regie.js?v=20261226-154017';
 
 /* ---------- Wörterlisten ---------- */
 const menge = s => new Set(s.toLowerCase().split(/[\s|]+/));
@@ -155,20 +155,27 @@ export function faerbe(rollen) { const f = {}; let e = 0, b = 0, k = 0; for (con
 /* Der ganze Ablauf als Liste von Sprechstücken. wahl: je Rolle { id | bau, hoehe, tempo, klang, stumm }, stimme(id) liefert die Stimme dazu */
 export function ablauf(st, wahl, e, stimme) {
   const aus = [], regeln = leseAussprache(e.aussprache), pause = s => { const v = aus.at(-1); if (v) v.pause = Math.max(v.pause, s); }; let vorige = null, szene = -1; const rolle = new Map(st.rollen.map(r => [r.name, r])), wer = w => w.bau ? { art: 'bau', ...w.bau } : stimme(w.id);
-  const dazu = (z, nr, r, t, s, d, mehr, m = {}) => { const v = fuerMotor(s, d, mehr), fertig = sprechbar(t, e.sprache, regeln); if (!/[\p{L}\p{N}\uE001-\uE003]/u.test(fertig)) return; for (const x of stuecke(fertig, v.art === 'eigen' ? 170 : 230)) aus.push({ z: nr, s: z.s, r, text: x, v, pause: e.pauseSatz, ...m }); };
+  const dazu = (z, nr, r, t, s, d, mehr, m = {}) => { const v = fuerMotor(s, d, mehr), fertig = sprechbar(t, e.sprache, regeln); if (!/[\p{L}\p{N}\uE001-\uE003]/u.test(fertig)) return; const st = stuecke(fertig, v.art === 'eigen' ? 170 : 230), roh = rohText(t, st.map(x => ({ text: x }))); st.forEach((x, i) => aus.push({ z: nr, s: z.s, r, text: x, roh: roh[i], v, pause: e.pauseSatz, ...m })); };
   /* „Alle“ und „Anna und Ben“ sprechen gemeinsam */
   const chor = (r, s) => { const n = GRUPPE.test(r) ? st.rollen.filter(x => x.name !== r && !x.bild.erz && !x.echo && !GRUPPE.test(x.name) && x.szenen.includes(s)).sort((a, b) => b.sek - a.sek).slice(0, 4).map(x => x.name) : /\s(?:und|&|\+)\s|,/.test(r) ? r.split(/\s*,\s*|\s+(?:und|&|\+)\s+/).filter(x => rolle.has(x)) : [], w = n.map(x => wahl[x]).filter(Boolean).map(x => fuerMotor(wer(x), {}, x)).filter(x => x.art === 'fertig').map(x => ({ id: x.stimme, hoehe: x.hoehe })); return w.length > 1 ? w : null; };
   /* Ansagen übernimmt der erste Erzähler */
   const ansager = st.ansagen && (st.rollen.find(r => r.bild.erz) || st.rollen[0]), sage = (z, nr, t) => { if (ansager && wahl[ansager.name]) { dazu(z, nr, null, t, wer(wahl[ansager.name]), { laut: -2 }, wahl[ansager.name]); pause(.8); vorige = null; } };
   st.zeilen.forEach((z, nr) => {
     if (z.s !== szene) { if (szene >= 0) pause(2); szene = z.s; vorige = null; if (st.szenen.length > 1) sage(z, nr, st.szenen[z.s].titel + '.'); }
-    if (z.a !== 'rede') { pause({ still: z.p || 1.5, musik: 1.6, ton: 1, regie: .8 }[z.a] || 0); if (z.a !== 'auf' && z.a !== 'ab') vorige = null; if (z.a === 'musik' || z.a === 'ton') sage(z, nr, (/^(?:Klavier|Musik|Lied|Orgel|Gitarre)/i.test(z.t) ? '' : z.a === 'musik' ? 'Musik: ' : 'Geräusch: ') + z.t + '.'); return; }
+    /* Musik und Geräusche: eigene Tondatei, sonst angesagt, sonst nur eine kleine Pause */
+    if (z.a !== 'rede') {
+      if (z.klang) { aus.push({ z: nr, s: z.s, r: null, text: '', roh: z.t, klang: z.klang, v: { tempo: 1 }, pause: .3 }); vorige = null; return; }
+      pause(z.st?.pause ?? ({ still: z.p || 1.5, musik: 1.6, ton: 1, regie: .8 }[z.a] || 0)); if (z.a !== 'auf' && z.a !== 'ab') vorige = null; if (z.a === 'musik' || z.a === 'ton') sage(z, nr, (/^(?:Klavier|Musik|Lied|Orgel|Gitarre)/i.test(z.t) ? '' : z.a === 'musik' ? 'Musik: ' : 'Geräusch: ') + z.t + '.'); return;
+    }
     const w = wahl[z.r]; if (!w) return; if (vorige) pause(vorige === z.r ? e.pauseAbsatz : e.pauseWechsel ?? .45); vorige = z.r;
-    const zusammen = chor(z.r, z.s), s = wer(w), echo = rolle.get(z.r)?.echo ? 'h' : '', { teile, vorweg } = abschnitte(z.t, true); pause(vorweg);
-    for (const t of teile) { dazu(z, nr, z.r, t.t, zusammen ? stimme('M1') : s, t.d, zusammen ? {} : { ...w, fx: (w.fx || '') + echo }, { stumm: !!w.stumm, ...(zusammen ? { chor: zusammen } : {}) }); pause(t.pause); }
+    const gemeinsam = chor(z.r, z.s), s = wer(w), echo = rolle.get(z.r)?.echo ? 'h' : '', { teile, vorweg } = abschnitte(z.t, true), hand = ausStelle(z.st), f = z.st?.fassung ? { fassung: z.st.fassung } : {}; pause(vorweg);
+    for (const t of teile) { dazu(z, nr, z.r, t.t, gemeinsam ? stimme('M1') : s, zusammen(staerke(t.d, e.regie ?? 1), hand), gemeinsam ? {} : { ...w, fx: (w.fx || '') + echo }, { stumm: !!w.stumm, ...f, ...(gemeinsam ? { chor: gemeinsam } : {}) }); pause(t.pause); }
+    if (z.st?.pause != null && aus.length) aus.at(-1).pause = z.st.pause, vorige = null;
   });
-  if (aus.length) aus.at(-1).pause = 0; for (const s of aus) s.k = kennung(JSON.stringify([s.v, s.chor || 0, s.text, e.qualitaet, e.tempo, e.sprache])); return aus;
+  if (aus.length) aus.at(-1).pause = 0; const mehr = zusatz(e); for (const s of aus) { s.k = kennung(JSON.stringify(s.klang ? s.klang : [s.v, s.chor || 0, s.text, e.qualitaet, e.tempo, e.sprache, mehr, s.fassung || 0])); s.start = parseInt(s.k.slice(0, 6), 36); } return aus;
 }
-export const dauerVon = (s, e = { tempo: 1 }) => Math.max(.6, s.text.length / 14.6) / s.v.tempo / e.tempo;
+export const dauerVon = (s, e = { tempo: 1 }) => s.klang ? s.klang.sek : Math.max(.6, s.text.length / 14.6) / s.v.tempo / e.tempo;
+/* Einstellungen, die den Ton verändern. 0, solange alles auf Vorgabe steht. */
+export const zusatz = e => { const z = [e.kette || 0, (e.leben ?? 1) === 1 ? 0 : e.leben, e.schritte || 0, (e.ziel ?? -18) === -18 ? 0 : e.ziel, e.ausdruckE || 0]; return z.some(Boolean) ? z : 0; };
 /* 53-Bit-Kennung, reicht für ein paar tausend Stücke */
 export function kennung(s) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }

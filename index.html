@@ -15,13 +15,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="preload" href="schrift/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="schrift/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=20261226-150638">
+<link rel="stylesheet" href="stil.css?v=20261226-154017">
 <script>
 /* Alte Browser können die Sprachmodelle nicht rechnen. Das sagt die Seite, statt leer zu bleiben. */
 window.zuAlt = !(function () { try { new RegExp('(?<=a)b'); return typeof WebAssembly === 'object' && 'BigInt64Array' in window && WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])); } catch (e) { return false; } })();
 addEventListener('DOMContentLoaded', function () { if (window.zuAlt) { document.getElementById('aussage').textContent = 'Browser zu alt'; document.getElementById('neben').textContent = 'Wortlaut braucht iOS oder iPadOS 16.4, Safari 16.4 oder einen aktuellen Chrome, Edge oder Firefox.'; document.getElementById('los').disabled = true; } });
 </script>
-<script type="module" src="app.js?v=20261226-150638"></script>
+<script type="module" src="app.js?v=20261226-154017"></script>
 </head>
 <body>
 <div id="app">
@@ -40,11 +40,14 @@ addEventListener('DOMContentLoaded', function () { if (window.zuAlt) { document.
       <span id="zeit" class="zeit"></span>
       <button class="sichern" data-art="mp3" aria-label="Als MP3 sichern">MP3</button>
       <button class="sichern" data-art="wav" aria-label="Als WAV sichern">WAV</button>
+      <button class="sichern" data-art="alle">Sichern</button>
     </div>
   </section>
 
   <section id="schreiben">
-    <div class="ueber"><label for="text">Text</label><button id="leeren" class="link" hidden>Leeren</button></div>
+    <div class="ueber"><label for="text" id="textname">Text</label><div id="ansicht" class="reiter erw" role="tablist"><button role="tab" data-ansicht="text">Text</button><button role="tab" data-ansicht="abschnitte">Abschnitte</button></div><button id="leeren" class="link" hidden>Leeren</button></div>
+    <div id="einfuegen" class="wahlreihe erw" role="toolbar" aria-label="In den Text einfügen"></div>
+    <div id="abschnitte" class="rollt" hidden></div>
     <textarea id="text" spellcheck="true" autocapitalize="sentences" placeholder="Schreib oder füg ein, was gesprochen werden soll.&#10;&#10;Mehrere Stimmen? Schreib den Namen davor:&#10;Anna: Bist du schon da?&#10;Ben: Gleich!"></textarea>
   </section>
 
@@ -71,7 +74,7 @@ addEventListener('DOMContentLoaded', function () { if (window.zuAlt) { document.
     <div class="spieler"><button id="bspiel" class="spiel" aria-label="Abspielen"></button><button id="bvor" class="sprung" aria-label="Szene zurück"></button><button id="bnach" class="sprung vor" aria-label="Nächste Szene"></button><button id="bsichern" class="sichern">Sichern</button></div>
   </section>
   <section id="inhalt">
-    <div class="reiter" role="tablist"><button role="tab" data-reiter="rollen">Rollen</button><button role="tab" data-reiter="szenen">Szenen</button><button role="tab" data-reiter="text">Text</button></div>
+    <div class="reiter" role="tablist"><button role="tab" data-reiter="rollen">Rollen</button><button role="tab" data-reiter="szenen">Szenen</button><button role="tab" data-reiter="text">Text</button><button id="rueckgaengig" class="link erw" type="button" hidden>Rückgängig</button></div>
     <div class="rollt" id="bliste" role="tabpanel" tabindex="-1"></div>
   </section>
   <section id="btun">
@@ -106,29 +109,12 @@ addEventListener('DOMContentLoaded', function () { if (window.zuAlt) { document.
 <nav id="leiste" aria-label="Menü"><a href="#sprechen">Sprechen</a><a href="#stuecke">Stücke</a><a href="#stimmen">Stimmen</a><a href="#aufnahmen">Aufnahmen</a></nav>
 </div>
 
-<dialog id="blatt" aria-labelledby="blattkopf">
-  <form method="dialog">
-    <h2 id="blattkopf">Wie soll es klingen?</h2>
-    <label class="haken" id="ansagenfeld"><input id="ansagen" type="checkbox"><span>Szenen, Musik und Geräusche ansagen</span></label>
-    <div class="regler"><label for="tempo">Tempo</label><output id="tempoW"></output><input id="tempo" type="range" min="0.7" max="1.4" step="0.05"></div>
-    <div class="regler"><label for="pauseSatz">Pause zwischen Sätzen</label><output id="pauseSatzW"></output><input id="pauseSatz" type="range" min="0" max="1.5" step="0.1"></div>
-    <div class="regler" id="wechselfeld"><label for="pauseWechsel">Pause, wenn jemand anderes spricht</label><output id="pauseWechselW"></output><input id="pauseWechsel" type="range" min="0" max="2" step="0.05"></div>
-    <div class="regler"><label for="pauseAbsatz">Pause zwischen Absätzen</label><output id="pauseAbsatzW"></output><input id="pauseAbsatz" type="range" min="0" max="3" step="0.1"></div>
-    <fieldset class="dreier"><legend>Qualität</legend>
-      <label><input type="radio" name="qualitaet" value="schnell"><span>Schnell</span></label><label><input type="radio" name="qualitaet" value="normal"><span>Normal</span></label><label><input type="radio" name="qualitaet" value="fein"><span>Fein</span></label>
-      <p>Fein klingt runder und dauert etwa doppelt so lange. Eigene geklonte Stimmen klingen immer gleich fein.</p></fieldset>
-    <div class="feld"><label for="sprache">Sprache</label><select id="sprache"></select><p id="sprachhinweis" hidden>Geklonte Stimmen sprechen nur Deutsch.</p></div>
-    <div class="feld"><label for="aussprache">Aussprache</label><textarea id="aussprache" rows="2" spellcheck="false" autocapitalize="off" placeholder="Nguyen = Nujen"></textarea><p>Ein Wort pro Zeile, dahinter, wie es gesprochen wird.</p></div>
-    <label class="haken" id="gleichfeld"><input id="gleich" type="checkbox"><span>Gleicher Text klingt jedes Mal gleich</span></label>
-    <div class="feld"><h3>Im Text schreiben</h3><p><b>[Pause 2]</b> macht zwei Sekunden Pause.<br><b>[flüsternd]</b>, <b>[laut]</b>, <b>[langsam]</b> oder <b>[wütend]</b> ändert, wie es weitergeht.<br><b>[lacht]</b>, <b>[seufzt]</b> und <b>[atmet]</b> gehen bei den fertigen Stimmen.<br><b>Anna: Hallo!</b> gibt der Zeile eine eigene Stimme.</p></div>
-    <div class="blattfuss"><button type="button" id="zurueck" class="neben">Zurücksetzen</button><button class="wichtig" value="ok">Fertig</button></div>
-  </form>
-</dialog>
+<dialog id="blatt" aria-labelledby="blattkopf"><form method="dialog"></form></dialog>
 <dialog id="rblatt" aria-labelledby="rname"><form method="dialog"></form></dialog>
 <dialog id="schnitt" aria-label="Aufnahme bearbeiten"><form method="dialog"></form></dialog>
 <dialog id="geraet" aria-labelledby="geraetkopf"><form method="dialog">
-  <h2 id="geraetkopf">Auf diesem Gerät</h2><p id="platz"></p><p>Texte, Aufnahmen und Stimmen bleiben in diesem Browser und werden nirgends hochgeladen. Sichere Wichtiges als MP3, denn mit den Browserdaten verschwindet es.</p>
-  <button type="button" id="modellweg" class="neben" hidden>Sprachmodelle löschen</button><p class="leise"><span id="stand">Stand 26.12.2026, 15:06 Uhr</span>. <a href="LIZENZEN.md">Lizenzen</a></p><div class="blattfuss eins"><button class="wichtig" value="ok">Fertig</button></div></form></dialog>
+  <h2 id="geraetkopf">Auf diesem Gerät</h2><p id="platz"></p><p>Texte, Aufnahmen und Stimmen bleiben in diesem Browser und werden nirgends hochgeladen. Sichere Wichtiges, denn mit den Browserdaten verschwindet es.</p>
+  <div class="zwei"><button type="button" id="sicherung" class="neben">Alles sichern</button><button type="button" id="einlesen" class="neben">Sicherung einlesen</button></div><p class="leise">So kommen deine Stimmen und Stücke auf ein anderes Gerät: hier sichern, Datei schicken, dort einlesen.</p><button type="button" id="modellweg" class="neben" hidden>Sprachmodelle löschen</button><p class="leise"><span id="stand">Stand 26.12.2026, 15:40 Uhr</span>. <a href="LIZENZEN.md">Lizenzen</a></p><div class="blattfuss eins"><button class="wichtig" value="ok">Fertig</button></div></form></dialog>
 <dialog id="frage" aria-labelledby="fragetext"><form method="dialog"><h2 id="fragetext"></h2><p id="fragemehr"></p><input id="fragefeld" type="text" aria-labelledby="fragetext" hidden><textarea id="fragelang" rows="7" aria-labelledby="fragetext" hidden></textarea><div class="blattfuss"><button value="nein" class="neben">Abbrechen</button><button value="ja" id="frageja" class="wichtig">Löschen</button></div></form></dialog>
 <input id="datei" type="file" hidden>
 <div id="meldung" role="alert" hidden></div>
