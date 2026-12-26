@@ -24,6 +24,10 @@ export const DATEIEN = {
   eHaupt: d('eHaupt', 76341079, '3d5e9cd303ecd26fc75b91e2766bce6de3d274d397d3ee9a392f6299366681ef', EIGEN('flow_lm_main_int8.onnx')),
   eFluss: d('eFluss', 9962530, '2b0eb8381c49672ac1050c50221db02033b5dc6c346ab45c67bd05344257f06c', EIGEN('flow_lm_flow_int8.onnx')),
   eKlang: d('eKlang', 22684077, '3fe868810d66fa0c26bb3ae0d5ee65cae83028c0fe83398bcf3d96478f68083b', EIGEN('mimi_decoder_int8.onnx')),
+  /* Genauere Fassungen, größer (nur für Vergleiche auf der Prüfseite) */
+  eFlussGross: d('eFlussGross', 39097095, '3b6dceddb6ea594f25d871d5466112b1c7a18bad0ef43b967a7a857b518143a1', EIGEN('flow_lm_flow.onnx')),
+  eKlangGross: d('eKlangGross', 41471926, 'e068e4b2a30e721a48171f15f09bdc082ad9f531434e9e2bcee2b2cd4e3e77f6', EIGEN('mimi_decoder.onnx')),
+  eHauptGross: d('eHauptGross', 302742149, '368c05f4b2752a9624ae380fffa065ba46db261ee8fac6019994c6a78c307f6c', EIGEN('flow_lm_main.onnx')),
   eOhr: d('eOhr', 39768446, '71a00b2c6270af5f99389609bcd3d4682bf692fccb8f0ff9b21c3d2e473a204b', EIGEN('mimi_encoder.onnx')),
   eWoerter: d('eWoerter', 59837, '389079b9c67cd17ff1c565d53bc695df390b4ca8abf2300947e659585edd9d2a', EIGEN('tokenizer.model')),
   eAnfang: d('eAnfang', 4224, '8c866aec4bcd5f0e6ca788f4b24eacba799b02262905e9f5d6f967409872f8df', EIGEN('bos_before_voice.npy')),

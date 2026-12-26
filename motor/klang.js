@@ -109,18 +109,26 @@ export function pruefe(x, rate) {
   const sprache = e.filter(v => v > grenze).length * .02;
   return { dauer: x.length / rate, sprache, pegel: laut, abstand: laut - boden, spitze, uebersteuert: zuLaut / Math.max(1, x.length) > .0004 };
 }
-/* Vorlage zum Klonen: Tiefbass weg, Stille kürzen, Pegel setzen, auf einer Pause enden */
+/* Vorlage zum Klonen: Tiefbass weg, Stille kürzen, Pegel setzen, immer in einer Pause enden.
+   Bricht die Vorlage mitten im Wort ab, stolpert das Modell am Anfang jedes Satzes. */
 export function vorlage(x, rate, hoechstens = 22) {
   let y = new Float32Array(x.length), l = 0, lx = 0; const a = Math.exp(-2 * Math.PI * 60 / rate);
   for (let i = 0; i < x.length; i++) { l = a * (l + x[i] - lx); lx = x[i]; y[i] = l; }
+  const { f, n, e, max } = rahmen(y, rate); let ruhig = 0; while (ruhig < n && e[n - 1 - ruhig] < Math.max(max * .04, 3e-4)) ruhig++;
+  const mitten = ruhig * f < .1 * rate;
   y = zuschneiden(y, rate, { boden: 36, vorn: .05, hinten: .02 }); y = pausenKuerzen(y, rate, .45);
-  if (y.length > hoechstens * rate) y = zuschneiden(y.slice(0, bestePause(y, rate, hoechstens)), rate, { boden: 36, vorn: 0, hinten: .02 });
+  if (mitten || y.length > hoechstens * rate) { const p = schlussPause(y, rate, Math.min(hoechstens, y.length / rate)); if (p) y = zuschneiden(y.slice(0, p), rate, { boden: 36, vorn: 0, hinten: .02 }); }
   y = angleichen(y, rate, -19, 30); const aus = new Float32Array(y.length + Math.round(.08 * rate)); aus.set(y);
   const r = Math.min(Math.round(.02 * rate), y.length); for (let i = 0; i < r; i++) aus[y.length - 1 - i] *= i / r;
   return aus;
 }
+/* Die letzte richtige Pause (ab 0,16 s) vor der Grenze, sonst die leiseste Stelle im letzten Viertel */
+function schlussPause(x, rate, sek) {
+  const { f, e, max } = rahmen(x, rate), bis = Math.min(e.length, Math.floor(sek * rate / f)), t = Math.max(max * .04, 3e-4); let leise = 0;
+  for (let i = bis - 1; i > bis * .5; i--) { if (e[i] < t) leise++; else { if (leise >= 8) return (i + 1 + (leise >> 1)) * f; leise = 0; } }
+  let p = bis, m = Infinity; for (let i = Math.floor(bis * .75); i < bis; i++) { const v = e[i] + (e[i - 1] || 0) + (e[i + 1] || 0); if (v < m) { m = v; p = i; } } return p * f;
+}
 function rahmen(x, rate) { const f = Math.round(.02 * rate), n = Math.floor(x.length / f), e = new Float32Array(n); let max = 0; for (let i = 0; i < n; i++) { let s = 0; for (let j = i * f; j < (i + 1) * f; j++) s += x[j] * x[j]; e[i] = Math.sqrt(s / f); if (e[i] > max) max = e[i]; } return { f, n, e, max }; }
-function bestePause(x, rate, sek) { const { f, e } = rahmen(x, rate), bis = Math.floor(sek * rate / f); let p = bis, m = Infinity; for (let i = Math.floor(bis * .75); i < bis; i++) { const v = e[i] + (e[i - 1] || 0) + (e[i + 1] || 0); if (v < m) { m = v; p = i; } } return p * f; }
 export function pausenKuerzen(x, rate, max = .45) {
   const { f, n, e, max: M } = rahmen(x, rate), t = Math.max(M * .022, 3e-4), darf = Math.round(max * rate / f), teile = []; let leise = 0, von = 0;
   for (let i = 0; i <= n; i++) {

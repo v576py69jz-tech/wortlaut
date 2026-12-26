@@ -12,13 +12,13 @@ const weg = t => { try { const b = t?.data?.buffer; if (b?.byteLength > 65536) b
 const npy = b => { const v = new DataView(b.buffer, b.byteOffset), k = v.getUint16(8, true); return new Float32Array(b.slice(10 + k).buffer); };
 
 export class Eigen {
-  constructor(ort) { this.ort = ort; this.abdruecke = new Map(); }
+  constructor(ort, genau = []) { this.ort = ort; this.genau = genau; this.abdruecke = new Map(); }
   auf(x) { return this.ort.InferenceSession.create(x, { executionProviders: ['wasm'], graphOptimizationLevel: 'all', enableMemPattern: false }); }
   async lade(melde, signal, klonen) {
-    const n = []; if (!this.bereit) n.push(...['eBau', 'eWoerter', 'eAnfang', 'eText', 'eFluss', 'eKlang', 'eHaupt'].map(x => [[x]])); if (klonen) n.unshift([['eOhr']]);
+    const n = []; if (!this.bereit) n.push(...['eBau', 'eWoerter', 'eAnfang', 'eText', 'eFluss', 'eKlang', 'eHaupt'].map(x => [[this.genau.includes(x) ? x + 'Gross' : x]])); if (klonen) n.unshift([['eOhr']]);
     if (!n.length) return; const b = await holeGruppen(n, melde, signal);
     if (b.eOhr) this.ohr = b.eOhr;
-    if (this.bereit) return;
+    if (this.bereit) return; for (const x of this.genau) b[x] = b[x + 'Gross'];
     this.bau = JSON.parse(new TextDecoder().decode(b.eBau)); this.woerter = new Woerter(b.eWoerter); this.anfang = npy(b.eAnfang);
     this.text = await this.auf(b.eText); this.fluss = await this.auf(b.eFluss); this.klang = await this.auf(b.eKlang); this.haupt = await this.auf(b.eHaupt); this.bereit = true;
   }

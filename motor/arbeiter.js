@@ -8,7 +8,7 @@ import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage } from
 
 const frage = new URL(import.meta.url).searchParams, art = new URL(self.location.href).searchParams.get('motor') || frage.get('motor') || 'fertig', kerne = Number(new URL(self.location.href).searchParams.get('kerne')) || 1;
 ort.env.wasm.wasmPaths = new URL('../fremd/ort/', import.meta.url).href; ort.env.wasm.numThreads = self.crossOriginIsolated ? kerne : 1; ort.env.logLevel = 'error';
-const RATE = 44100, motor = art === 'eigen' ? new Eigen(ort) : new Fertig(ort);
+const RATE = 44100, genau = (new URL(self.location.href).searchParams.get('genau') || '').split(',').filter(Boolean), motor = art === 'eigen' ? new Eigen(ort, genau) : new Fertig(ort);
 const SCHRITTE = { fertig: { schnell: 5, normal: 8, fein: 16 }, eigen: { schnell: 1, normal: 2, fein: 4 } };
 let lauf = null;
 
