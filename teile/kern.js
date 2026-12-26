@@ -1,13 +1,13 @@
 /* Gemeinsamer Stand der Oberfläche: Einstellungen, Stimmen, Abspieler. Jede Seite greift hierauf zu. */
-import { FERTIG, QWEN_SPRACHEN, fuerMotor, sprache, stelleModell, istQwen } from '../motor/stimmen.js?v=20261226-215446';
-import { mischeKette } from '../motor/klang.js?v=20261226-215446';
-import { kennung } from '../motor/stueck.js?v=20261226-215446';
-import { sprechbar, leseAussprache } from '../motor/text.js?v=20261226-215446';
-import * as lager from './lager.js?v=20261226-215446';
-import { Klang, Spieler } from './spieler.js?v=20261226-215446';
-import { vorrang, belegt, abbrechen } from './motoren.js?v=20261226-215446';
-import { kern, pruefeModelle, zuLaden, sprecheMit } from './vorbild.js?v=20261226-215446';
-import { RATE, gross, melde, frage, wach, deute } from './helfer.js?v=20261226-215446';
+import { FERTIG, QWEN_SPRACHEN, fuerMotor, sprache, stelleModell, istQwen } from '../motor/stimmen.js?v=20261226-223810';
+import { mischeKette } from '../motor/klang.js?v=20261226-223810';
+import { kennung } from '../motor/stueck.js?v=20261226-223810';
+import { sprechbar, leseAussprache } from '../motor/text.js?v=20261226-223810';
+import * as lager from './lager.js?v=20261226-223810';
+import { Klang, Spieler } from './spieler.js?v=20261226-223810';
+import { vorrang, belegt, abbrechen } from './motoren.js?v=20261226-223810';
+import { kern, pruefeModelle, zuLaden, sprecheMit } from './vorbild.js?v=20261226-223810';
+import { RATE, gross, melde, frage, wach, deute } from './helfer.js?v=20261226-223810';
 
 export const z = lager.merke(), spieler = new Spieler(); export { kern, pruefeModelle, zuLaden, sprecheMit }; stelleModell(z.modell);
 export const merken = () => lager.sichere(z);
@@ -34,7 +34,7 @@ export function halt() { spieler.halt(); kern.band?.halt(); }
 export function spiele(q, x16, ab) { kern.band?.halt(); if (kern.quelle !== q || !spieler.klang) { spieler.setze(x16 instanceof Klang ? x16 : Klang.aus(x16, RATE)); kern.quelle = q; } return spieler.spiele(ab); }
 /* Jeder Abspielknopf trägt in data-q, was er spielt. So zeigen alle Seiten dasselbe. */
 export function zeigeHoerer() { for (const h of document.querySelectorAll('[data-q]')) { h.toggleAttribute('data-an', kern.quelle === h.dataset.q && spieler.an); h.toggleAttribute('data-warte', kern.rechnet === h.dataset.q); } }
-spieler.addEventListener('stand', zeigeHoerer);
+spieler.addEventListener('stand', zeigeHoerer); spieler.addEventListener('panne', () => melde('Der Ton startet nicht. Tipp nochmal auf Abspielen. Hilft das nicht, schließ Wortlaut ganz und öffne es neu.'));
 
 const verbinde = (teile, st) => { const da = teile.map((x, i) => [x, Math.round((st && i < teile.length - 1 ? st[i].pause || 0 : 0) * RATE)]).filter(x => x[0]); if (da.length < 2) return da[0]?.[0]; const y = new Int16Array(da.reduce((s, [x, p]) => s + x.length + p, 0)); let o = 0; for (const [x, p] of da) { y.set(x, o); o += x.length + p; } return y; };
 /* Einen Satz in einer Stimme hören. Einmal Berechnetes bleibt liegen. */
@@ -49,9 +49,9 @@ export async function hoer(q, text, v, { behalten = false, sag = kern.sag || (()
     if (belegt()) { melde('Es wird gerade noch etwas anderes berechnet.'); return; }
     await pruefeModelle(); const fehl = zuLaden(Array.isArray(text) ? text.map(y => y.v) : [v]);
     if (fehl > 2e6 && (await frage({ text: 'Einmal ' + gross(fehl) + ' laden?', mehr: v.art === 'qwen' ? 'Das ist das Sprachmodell Qwen3-TTS, am besten im WLAN. Danach spricht es ohne Internet.' : v.art === 'fertig' ? 'Danach kannst du alle fertigen Stimmen ohne Internet nutzen.' : 'Danach kannst du eigene Stimmen ohne Internet nutzen.', ja: 'Laden' })).wahl !== 'ja') return;
-    spieler.wecke().catch(() => {}); kern.rechnet = q; zeigeHoerer(); wach(true);
+    spieler.wecke().catch(() => {}); kern.rechnet = q; zeigeHoerer(); wach(true); const gleich = 'Die Hörprobe wird gesprochen. Beim ersten Mal dauert das ein paar Sekunden.'; sag(gleich);
     try {
-      await vorrang(async () => { const st = Array.isArray(text) ? text : null, wo = st || v.art === 'eigen' ? 'de' : sprache(text), e = eigen || { ...lager.VORGABE, sprache: v.art === 'qwen' && !QWEN_SPRACHEN.includes(wo) ? 'de' : wo, qualitaet: 'normal' }, teile = []; if (v.art === 'qwen' && start == null && !st) start = parseInt(kennung(text).slice(0, 6), 36); await sprecheMit(v.art, st ? st.map((y, i) => ({ ...zumMotor(i, y.text, y.v, e, y.start), chor: y.chor })) : [zumMotor(0, schon ? text : sprechbar(text, e.sprache, leseAussprache(z.e.aussprache)), v, e, start)], e, d => { if (d.art === 'laden' && d.alles > 2e6) sag(d.da >= d.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Noch ' + gross(d.alles - d.da) + ' laden.'); else if (d.art === 'bereit') sag(''); else if (d.art === 'teil') teile[d.nr] = d.pcm; }); x = verbinde(teile, st); });
+      await vorrang(async () => { const st = Array.isArray(text) ? text : null, wo = st || v.art === 'eigen' ? 'de' : sprache(text), e = eigen || { ...lager.VORGABE, sprache: v.art === 'qwen' && !QWEN_SPRACHEN.includes(wo) ? 'de' : wo, qualitaet: 'normal' }, teile = []; if (v.art === 'qwen' && start == null && !st) start = parseInt(kennung(text).slice(0, 6), 36); await sprecheMit(v.art, st ? st.map((y, i) => ({ ...zumMotor(i, y.text, y.v, e, y.start), chor: y.chor })) : [zumMotor(0, schon ? text : sprechbar(text, e.sprache, leseAussprache(z.e.aussprache)), v, e, start)], e, d => { if (d.art === 'laden' && d.alles > 2e6) sag(d.da >= d.alles ? 'Das Sprachmodell wird vorbereitet.' : 'Noch ' + gross(d.alles - d.da) + ' laden.'); else if (d.art === 'bereit') sag(gleich); else if (d.art === 'teil') teile[d.nr] = d.pcm; }); x = verbinde(teile, st); });
       if (x) { karte.set(id, x); if (karte === zuletzt && zuletzt.size > 24) zuletzt.delete(zuletzt.keys().next().value); if (behalten) lager.lege('proben', { id, x, angelegt: Date.now() }).catch(() => {}); }
     } catch (e) { if (e.name !== 'AbortError') { const f = deute(e); melde(f.kopf + '. ' + f.text); } }
     finally { kern.rechnet = null; wach(false); sag(''); zeigeHoerer(); pruefeModelle(); }

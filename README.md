@@ -8,7 +8,7 @@ Text wird Stimme, direkt im Browser: https://v576py69jz-tech.github.io/wortlaut/
 - **Eigene Stimmen klonen:** aufnehmen, Datei wählen oder Link zu einer Audiodatei, 15 Sekunden genügen
 - **Eigene Stimmen bauen:** beschreiben („ältere Frau, warm und ruhig“) oder von Hand mischen
 - **Ganze Stücke:** PDF, Word oder Text laden. Wortlaut erkennt Szenen, Rollen und Regie, zeigt je Rolle ein Stimmbild, besetzt alle Stimmen und vertont das Stück. Sichern als MP3, auch jede Szene einzeln. Die eigene Rolle lässt sich zum Üben stumm schalten.
-- **Zwei Modi:** Auto entscheidet alles selbst. Erweitert ist das Studio dazu:
+- **Zwei Modi beim Sprechen und in Stücken:** Auto entscheidet alles selbst. Erweitert ist das Studio dazu:
   - jeder Satz einzeln: 15 Stimmungen, mehrere Fassungen, Tempo, Höhe, Lautstärke, Pause, andere Stimme
   - Mischpult für Stimmen: bis zu vier mischen, dazu Körpergröße, Hauch, Rauheit, Zittern, Klang und Raum
   - Regiebuch für Stücke: Zeilen und Szenen einfügen, verschieben, umbenennen, Tondateien für Geräusche und Musik, Rückgängig

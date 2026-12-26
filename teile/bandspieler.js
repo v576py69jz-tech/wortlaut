@@ -1,9 +1,9 @@
 /* Spielt ein vertontes Stück. Es läuft über ein <audio>, damit es bei gesperrtem Bildschirm weitergeht.
    Eine Strecke reicht bis zum Ende der Szene oder bis zur ersten Lücke, danach folgt die nächste. */
-import { mp3Leer } from './motoren.js?v=20261226-215446';
-import { zeile } from './vertoner.js?v=20261226-215446';
-import { wav } from '../motor/klang.js?v=20261226-215446';
-import { RATE } from './helfer.js?v=20261226-215446';
+import { mp3Leer } from './motoren.js?v=20261226-223810';
+import { zeile } from './vertoner.js?v=20261226-223810';
+import { wav } from '../motor/klang.js?v=20261226-223810';
+import { RATE } from './helfer.js?v=20261226-223810';
 
 export const BILD = 1152 / 44100; export const alsBilder = s => Math.max(0, Math.round(s / BILD));
 /* Die MP3-Bytes für die Sprechstücke von a bis b, mit allen Pausen. lang(i): Bilder des Stücks oder null, wenn es fehlt. */
@@ -47,7 +47,7 @@ export class BandSpieler extends EventTarget {
   #anzeige() {
     const m = navigator.mediaSession; if (!m || !this.st) return; try {
       const s = this.st.teile[this.i]; m.metadata = new MediaMetadata({ title: this.st.szenen[s?.s]?.titel || this.st.titel, artist: s?.r || this.st.titel, album: this.st.titel, artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] }); m.playbackState = this.an ? 'playing' : 'paused';
-      if (!this.tasten) { this.tasten = true; m.setActionHandler('play', () => this.spiele()); m.setActionHandler('pause', () => this.halt()); m.setActionHandler('previoustrack', () => this.spiele(this.szene(-1), 0)); m.setActionHandler('nexttrack', () => this.spiele(this.szene(1), 0)); }
+      if (this.an) { m.setActionHandler('play', () => this.spiele()); m.setActionHandler('pause', () => this.halt()); m.setActionHandler('previoustrack', () => this.spiele(this.szene(-1), 0)); m.setActionHandler('nexttrack', () => this.spiele(this.szene(1), 0)); }
     } catch {}
   }
 }

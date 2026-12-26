@@ -1,14 +1,14 @@
 /* Seite „Klonen“: aufnehmen, Datei wählen oder Link einfügen, prüfen, Stimme anlegen */
-import { pruefe, zu16, besteStelle, vorlage, umrechnen, grundton } from '../motor/klang.js?v=20261226-215446';
-import { istQwen } from '../motor/stimmen.js?v=20261226-215446';
-import * as lager from './lager.js?v=20261226-215446';
-import { nimmAuf, ausDatei } from './mikro.js?v=20261226-215446';
-import { Klang } from './spieler.js?v=20261226-215446';
-import { auftrag, abbrechen, belegt, platzFuer, vorrang } from './motoren.js?v=20261226-215446';
-import { schneide } from './schnitt.js?v=20261226-215446';
-import { geaendert } from './sprechen.js?v=20261226-215446';
-import { z, kern, spieler, erweitert, pruefeModelle, spiele, halt, hoerStimme, zeigeHoerer } from './kern.js?v=20261226-215446';
-import { $, el, mb, lang, uhr, setze, melde, frage, wach, deute, knopf, waehleDatei, Satz } from './helfer.js?v=20261226-215446';
+import { pruefe, zu16, besteStelle, vorlage, umrechnen, grundton } from '../motor/klang.js?v=20261226-223810';
+import { istQwen } from '../motor/stimmen.js?v=20261226-223810';
+import * as lager from './lager.js?v=20261226-223810';
+import { nimmAuf, ausDatei } from './mikro.js?v=20261226-223810';
+import { Klang } from './spieler.js?v=20261226-223810';
+import { auftrag, abbrechen, belegt, platzFuer, vorrang } from './motoren.js?v=20261226-223810';
+import { schneide } from './schnitt.js?v=20261226-223810';
+import { geaendert } from './sprechen.js?v=20261226-223810';
+import { z, kern, spieler, pruefeModelle, spiele, halt, hoerStimme, zeigeHoerer } from './kern.js?v=20261226-223810';
+import { $, el, mb, lang, uhr, setze, melde, frage, wach, deute, knopf, waehleDatei, Satz } from './helfer.js?v=20261226-223810';
 
 const LESETEXT = 'Heute Morgen war es noch dunkel, als ich losging. Die Straße war leer, nur beim Bäcker brannte schon Licht. Ich habe zwei Brötchen gekauft und bin den langen Weg am Fluss entlang gelaufen. Kennst du das, wenn alles still ist und man plötzlich richtig gut nachdenken kann?', GENUG = 15;
 let klon = null;
@@ -21,7 +21,7 @@ export function zeigeKlon() {
   if (k.lage === 'nimmt') { sag('Noch ' + GENUG + ' Sekunden', 'Lies einfach vor.', 0); k.pegel = el('div', 'pegel'); k.pegel.setAttribute('aria-hidden', 'true'); i.append(el('p', 'lesen', LESETEXT), k.pegel, stapel); stapel.classList.add('fest'); dazu('Fertig', stoppStimme, 'wichtig'); dazu('Verwerfen', () => { k.mik?.verwerfen(); wach(false); neu(); }); }
   if (k.lage === 'geprueft') {
     const u = k.urteil; sag(u.kopf, u.text, Math.min(1, u.sprache / GENUG)); const w = el('div', 'wert'), h = el('button', 'spiel still'); h.dataset.q = 'klon'; h.setAttribute('aria-label', 'Aufnahme anhören'); h.onclick = () => kern.quelle === 'klon' && spieler.an ? spieler.halt() : (kern.quelle = null, spiele('klon', Klang.aus(zu16(k.pcm), k.rate))); w.append(h, el('span', '', 'Die Aufnahme, ' + lang(k.pcm.length / k.rate) + (k.stelle ? '. Aus der langen Datei habe ich die beste Stelle genommen, ab ' + uhr(k.stelle) + '.' : ''))); i.append(w);
-    if (erweitert()) dazu('Zuschneiden und entrauschen', () => { const q = k.ganz || k; schneide({ x: q.pcm, rate: q.rate, kopf: 'Vorlage zuschneiden', ja: 'Übernehmen', klon: true, nimm: async y => { klon = { ...k, stelle: 0 }; await beurteile(y, q.rate, k.datei, k.ganz); } }); });
+    dazu('Zuschneiden und entrauschen', () => { const q = k.ganz || k; schneide({ x: q.pcm, rate: q.rate, kopf: 'Vorlage zuschneiden', ja: 'Übernehmen', klon: true, nimm: async y => { klon = { ...k, stelle: 0 }; await beurteile(y, q.rate, k.datei, k.ganz); } }); });
     if (u.geht) {
       const f = el('div', 'feld'), l = el('label', '', 'Name'), e = el('input'), hin = el('p', 'hin', 'Gib der Stimme einen Namen.'); hin.hidden = true; e.type = 'text'; e.id = 'klonname'; l.htmlFor = 'klonname'; e.maxLength = 40; e.autocomplete = 'off'; e.value = k.name || ''; e.oninput = () => { k.name = e.value; f.classList.remove('falsch'); hin.hidden = true; }; f.append(l, e, hin);
       const c = el('label', 'haken'), box = el('input'), hin2 = el('p', 'schlechtes', 'Ohne dieses Häkchen geht es nicht.'); hin2.hidden = true; box.type = 'checkbox'; box.id = 'erlaubt'; box.checked = !!k.erlaubt; box.onchange = () => { k.erlaubt = box.checked; hin2.hidden = true; }; c.append(box, el('span', '', 'Das ist meine eigene Stimme, oder die Person hat es mir ausdrücklich erlaubt.')); stapel.append(f, c, hin2);
@@ -71,7 +71,7 @@ async function beurteile(pcm, rate, datei, ganz) {
   if (u.pegel < -95 || u.pegel < -50 && u.abstand < 8) { kopf = 'Zu leise'; text = datei ? 'In der Datei ist kaum etwas zu hören.' : 'Auf der Aufnahme ist kaum etwas zu hören. Geh näher ans Mikrofon.'; geht = false; }
   else if (u.sprache < 2.5 || u.dauer < 4) { kopf = 'Zu kurz'; text = 'Ich brauche mindestens 5 Sekunden, besser ' + GENUG + '.'; geht = false; }
   else if (u.uebersteuert) { kopf = 'Etwas zu laut'; text = 'Die Aufnahme verzerrt. Mit mehr Abstand zum Mikrofon wird die Stimme ähnlicher.'; }
-  else if (u.abstand < 18) { kopf = 'Es rauscht'; text = 'Das Rauschen landet auch in der Stimme. ' + (erweitert() ? 'Du kannst es hier entfernen.' : 'An einem ruhigen Ort wird sie besser.'); }
+  else if (u.abstand < 18) { kopf = 'Es rauscht'; text = 'Das Rauschen landet auch in der Stimme. Du kannst es hier entfernen oder an einem ruhigen Ort neu aufnehmen.'; }
   else if (u.sprache < 9) { kopf = 'Reicht gerade so'; text = 'Mit ' + GENUG + ' Sekunden wird die Stimme ähnlicher.'; }
   await pruefeModelle(); klon = { lage: 'geprueft', pcm, rate, datei, ganz, stelle: klon?.stelle || 0, urteil: { kopf, text, geht, sprache: u.sprache }, name: klon?.name, erlaubt: klon?.erlaubt }; zeigeKlon();
 }
@@ -88,4 +88,5 @@ async function legAn(name) {
 }
 export const klonRechnet = () => klon?.lage === 'rechnet' || klon?.lage === 'nimmt' || klon?.lage === 'geprueft';
 export function klonVerlassen() { if (klon?.lage === 'nimmt') { klon.mik?.verwerfen(); klon = null; wach(false); } }
-export function klonenAn() { $('#klonstart').onclick = () => { if (klon?.lage !== 'rechnet') klon = { lage: 'bereit' }; location.hash = 'klonen'; }; }
+/* Wer die Seite frisch öffnet, fängt von vorn an. Eine geprüfte Aufnahme oder eine laufende Rechnung bleibt stehen. */
+export function klonNeu() { if (!['rechnet', 'geprueft', 'liest'].includes(klon?.lage)) klon = { lage: 'bereit' }; }

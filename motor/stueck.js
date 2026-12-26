@@ -1,9 +1,9 @@
 /* Macht aus den Absätzen eines Dokuments ein Stück: Szenen, Reden, Regie, Geräusche und Rollen.
    Leitet je Rolle ein Stimmbild ab (wer spricht, wie alt, in welchem Ton) und besetzt sie passend.
    Läuft ohne Browser (tests/stueck.test.js). */
-import { saetze, sprechbar, stuecke, leseAussprache, rohText } from './text.js?v=20261226-215446';
-import { FERTIG, fuerMotor, artFuer } from './stimmen.js?v=20261226-215446';
-import { deute, abschnitte, staerke, zusammen, ausStelle } from './regie.js?v=20261226-215446';
+import { saetze, sprechbar, stuecke, leseAussprache, rohText } from './text.js?v=20261226-223810';
+import { FERTIG, fuerMotor, artFuer } from './stimmen.js?v=20261226-223810';
+import { deute, abschnitte, staerke, zusammen, ausStelle } from './regie.js?v=20261226-223810';
 
 /* ---------- Wörterlisten ---------- */
 const menge = s => new Set(s.toLowerCase().split(/[\s|]+/));
@@ -149,7 +149,8 @@ export function vorschlaege(r, n = 5) {
   return FERTIG.map((s, i) => ({ s, p: (s.id === figur ? -80 : s.gruppe === 'figuren' ? 200 : 0) + (b.g === '?' || s.g === b.g ? 0 : 100) + (s.alter === b.alter ? 0 : s.alter === 'kind' || b.alter === 'kind' ? 60 : s.alter === 'alt' || b.alter === 'alt' ? 9 : 2.5) + (b.erz ? s.gruppe === 'erzaehlen' ? 0 : 7 : s.gruppe === 'erzaehlen' ? 3 : 0) + (NEIGUNG[s.id]?.test(ton) ? -1.6 : 0) + i * .04 })).sort((x, y) => x.p - y.p).slice(0, n).map(x => x.s);
 }
 /* Farben: Erzähler ruhig, die Hauptrollen klar verschieden, kleine Rollen gedämpft */
-const BUNT = ['#D0AB63', '#D97B66', '#7FB3D5', '#8FBF7F', '#C58BC4', '#E3A7A0', '#5FB7AE', '#B7A3E0', '#E0C24F', '#C96F8E', '#A3C6E8', '#B98B5E', '#6E9FD0', '#CFE08A', '#E08F4F', '#9AD0C0'], RUHIG = ['#B4C8C4', '#8FA9A5', '#D3DECF', '#C9C3B2'], KLEIN = ['#A79C82', '#A88A84', '#8A9FAE', '#94A38C', '#A18FA3', '#B3A09D', '#7F9F9B', '#9D96B0', '#AFA57A', '#A27F8C'];
+/* Kein Messington: Der heißt in der App „gewählt“ */
+const BUNT = ['#D97B66', '#7FB3D5', '#8FBF7F', '#C58BC4', '#E3A7A0', '#5FB7AE', '#B7A3E0', '#F2CDB8', '#C96F8E', '#A3C6E8', '#B98B5E', '#6E9FD0', '#CFE08A', '#E08F4F', '#9AD0C0', '#D9CDB0'], RUHIG = ['#B4C8C4', '#8FA9A5', '#D3DECF', '#C9C3B2'], KLEIN = ['#A79C82', '#A88A84', '#8A9FAE', '#94A38C', '#A18FA3', '#B3A09D', '#7F9F9B', '#9D96B0', '#AFA57A', '#A27F8C'];
 export function faerbe(rollen) { const f = {}; let e = 0, b = 0, k = 0; for (const r of [...rollen].sort((x, y) => y.sek - x.sek)) { if (r.echo && r.wie) continue; f[r.name] = r.bild.erz ? RUHIG[e++ % RUHIG.length] : b < BUNT.length ? BUNT[b++] : KLEIN[k++ % KLEIN.length]; } for (const r of rollen) if (r.echo && r.wie) f[r.name] = f[r.wie] || BUNT[0]; return f; }
 
 /* Der ganze Ablauf als Liste von Sprechstücken. wahl: je Rolle { id | bau, hoehe, tempo, klang, stumm }, stimme(id) liefert die Stimme dazu */

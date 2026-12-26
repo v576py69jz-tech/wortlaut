@@ -1,17 +1,17 @@
 /* Seite „Sprechen“: Text schreiben, Stimmen verteilen, sprechen lassen */
-import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=20261226-215446';
-import { rollenVon, besetze, kennung, zusatz } from '../motor/stueck.js?v=20261226-215446';
-import { staerke, zusammen, ausStelle } from '../motor/regie.js?v=20261226-215446';
-import { fuerMotor, artFuer, FERTIG } from '../motor/stimmen.js?v=20261226-215446';
-import * as lager from './lager.js?v=20261226-215446';
-import { Klang } from './spieler.js?v=20261226-215446';
-import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-215446';
-import { abbrechen, belegt, alsMp3, vorrang } from './motoren.js?v=20261226-215446';
-import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, sprecheMit, zuLaden, pruefeModelle, merkeTakt, halt, hoer, zeigeHoerer } from './kern.js?v=20261226-215446';
-import { stellenRegler, stimmungText } from './pult.js?v=20261226-215446';
-import { oeffneAusgabe } from './ausgabe.js?v=20261226-215446';
-import { RATE, $, el, komma, gross, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute, zahl, knopf, auswahl, haken } from './helfer.js?v=20261226-215446';
-import { SPRACHEN, vorlageVon } from './blatt.js?v=20261226-215446';
+import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=20261226-223810';
+import { rollenVon, besetze, kennung, zusatz } from '../motor/stueck.js?v=20261226-223810';
+import { staerke, zusammen, ausStelle } from '../motor/regie.js?v=20261226-223810';
+import { fuerMotor, artFuer, FERTIG } from '../motor/stimmen.js?v=20261226-223810';
+import * as lager from './lager.js?v=20261226-223810';
+import { Klang } from './spieler.js?v=20261226-223810';
+import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-223810';
+import { abbrechen, belegt, alsMp3, vorrang } from './motoren.js?v=20261226-223810';
+import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, sprecheMit, zuLaden, pruefeModelle, merkeTakt, halt, hoer, zeigeHoerer } from './kern.js?v=20261226-223810';
+import { stellenRegler, stimmungText } from './pult.js?v=20261226-223810';
+import { oeffneAusgabe } from './ausgabe.js?v=20261226-223810';
+import { RATE, $, el, komma, gross, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute, zahl, knopf, auswahl, haken } from './helfer.js?v=20261226-223810';
+import { SPRACHEN, vorlageVon } from './blatt.js?v=20261226-223810';
 
 let p = null, e = null, besetzung = {}, lage = 'leer', stand = {}, haupt = null, lauf = null, vorrat = new Map(); const beiEnde = [];
 export const neueAufnahme = f => beiEnde.push(f);
@@ -58,7 +58,7 @@ export function zeige() {
   setze($('#aussage'), a); setze(n, b); n.hidden = !b;
   $('#pegel').style.transform = `scaleX(${rechnet && stand.art === 'laden' ? anteil : spieltHaupt() && da ? Math.min(1, spieler.zeit / gesamt()) : 0})`;
   $('#welle').hidden = $('#spieler').hidden = !da; k.classList.toggle('leise', !da);
-  const spielt = spieltHaupt() && spieler.an, s = $('#spiel'); s.toggleAttribute('data-an', spielt && !spieler.wartet); s.toggleAttribute('data-warte', spielt && spieler.wartet); s.setAttribute('aria-label', spielt ? 'Anhalten' : 'Abspielen'); s.classList.toggle('haupt', !!passt || (rechnet && da));
+  const spielt = spieltHaupt() && spieler.an, s = $('#spiel'); s.toggleAttribute('data-an', spielt && !spieler.wartet); s.toggleAttribute('data-warte', spielt && spieler.wartet); s.setAttribute('aria-label', spielt ? 'Anhalten' : 'Abspielen');
   if (da) { const t = spieltHaupt() ? spieler.zeit : 0; setze($('#zeit'), uhr(t) + ' / ' + (haupt.klang.fertig ? '' : '~') + uhr(gesamt())); const w = $('#welle'); w.setAttribute('aria-valuemax', Math.round(gesamt())); w.setAttribute('aria-valuenow', Math.round(t)); w.setAttribute('aria-valuetext', uhr(t) + ' von ' + uhr(gesamt())); }
   for (const x of document.querySelectorAll('#spieler .sichern')) x.hidden = !haupt?.klang.fertig;
   const laden = zuLaden(p.stuecke.map(s => s.v));

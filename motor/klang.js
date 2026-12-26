@@ -128,10 +128,11 @@ export function balken(x, n) {
   return y;
 }
 
-export function wav(x16, rate) {
-  const b = new ArrayBuffer(44 + x16.length * 2), v = new DataView(b), t = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  t(0, 'RIFF'); v.setUint32(4, 36 + x16.length * 2, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); t(36, 'data'); v.setUint32(40, x16.length * 2, true);
-  new Int16Array(b, 44).set(x16); return b;
+export function wav(x16, rate) { const b = new ArrayBuffer(44 + x16.length * 2); new Uint8Array(b).set(wavKopf(x16.length, rate)); new Int16Array(b, 44).set(x16); return b; }
+export function wavKopf(n, rate) {
+  const b = new ArrayBuffer(44), v = new DataView(b), t = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  t(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); t(36, 'data'); v.setUint32(40, n * 2, true);
+  return new Uint8Array(b);
 }
 
 /* Wie gut taugt eine Aufnahme zum Klonen? Misst Sprechdauer, Pegel, Übersteuerung und Rauschabstand. */

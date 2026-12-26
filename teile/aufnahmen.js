@@ -1,12 +1,12 @@
 /* Seite „Aufnahmen“: alles, was gesprochen wurde */
-import * as lager from './lager.js?v=20261226-215446';
-import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-215446';
-import { kern, spieler, erweitert, spiele, halt } from './kern.js?v=20261226-215446';
-import { schneide } from './schnitt.js?v=20261226-215446';
-import { nimmText } from './sprechen.js?v=20261226-215446';
-import { oeffneGeraet } from './blatt.js?v=20261226-215446';
-import { oeffneAusgabe } from './ausgabe.js?v=20261226-215446';
-import { RATE, $, el, uhr, lang, reihe, setze, melde, frage, sichern, zahl, knopf } from './helfer.js?v=20261226-215446';
+import * as lager from './lager.js?v=20261226-223810';
+import { Welle, pegelVon, ziehbar } from './welle.js?v=20261226-223810';
+import { kern, spieler, spiele, halt } from './kern.js?v=20261226-223810';
+import { schneide } from './schnitt.js?v=20261226-223810';
+import { nimmText } from './sprechen.js?v=20261226-223810';
+import { oeffneGeraet } from './blatt.js?v=20261226-223810';
+import { oeffneAusgabe } from './ausgabe.js?v=20261226-223810';
+import { RATE, $, el, uhr, lang, reihe, setze, melde, frage, sichern, zahl, knopf } from './helfer.js?v=20261226-223810';
 
 let offen = null, welle = null;
 export async function zeigeAufnahmen() {
@@ -17,8 +17,8 @@ export async function zeigeAufnahmen() {
     n.append(el('b', '', x.titel), el('span', '', reihe(x.stimmen) + ', ' + tag + ' ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }))); n.setAttribute('aria-expanded', offen === x.id); n.onclick = () => { offen = offen === x.id ? null : x.id; zeigeAufnahmen(); }; r.append(h, n, el('span', 'rechts', uhr(x.dauer))); kasten.append(r);
     if (offen === x.id) {
       const o = el('div', 'offen'), fuell = el('div', 'fuell'), w = el('div', 'wellen'), c = el('canvas'), t = el('div', 'volltext', x.text), tun = el('div', 'tun'), ton = async () => { const y = await lager.eins('toene', x.id); if (!y) throw new Error('Ton fehlt'); return y.x; }; w.append(c); const ow = welle = new Welle(c, () => ({ pegel: x.pegel, dauer: x.dauer, ort: kern.quelle === 'auf:' + x.id ? spieler.zeit : 0 }), fuell); ziehbar(w, () => x.dauer, s => spieleAufnahme(x, s));
-      if (erweitert()) tun.append(knopf('Sichern', () => oeffneAusgabe({ titel: x.titel, ton, zeiten: x.zeiten || [], dauer: x.dauer }), '')); else tun.append(knopf('MP3', async b => sichern('mp3', await ton(), x.titel, b), ''), knopf('WAV', async b => sichern('wav', await ton(), x.titel, b), ''));
-      if (erweitert()) tun.append(knopf('Bearbeiten', async () => { halt(); schneide({ x: await ton(), rate: RATE, kopf: 'Aufnahme bearbeiten', ja: 'Als neue Aufnahme sichern', nimm: async y => { const id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); await lager.lege('toene', { id, x: y }); await lager.lege('aufnahmen', { ...x, id, titel: x.titel.replace(/[.!?]?(?:, bearbeitet)?$/, '') + ', bearbeitet', dauer: y.length / RATE, angelegt: Date.now(), pegel: pegelVon(y), grenzen: x.grenzen.slice(0, 1), zeiten: [] }); offen = id; zeigeAufnahmen(); } }); }, ''));
+      tun.append(knopf('Als MP3 sichern', async b => sichern('mp3', await ton(), x.titel, b), ''), knopf('Andere Formate', () => oeffneAusgabe({ titel: x.titel, ton, zeiten: x.zeiten || [], dauer: x.dauer }), ''));
+      tun.append(knopf('Bearbeiten', async () => { halt(); schneide({ x: await ton(), rate: RATE, kopf: 'Aufnahme bearbeiten', ja: 'Als neue Aufnahme sichern', nimm: async y => { const id = 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); await lager.lege('toene', { id, x: y }); await lager.lege('aufnahmen', { ...x, id, titel: x.titel.replace(/[.!?]?(?:, bearbeitet)?$/, '') + ', bearbeitet', dauer: y.length / RATE, angelegt: Date.now(), pegel: pegelVon(y), grenzen: x.grenzen.slice(0, 1), zeiten: [] }); offen = id; zeigeAufnahmen(); } }); }, ''));
       tun.append(knopf('Umbenennen', async () => { const a = await frage({ text: 'Name der Aufnahme', ja: 'Sichern', feld: x.titel, max: 90 }); if (a.wahl === 'ja' && a.feld) { x.titel = a.feld; await lager.lege('aufnahmen', x); zeigeAufnahmen(); } }, ''), knopf('Text übernehmen', () => { nimmText(x.text); location.hash = 'sprechen'; }, ''), knopf('Löschen', async () => { if ((await frage({ text: 'Aufnahme löschen?', mehr: 'Das lässt sich nicht rückgängig machen.' })).wahl !== 'ja') return; if (kern.quelle === 'auf:' + x.id) spieler.halt(); await lager.weg('aufnahmen', x.id); await lager.weg('toene', x.id); offen = null; zeigeAufnahmen(); }, '')); o.append(fuell, r, w, t, tun); kasten.append(o); requestAnimationFrame(() => ow.male());
     }
     l.append(kasten);
