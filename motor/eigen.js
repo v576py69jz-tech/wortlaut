@@ -1,11 +1,11 @@
 /* Eigene Stimmen. Modell: Pocket TTS (Kyutai, CC BY 4.0), deutsches Paket, als ONNX von KevinAHM.
    Klonen heißt hier: Die Aufnahme wird einmal in einen Stimmabdruck umgerechnet. Mit ihm
    spricht das Modell danach jeden Text, Bild für Bild zu je 80 Millisekunden. */
-import { holeGruppen } from './laden.js?v=20261226-140528';
-import { ohneGefuehl, saetze } from './text.js?v=20261226-140528';
-import { Woerter } from './woerter.js?v=20261226-140528';
-import { zuschneiden, pausenKuerzen } from './klang.js?v=20261226-140528';
-import { zufall } from './zufall.js?v=20261226-140528';
+import { holeGruppen } from './laden.js?v=20261226-141209';
+import { ohneGefuehl, saetze } from './text.js?v=20261226-141209';
+import { Woerter } from './woerter.js?v=20261226-141209';
+import { zuschneiden, pausenKuerzen } from './klang.js?v=20261226-141209';
+import { zufall } from './zufall.js?v=20261226-141209';
 
 const RATE = 24000, BILD = 1920, STUECKE = 44, ANLAUF = 'Hier kommt der nächste Satz.';
 const FELD = { float32: Float32Array, int64: BigInt64Array, bool: Uint8Array };
@@ -64,14 +64,14 @@ export class Eigen {
     for (let i = 0; i < 5 && wahl.length < 3; i++) { const r = await this.#teil(nr, basis.zustand, { schritte: 1, ausdruck: .3, zufall: rng, bilder: 58, mindest: 9 }, melde, pruefeAbbruch), s = zuschneiden(r.pcm, RATE).length / RATE; if (r.fertig && s > .9 && s < 4) wahl.push({ bilder: r.bilder.slice(0, r.ende + 1), s }); }
     wahl.sort((a, b) => a.s - b.s); const w = wahl[wahl.length >> 1]; return basis.anlauf = { text, bilder: w?.bilder || null, tempo: Math.max(9, Math.min(19, w ? text.length / w.s : 14)) };
   }
-  async sprich(text, { stimme, schritte, ausdruck, zufall, kalt }, melde, pruefeAbbruch) {
-    const basis = await this.abdruck(stimme), an = await this.anlauf(stimme, () => {}, pruefeAbbruch), teile = this.haeppchen(text), aus = []; this.notiz = { anlauf: an.bilder?.length || 0, versuche: 0 };
+  async sprich(text, { stimme, schritte, ausdruck, zufall, kalt, probe = {} }, melde, pruefeAbbruch) {
+    const basis = await this.abdruck(stimme), an = await this.anlauf(stimme, () => {}, pruefeAbbruch), teile = this.haeppchen(text), aus = []; this.notiz = { anlauf: an.bilder?.length || 0, versuche: 0, bericht: '' }; const vorn = probe.punkt ? an.text.replace(/\.$/, probe.punkt) : an.text;
     for (let i = 0; i < teile.length; i++) {
       let best = null; const satz = teile[i], sek = satz.length / an.tempo, kurz = satz.split(' ').length <= 4, m = { schritte, zufall, nachher: kurz ? 5 : 3, bilder: Math.ceil((sek * 1.7 + 1.3) * this.bau.frame_rate), mindest: Math.max(6, Math.floor(sek * .45 * this.bau.frame_rate)) };
       /* Verschluckt, verhaspelt oder kein Ende gefunden: neu ansetzen, beim dritten Mal ohne Anlauf */
       for (let versuch = 0; versuch < 3; versuch++) {
         const mit = an.bilder && !kalt && versuch < 2 ? an : null; this.notiz.versuche++;
-        const r = await this.#teil(this.woerter.zerlege(mit ? mit.text + ' ' + satz : satz), basis.zustand, { ...m, ausdruck: ausdruck * (versuch ? .75 : 1), an: mit }, a => melde((i + a) / teile.length), pruefeAbbruch); r.s = zuschneiden(r.pcm, RATE).length / RATE; r.gut = r.fertig && r.s > sek * .5;
+        const r = await this.#teil(this.woerter.zerlege(mit ? vorn + ' ' + satz : satz), basis.zustand, { ...m, ausdruck: ausdruck * (versuch ? .75 : 1), an: mit }, a => melde((i + a) / teile.length), pruefeAbbruch); r.s = zuschneiden(r.pcm, RATE).length / RATE; r.gut = r.fertig && r.s > sek * .5; this.notiz.bericht += `${mit ? '' : 'k'}${r.fertig ? 'E' + r.ende : 'x'}/${r.bilder.length}:${r.s.toFixed(1)}/${sek.toFixed(1)} `;
         if (!best || r.gut || r.s > best.s && !best.gut) best = r; if (r.gut) break;
       }
       if (aus.length) aus.push(new Float32Array(Math.round(.16 * RATE))); aus.push(pausenKuerzen(best.pcm, RATE, .6));

@@ -1,10 +1,10 @@
 /* Rechnet im Hintergrund, damit die Oberfläche flüssig bleibt. Je Modell läuft ein eigener Arbeiter:
    Wird er beendet, ist auch sein Speicher wieder frei. */
 import * as ort from '../fremd/ort/ort.wasm.min.mjs';
-import { Fertig } from './fertig.js?v=20261226-140528';
-import { Eigen } from './eigen.js?v=20261226-140528';
-import { zufall } from './zufall.js?v=20261226-140528';
-import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, hoeheRate, hall, funk, fluestern, mische } from './klang.js?v=20261226-140528';
+import { Fertig } from './fertig.js?v=20261226-141209';
+import { Eigen } from './eigen.js?v=20261226-141209';
+import { zufall } from './zufall.js?v=20261226-141209';
+import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, hoeheRate, hall, funk, fluestern, mische } from './klang.js?v=20261226-141209';
 
 const frage = new URL(import.meta.url).searchParams, art = new URL(self.location.href).searchParams.get('motor') || frage.get('motor') || 'fertig', kerne = Number(new URL(self.location.href).searchParams.get('kerne')) || 1;
 ort.env.wasm.wasmPaths = new URL('../fremd/ort/', import.meta.url).href; ort.env.wasm.numThreads = self.crossOriginIsolated ? kerne : 1; ort.env.logLevel = 'error';
@@ -23,7 +23,7 @@ async function sprechen(m, l) {
   for (const s of stuecke) {
     const eigen = art === 'eigen', wahl = s.chor?.length > 1 && !eigen ? s.chor : [{ id: s.stimme, hoehe: s.hoehe }], teile = []; let dauer = 0;
     for (const [n, v] of wahl.entries()) {
-      const h = v.hoehe || 0, t = (s.tempo ?? e.tempo) / 2 ** (h / 12), opt = { stimme: eigen ? { id: v.id, ...m.stimmen[v.id] } : v.id, sprache: e.sprache, schritte: SCHRITTE[art][e.qualitaet] || SCHRITTE[art].normal, ausdruck: e.ausdruck, tempo: t, zufall: rng, kalt: e.kalt, dauer: n && dauer * 2 ** (h / 12) };
+      const h = v.hoehe || 0, t = (s.tempo ?? e.tempo) / 2 ** (h / 12), opt = { stimme: eigen ? { id: v.id, ...m.stimmen[v.id] } : v.id, sprache: e.sprache, schritte: SCHRITTE[art][e.qualitaet] || SCHRITTE[art].normal, ausdruck: e.ausdruck, tempo: t, zufall: rng, kalt: e.kalt, probe: e.probe, dauer: n && dauer * 2 ** (h / 12) };
       const r = await motor.sprich(s.text, opt, a => sag({ art: 'schritt', nr: s.nr, anteil: (n + a) / wahl.length }), pruefe); if (!n) dauer = (r.dauer || 0) / 2 ** (h / 12);
       const pcm = eigen ? tempo(r.pcm, r.rate, t) : r.pcm; teile.push(zuschneiden(umrechnen(pcm, h ? hoeheRate(r.rate, h) : r.rate, RATE), RATE));
     }

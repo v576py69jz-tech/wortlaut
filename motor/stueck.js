@@ -1,7 +1,7 @@
 /* Macht aus den Absätzen eines Dokuments ein Stück: Szenen, Reden, Regie, Geräusche und Rollen.
    Leitet je Rolle ein Stimmbild ab (wer spricht, wie alt, in welchem Ton) und besetzt sie passend.
    Läuft ohne Browser (tests/stueck.test.js). */
-import { saetze, sprechbar, stuecke, leseAussprache } from './text.js?v=20261226-140528';
+import { saetze, sprechbar, stuecke, leseAussprache } from './text.js?v=20261226-141209';
 
 /* ---------- Wörterlisten ---------- */
 const menge = s => new Set(s.toLowerCase().split(/[\s|]+/));
@@ -112,7 +112,7 @@ export function stimmbild(r, w, st) {
   if (brief) { if (new RegExp('(?:^|\\P{L})(?:' + W_WORT + '|\\p{L}{3,}erin)(?:$|\\P{L})', 'iu').test(brief)) f += 6; if (new RegExp('(?:^|\\P{L})' + M_WORT + '(?:$|\\P{L})', 'iu').test(brief)) m += 6; }
   let g = m > f * 1.15 && m > .6 ? 'm' : f > m * 1.15 && f > .6 ? 'w' : '?', sicher = Math.abs(m - f) / (m + f + 1);
   if (g === '?' && (NEUTRAL.test(kurz) || nr)) g = (nr || 1) % 2 ? 'm' : 'w'; else if (g === 'm' && nr && NEUTRAL.test(kurz) && !nm.test(kurz)) g = nr % 2 ? 'm' : 'w';
-  const jahre = Number(brief.match(/(\d{1,2})\s*(?:Jahre|J\.)/)?.[1] || 0), alter = jahre ? jahre < 14 ? 'kind' : jahre < 25 ? 'jung' : jahre > 62 ? 'alt' : 'mittel' : KIND.test(' ' + kurz + ' ') || KIND.test(' ' + brief + ' ') ? 'kind' : ALT.test(' ' + kurz + ' ') || w.alt >= 2 && w.alt > w.kind ? 'alt' : /jung/i.test(brief) || w.kind + w.jung >= 2 && (w.kind + w.jung) / Math.max(4, w.oft) > .04 ? 'jung' : 'mittel';
+  const jahre = Number(brief.match(/(\d{1,2})\s*(?:Jahre|J\.)/)?.[1] || 0), alter = jahre ? jahre < 14 ? 'kind' : jahre < 25 ? 'jung' : jahre > 62 ? 'alt' : 'mittel' : KIND.test(' ' + kurz + ' ') || KIND.test(' ' + brief + ' ') ? 'kind' : ALT.test(' ' + kurz + ' ') || ALT.test(' ' + brief + ' ') || w.alt >= 2 && w.alt > w.kind ? 'alt' : /jung/i.test(brief) || w.kind + w.jung >= 2 && (w.kind + w.jung) / Math.max(4, w.oft) > .04 ? 'jung' : 'mittel';
   const zahl = {}; let laut = 0, fragen = 0, zeichen = 0, n = 0; for (const z of st.zeilen) if (z.a === 'rede' && z.r === r.name) { n++; const o = ohneRegie(z.t); zeichen += o.length; laut += (o.match(/!/g) || []).length; fragen += (o.match(/\?/g) || []).length; for (const d of regieIn(z.t)) for (const [x, t] of TOENE) if (x.test(d)) { zahl[t] = (zahl[t] || 0) + 1; break; } }
   const toene = Object.entries(zahl).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]); if (!toene.length) { if (erz) toene.push('erzählend'); else if (laut / n > .9) toene.push('bestimmt'); else if (fragen / n > .8) toene.push('fragend'); else if (zeichen / n > 180) toene.push('ruhig'); }
   return { g, alter, erz, toene, sicher };

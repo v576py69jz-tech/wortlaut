@@ -17,6 +17,7 @@ https://huggingface.co/KevinAHM/pocket-tts-onnx
 ## Programme
 
 **ONNX Runtime Web 1.24.3**, Copyright Microsoft Corporation, MIT. `fremd/ort/`, eine Stelle angepasst: Reicht der Speicher auf iPhone oder iPad nicht für die volle Reservierung, wird eine kleinere versucht (`ort-wasm-simd-threaded.mjs`).
+**PDF.js 5.4.530**, Copyright Mozilla Foundation, Apache 2.0, unverändert. `fremd/pdf/`, wird erst beim Öffnen eines PDFs geladen.
 **lamejs**, Lizenz LGPL 3.0, https://github.com/zhuker/lamejs. `fremd/lame.min.js`
 
 ## Schriften
