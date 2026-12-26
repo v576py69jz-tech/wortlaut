@@ -1,14 +1,14 @@
 /* Seite „Klonen“: aufnehmen, Datei wählen oder Link einfügen, prüfen, Stimme anlegen */
-import { pruefe, zu16, besteStelle, vorlage, umrechnen, grundton } from '../motor/klang.js?v=20261226-223810';
-import { istQwen } from '../motor/stimmen.js?v=20261226-223810';
-import * as lager from './lager.js?v=20261226-223810';
-import { nimmAuf, ausDatei } from './mikro.js?v=20261226-223810';
-import { Klang } from './spieler.js?v=20261226-223810';
-import { auftrag, abbrechen, belegt, platzFuer, vorrang } from './motoren.js?v=20261226-223810';
-import { schneide } from './schnitt.js?v=20261226-223810';
-import { geaendert } from './sprechen.js?v=20261226-223810';
-import { z, kern, spieler, pruefeModelle, spiele, halt, hoerStimme, zeigeHoerer } from './kern.js?v=20261226-223810';
-import { $, el, mb, lang, uhr, setze, melde, frage, wach, deute, knopf, waehleDatei, Satz } from './helfer.js?v=20261226-223810';
+import { pruefe, zu16, besteStelle, vorlage, umrechnen, grundton } from '../motor/klang.js?v=20261226-224005';
+import { istQwen } from '../motor/stimmen.js?v=20261226-224005';
+import * as lager from './lager.js?v=20261226-224005';
+import { nimmAuf, ausDatei } from './mikro.js?v=20261226-224005';
+import { Klang } from './spieler.js?v=20261226-224005';
+import { auftrag, abbrechen, belegt, platzFuer, vorrang } from './motoren.js?v=20261226-224005';
+import { schneide } from './schnitt.js?v=20261226-224005';
+import { geaendert } from './sprechen.js?v=20261226-224005';
+import { z, kern, spieler, pruefeModelle, spiele, halt, hoerStimme, zeigeHoerer } from './kern.js?v=20261226-224005';
+import { $, el, mb, lang, uhr, setze, melde, frage, wach, deute, knopf, waehleDatei, Satz } from './helfer.js?v=20261226-224005';
 
 const LESETEXT = 'Heute Morgen war es noch dunkel, als ich losging. Die Straße war leer, nur beim Bäcker brannte schon Licht. Ich habe zwei Brötchen gekauft und bin den langen Weg am Fluss entlang gelaufen. Kennst du das, wenn alles still ist und man plötzlich richtig gut nachdenken kann?', GENUG = 15;
 let klon = null;

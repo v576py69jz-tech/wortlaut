@@ -1,13 +1,13 @@
 /* Sorgt dafür, dass der Motor alles über eine Stimme weiß, bevor er mit ihr spricht.
    Qwen ahmt nach und braucht je Stimme ein kurzes Vorbild. Bei geklonten Stimmen ist das die Aufnahme selbst.
    Bei fertigen und gebauten entsteht es einmal aus kurzen Stellen gemeinfreier Hörbücher und bleibt danach im Browser liegen. */
-import { FERTIG, VORBILD, vorbildPlan, fuerMotor } from '../motor/stimmen.js?v=20261226-223810';
-import { QUELLEN, quellLink, abRahmen, rezept } from '../motor/quellen.js?v=20261226-223810';
-import { umrechnen, zuFloat, zu16, zuschneiden, angleichen, versetze } from '../motor/klang.js?v=20261226-223810';
-import { PAKETE, fehlt, groesse, qFehlt } from '../motor/laden.js?v=20261226-223810';
-import * as lager from './lager.js?v=20261226-223810';
-import { sicher, auftrag, platzFuer, qwenPaket, geladen, belegt } from './motoren.js?v=20261226-223810';
-import { melde as meldeText } from './helfer.js?v=20261226-223810';
+import { FERTIG, VORBILD, vorbildPlan, fuerMotor } from '../motor/stimmen.js?v=20261226-224005';
+import { QUELLEN, quellLink, abRahmen, rezept } from '../motor/quellen.js?v=20261226-224005';
+import { umrechnen, zuFloat, zu16, zuschneiden, angleichen, versetze } from '../motor/klang.js?v=20261226-224005';
+import { PAKETE, fehlt, groesse, qFehlt } from '../motor/laden.js?v=20261226-224005';
+import * as lager from './lager.js?v=20261226-224005';
+import { sicher, auftrag, platzFuer, qwenPaket, geladen, belegt } from './motoren.js?v=20261226-224005';
+import { melde as meldeText } from './helfer.js?v=20261226-224005';
 
 export const VORBILDTEXT = 'Guten Tag. Ich lese dir jetzt etwas vor, ganz ruhig und deutlich. Manche Geschichten sind kurz, andere brauchen etwas mehr Zeit.';
 export const kern = { eigene: [], fehlend: { fertig: 0, eigen: 0, klonen: 0, qwen: 0 }, quelle: null, rechnet: null, band: null, sag: null };

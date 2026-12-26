@@ -1,16 +1,16 @@
 /* Wortlaut: Start, Menü und Modus. Jede Seite hat ihre eigene Datei in teile/, gerechnet wird in motor/. */
-import { schluessel, wegMit, alle } from './teile/lager.js?v=20261226-223810';
-import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=20261226-223810';
-import { belegt, istApfel } from './teile/motoren.js?v=20261226-223810';
-import { $, frage } from './teile/helfer.js?v=20261226-223810';
-import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=20261226-223810';
-import { blattAn, oeffneBlatt, wechsle } from './teile/blatt.js?v=20261226-223810';
-import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=20261226-223810';
-import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=20261226-223810';
-import { zeigeKlon, klonVerlassen, klonNeu, klonRechnet } from './teile/klonen.js?v=20261226-223810';
-import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=20261226-223810';
-import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=20261226-223810';
-import { sicherungAn } from './teile/sicherung.js?v=20261226-223810';
+import { schluessel, wegMit, alle } from './teile/lager.js?v=20261226-224005';
+import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=20261226-224005';
+import { belegt, istApfel } from './teile/motoren.js?v=20261226-224005';
+import { $, frage } from './teile/helfer.js?v=20261226-224005';
+import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=20261226-224005';
+import { blattAn, oeffneBlatt, wechsle } from './teile/blatt.js?v=20261226-224005';
+import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=20261226-224005';
+import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=20261226-224005';
+import { zeigeKlon, klonVerlassen, klonNeu, klonRechnet } from './teile/klonen.js?v=20261226-224005';
+import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=20261226-224005';
+import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=20261226-224005';
+import { sicherungAn } from './teile/sicherung.js?v=20261226-224005';
 
 const SEITEN = { sprechen: 'sprechen', stuecke: 'stuecke', stueck: 'stuecke', stimmen: 'stimmen', bauen: 'stimmen', klonen: 'stimmen', aufnahmen: 'aufnahmen' };
 /* Seiten, auf denen Auto und Erweitert etwas bewirken */

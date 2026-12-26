@@ -1,11 +1,11 @@
 /* Seite „Stimmen“: anhören und aussuchen. Seite „Bauen“: eine Stimme beschreiben oder von Hand einstellen. */
-import { FERTIG, GRUPPEN, fuerMotor, grundtonVon, hoehenWort, beschreibe, gewichte, motorId, istQwen } from '../motor/stimmen.js?v=20261226-223810';
-import * as lager from './lager.js?v=20261226-223810';
-import { maleStimmbild } from './welle.js?v=20261226-223810';
-import { z, kern, zuLaden, spieler, stimme, hoer, hoerStimme, halt, zeigeHoerer, PROBE } from './kern.js?v=20261226-223810';
-import { $, el, komma, zahl, setze, melde, frage, knopf, regler, auswahl, haken, css, wachse, reihe } from './helfer.js?v=20261226-223810';
-import { geaendert } from './sprechen.js?v=20261226-223810';
-import { fach, kettenRegler, kettenText } from './pult.js?v=20261226-223810';
+import { FERTIG, GRUPPEN, fuerMotor, grundtonVon, hoehenWort, beschreibe, gewichte, motorId, istQwen } from '../motor/stimmen.js?v=20261226-224005';
+import * as lager from './lager.js?v=20261226-224005';
+import { maleStimmbild } from './welle.js?v=20261226-224005';
+import { z, kern, zuLaden, spieler, stimme, hoer, hoerStimme, halt, zeigeHoerer, PROBE } from './kern.js?v=20261226-224005';
+import { $, el, komma, zahl, setze, melde, frage, knopf, regler, auswahl, haken, css, wachse, reihe } from './helfer.js?v=20261226-224005';
+import { geaendert } from './sprechen.js?v=20261226-224005';
+import { fach, kettenRegler, kettenText } from './pult.js?v=20261226-224005';
 
 let gruppe = 'alle', offen = false;
 export const stimmenZu = () => { gruppe = 'alle'; offen = false; };
@@ -13,7 +13,7 @@ export const bildVon = (s, mehr = {}) => { const v = fuerMotor(s, {}, mehr); ret
 const wann = s => s.art === 'eigen' ? 'geklont am ' + new Date(s.angelegt).toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) : s.wie;
 
 export function zeigeStimmen() {
-  const w = kern.waehlt, jetzt = w ? w.jetzt : z.stimme, l = $('#stimmliste'), g = $('#gruppen'), eigene = kern.eigene, ruhe = zahl(FERTIG.length, 'fertige Stimme', 'fertige Stimmen') + (eigene.length ? ' und ' + zahl(eigene.length, 'eigene', 'eigene') : '') + '. Links hörst du rein, rechts nimmst du sie.';
+  const w = kern.waehlt, jetzt = stimme(w ? w.jetzt : z.stimme).id, l = $('#stimmliste'), g = $('#gruppen'), eigene = kern.eigene, ruhe = zahl(FERTIG.length, 'fertige Stimme', 'fertige Stimmen') + (eigene.length ? ' und ' + zahl(eigene.length, 'eigene', 'eigene') : '') + '. Links hörst du rein, rechts nimmst du sie.';
   setze($('#stimmkopf'), w?.kopf || stimme(jetzt).name + ' spricht'); setze($('#stimmneben'), w?.hinweis || ruhe); kern.sag = t => setze($('#stimmneben'), t || w?.hinweis || ruhe);
   const zu = $('#stimmzurueck'); zu.hidden = !w; if (w) { zu.href = '#' + w.zurueck; setze(zu, w.zurueck === 'sprechen' ? 'Zurück zum Text' : 'Zurück zum Stück'); }
   const da = [['alle', 'Alle'], ...(eigene.length ? [['eigene', 'Eigene']] : []), ...Object.entries(GRUPPEN)]; if (!da.some(x => x[0] === gruppe)) gruppe = 'alle'; g.replaceChildren(...da.map(([k, t]) => { const b = el('button', '', t); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', k === gruppe); b.onclick = () => { gruppe = k; zeigeStimmen(); $('#stimmen .rollt').scrollTop = 0; }; return b; }));
