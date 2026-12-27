@@ -1,11 +1,11 @@
 /* Rechnet im Hintergrund, damit die Oberfläche flüssig bleibt. Je Modell läuft ein eigener Arbeiter:
    Wird er beendet, ist auch sein Speicher wieder frei. */
 import * as ort from '../fremd/ort/ort.wasm.min.mjs';
-import { Fertig } from './fertig.js?v=20261227-123423';
-import { Eigen } from './eigen.js?v=20261227-123423';
-import { Qwen } from './qwen.js?v=20261227-123423';
-import { zufall } from './zufall.js?v=20261227-123423';
-import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, grundton, hoeheRate, hall, funk, fluestern, mische, faerbung, blech, formeKette, raum } from './klang.js?v=20261227-123423';
+import { Fertig } from './fertig.js?v=20261227-133605';
+import { Eigen } from './eigen.js?v=20261227-133605';
+import { Qwen } from './qwen.js?v=20261227-133605';
+import { zufall } from './zufall.js?v=20261227-133605';
+import { umrechnen, zuschneiden, angleichen, tempo, zu16, stille, vorlage, grundton, hoeheRate, hall, funk, fluestern, mische, faerbung, blech, formeKette, raum } from './klang.js?v=20261227-133605';
 
 /* Die Angaben stehen im Namen, denn die Adresse eines verpackten Arbeiters kann keine tragen */
 const f = new URLSearchParams(self.name.split('?')[1] || ''), art = f.get('motor') || 'fertig', kerne = Number(f.get('kerne')) || 1, sparsam = f.has('sparsam'), ORT = new URL('../fremd/ort/', import.meta.url).href;

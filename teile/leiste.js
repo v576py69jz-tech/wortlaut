@@ -1,10 +1,10 @@
 /* Die Leiste unten: eine einzige Klanglinie. Sie ist still, und wo du gerade bist, schlägt sie aus.
    Die Form kommt von der gewählten Stimme, tief sind wenige breite Bögen, hoch viele schmale.
    Beim Abspielen schwingt sie mit der echten Lautstärke mit und füllt sich, so weit die Aufnahme gelaufen ist. */
-import { grundtonVon } from '../motor/stimmen.js?v=20261227-123423';
-import { z, stimme, spieler } from './kern.js?v=20261227-123423';
-import { flaeche } from './welle.js?v=20261227-123423';
-import { $, css } from './helfer.js?v=20261227-123423';
+import { grundtonVon } from '../motor/stimmen.js?v=20261227-133605';
+import { z, stimme, spieler } from './kern.js?v=20261227-133605';
+import { flaeche } from './welle.js?v=20261227-133605';
+import { $, css } from './helfer.js?v=20261227-133605';
 
 const ruhig = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 let von = null, nach = null, seit = 0, hoch = 1, bild = 0, dreht = 0;
