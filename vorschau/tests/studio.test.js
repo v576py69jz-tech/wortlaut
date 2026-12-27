@@ -1,7 +1,7 @@
 /* node tests/studio.test.js: Mischpult, Stimmungen, Fassungen, Geräusche, Untertitel, Klangkette, Bearbeiten, Sicherung */
 import { gewichte, pultId, motorId, leichtId, hertz, fuerMotor, vorbildPlan } from '../motor/stimmen.js';
-/* mit ?v=p121138, damit es dieselbe Fassung ist, die stueck.js benutzt */
-import { stelleModell, artFuer } from '../motor/stimmen.js?v=p121138';
+/* mit ?v=p121334, damit es dieselbe Fassung ist, die stueck.js benutzt */
+import { stelleModell, artFuer } from '../motor/stimmen.js?v=p121334';
 import { STIMMUNGEN, staerke, zusammen, ausStelle } from '../motor/regie.js';
 import { mischeKette, formeKette, bearbeite, bleibt, schneideHeraus, lautheit, grundton, ROH } from '../motor/klang.js';
 import { srt, vtt, textbuch, marke } from '../motor/untertitel.js';

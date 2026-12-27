@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Rechenkern lesen</title><body style="font:13px/1.5 monospace;margin:16px"><h1>Rechenkern</h1><pre id="aus" style="white-space:pre-wrap"></pre>
 <script type="module">
-import { DATEIEN, hole } from '../motor/laden.js?v=p121138'; import { suche, lies, befehle } from './wasm.mjs';
+import { DATEIEN, hole } from '../motor/laden.js?v=p121334'; import { suche, lies, befehle } from './wasm.mjs';
 const f = new URLSearchParams(location.search), aus = document.querySelector('#aus'), sag = t => { aus.textContent += t + '\n'; };
 const zahlen = (f.get('zahlen') || '234881024,58720256').split(',').map(Number), namen = (f.get('kern') || 'web-threaded-relaxed,web-threaded,web-single-relaxed,web-single').split(','), um = Number(f.get('um') || 14);
 for (const n of namen) try {

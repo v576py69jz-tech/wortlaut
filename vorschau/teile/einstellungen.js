@@ -1,16 +1,16 @@
 /* Das Zahnrad: Farbwelt, hell oder dunkel, Sprachmodell nach Aufwand, Speicher und Sicherung */
-import { belegt, wegwerfen } from '../motor/laden.js?v=p121138';
-import { stelleModell } from '../motor/stimmen.js?v=p121138';
-import { beende } from './motoren.js?v=p121138';
-import { vertoner } from './vertoner.js?v=p121138';
-import { z, kern, merken, pruefeModelle } from './kern.js?v=p121138';
-import { $, el, gross, frage, css } from './helfer.js?v=p121138';
+import { belegt, wegwerfen } from '../motor/laden.js?v=p121334';
+import { stelleModell } from '../motor/stimmen.js?v=p121334';
+import { beende } from './motoren.js?v=p121334';
+import { vertoner } from './vertoner.js?v=p121334';
+import { z, kern, merken, pruefeModelle } from './kern.js?v=p121334';
+import { $, el, gross, frage, css } from './helfer.js?v=p121334';
 
 /* Die Farbwerte selbst stehen in stil.css. Jede Kachel trägt ihre Farbwelt und zeigt sie dadurch von allein. */
-const FARBEN = [['petrol', 'Petrol & Messing'], ['loden', 'Loden & Camel'], ['marine', 'Marine & Silber'], ['bordeaux', 'Bordeaux & Rosé'], ['anthrazit', 'Anthrazit & Kupfer'], ['espresso', 'Espresso & Eisblau']], LICHT = [['', 'Automatisch'], ['hell', 'Hell'], ['dunkel', 'Dunkel']], LEISTE = [['linie', 'Feine Linie'], ['kraeftig', 'Kräftige Linie'], ['feld', 'Farbfeld']];
+const FARBEN = [['petrol', 'Petrol & Messing'], ['loden', 'Loden & Camel'], ['marine', 'Marine & Silber'], ['bordeaux', 'Bordeaux & Rosé'], ['anthrazit', 'Anthrazit & Kupfer'], ['espresso', 'Espresso & Eisblau']], LICHT = [['', 'Automatisch'], ['hell', 'Hell'], ['dunkel', 'Dunkel']], LEISTE = [['linie', 'Klanglinie'], ['feld', 'Farbfeld'], ['glas', 'Glas']];
 export function stelleFarbe() {
   const d = document.documentElement.dataset; if (!FARBEN.some(f => f[0] === z.farbe)) z.farbe = 'petrol'; d.farbe = z.farbe; if (z.licht) d.licht = z.licht; else delete d.licht;
-  if (!LEISTE.some(l => l[0] === z.leiste)) z.leiste = 'kraeftig'; d.leiste = z.leiste;
+  if (!LEISTE.some(l => l[0] === z.leiste)) z.leiste = 'linie'; d.leiste = z.leiste;
   document.querySelector('meta[name=theme-color]').content = css('--dunkel2'); dispatchEvent(new Event('farbe'));
 }
 

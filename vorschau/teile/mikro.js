@@ -1,7 +1,7 @@
 /* Nimmt unverändert auf (ohne Rauschfilter des Geräts, der verfälscht die Stimme) und meldet den Pegel.
    iPhone und iPad liefern diesen rohen Ton sehr leise, deshalb gibt es hier keine feste Schwelle.
    Nebenher läuft der eingebaute Rekorder des Browsers mit. Kommt auf dem ersten Weg nichts an, gilt seine Aufnahme. */
-import { Satz } from './helfer.js?v=p121138';
+import { Satz } from './helfer.js?v=p121334';
 const CODE = `registerProcessor('sammler', class extends AudioWorkletProcessor { process(e) { const x = e[0][0]; if (x && x.length) this.port.postMessage(x.slice(0)); return true; } });`, warte = ms => new Promise(r => setTimeout(r, ms));
 export async function nimmAuf(melde) {
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'NotSupportedError');

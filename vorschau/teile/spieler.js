@@ -1,7 +1,7 @@
 /* Spielt eine Aufnahme ab, auch während sie noch entsteht. Der Ton läuft über ein <audio>, wie bei jeder Musikseite.
    Der frühere Weg über Web Audio blieb auf dem iPad hängen: Er meldete „läuft“, aber die Uhr stand und es kam kein Ton.
    Gespielt wird immer alles, was schon da ist. Kommt danach noch etwas, geht es nahtlos genug zwischen zwei Sätzen weiter. */
-import { wavKopf } from '../motor/klang.js?v=p121138';
+import { wavKopf } from '../motor/klang.js?v=p121334';
 
 export class Klang {
   constructor(rate) { this.rate = rate; this.stuecke = []; this.laenge = 0; this.fertig = false; }

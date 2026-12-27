@@ -1,7 +1,7 @@
 /* Schickt Aufträge an die Rechenarbeiter. Je Modell einer, damit beendete Arbeiter ihren Speicher freigeben.
    Es rechnet immer nur einer: Was du gerade willst, geht vor, das Vertonen eines Stücks wartet so lange. */
-import { neuerArbeiter, Helferkreis, SPAWN_COMPUTE } from './rechner.js?v=p121138';
-import { RELAXED } from '../motor/laden.js?v=p121138';
+import { neuerArbeiter, Helferkreis, SPAWN_COMPUTE } from './rechner.js?v=p121334';
+import { RELAXED } from '../motor/laden.js?v=p121334';
 
 const APFEL = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const kerne = Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) * .6)));
@@ -19,7 +19,7 @@ function hol(art) {
     const a = arbeiter[art] = { offen: new Map() };
     /* Qwen rechnet mit mehreren Helfern, die der Hauptteil der Seite startet und auch wieder beendet */
     const kaputt = m => { if (a.weg) return; for (const f of [...a.offen.values()]) f({ art: 'fehler', name: 'ArbeiterFehler', text: m, frueh: !a.lebt }); beende(art); };
-    a.start = neuerArbeiter('../motor/arbeiter.js?v=p121138', { motor: art, kerne: art === 'qwen' ? einzeln ? 1 : viele : fest, ...(APFEL ? { sparsam: 1 } : {}) }).then(w => {
+    a.start = neuerArbeiter('../motor/arbeiter.js?v=p121334', { motor: art, kerne: art === 'qwen' ? einzeln ? 1 : viele : fest, ...(APFEL ? { sparsam: 1 } : {}) }).then(w => {
       if (a.weg) { w.terminate(); return; } a.w = w;
       w.onmessage = ({ data }) => { a.lebt = true; if (data?.type === SPAWN_COMPUTE) { a.helfer?.beende(); a.helfer = new Helferkreis(kaputt); a.helfer.starte(data); return; } if (data?.art === 'bereit') a.bereit = true; a.offen.get(data.id)?.(data); };
       w.onerror = e => { e.preventDefault?.(); kaputt(e.message || 'Rechenteil nicht geladen'); };
@@ -69,7 +69,7 @@ const helfer = {}; async function hilf(datei, art, m, transfer) {
   const w = await (helfer[datei] ||= neuerArbeiter(datei, {}, art)), id = ++nr;
   return new Promise((ja, nein) => { const zu = () => { w.removeEventListener('message', h); w.removeEventListener('error', f); }, h = ({ data }) => { if (data.id !== id) return; zu(); data.blob ? ja(data.blob) : nein(new Error(data.fehler)); }, f = e => { zu(); delete helfer[datei]; w.terminate(); nein(new Error(e.message || 'Helfer abgestürzt')); }; w.addEventListener('message', h); w.addEventListener('error', f); w.postMessage({ ...m, id }, transfer || []); });
 }
-const MP3 = '../motor/mp3.js?v=p121138', PULT = '../motor/pult.js?v=p121138';
+const MP3 = '../motor/mp3.js?v=p121334', PULT = '../motor/pult.js?v=p121334';
 export function alsMp3(x16, rate, titel, kbit) { const k = x16.slice(); return hilf(MP3, null, { x: k, rate, titel, kbit }, [k.buffer]); }
 /* Ein Sprechstück als MP3-Bilder ohne Kopf: { b: Bytes, n: Zahl der Bilder } */
 export const mp3Teil = (x16, rate) => hilf(MP3, null, { x: x16, rate, teil: true }, [x16.buffer]);
