@@ -2,7 +2,7 @@
    Mit Qwen entsteht jede fertige Stimme aus echten Hörbuchaufnahmen (quellen.js), das Rezept steht jeweils dahinter.
    Im leichten Modell spricht an ihrer Stelle eine passende Mischung der zehn Grundstimmen von Supertonic.
    Eine gebaute Stimme mischt bis zu vier fertige und verschiebt Höhe, Tempo und Klang. beschreibe() macht aus Worten so eine Stimme. */
-import { mischeKette } from './klang.js?v=20261227-000116';
+import { mischeKette } from './klang.js?v=20261227-123423';
 /* Kürzel, Name, Klang, Hörprobe, Gruppe, Alter, Geschlecht,
    Rezept für Qwen, Grundton in Hertz (gemessen), Wesen von 0 bis 9 (alt, hell, kräftig, lebhaft, warm, erzählend, sachlich), Regler,
    leichtes Modell: Grundstimmen und Regler */

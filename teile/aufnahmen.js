@@ -1,11 +1,11 @@
 /* Seite „Aufnahmen“: alles, was gesprochen wurde */
-import * as lager from './lager.js?v=20261227-000116';
-import { Welle, pegelVon, ziehbar } from './welle.js?v=20261227-000116';
-import { kern, spieler, spiele, halt } from './kern.js?v=20261227-000116';
-import { schneide } from './schnitt.js?v=20261227-000116';
-import { nimmText } from './sprechen.js?v=20261227-000116';
-import { oeffneAusgabe } from './ausgabe.js?v=20261227-000116';
-import { RATE, $, el, uhr, lang, reihe, setze, melde, frage, sichern, zahl, knopf } from './helfer.js?v=20261227-000116';
+import * as lager from './lager.js?v=20261227-123423';
+import { Welle, pegelVon, ziehbar } from './welle.js?v=20261227-123423';
+import { kern, spieler, spiele, halt } from './kern.js?v=20261227-123423';
+import { schneide } from './schnitt.js?v=20261227-123423';
+import { nimmText } from './sprechen.js?v=20261227-123423';
+import { oeffneAusgabe } from './ausgabe.js?v=20261227-123423';
+import { RATE, $, el, uhr, lang, reihe, setze, melde, frage, sichern, zahl, knopf } from './helfer.js?v=20261227-123423';
 
 let offen = null, welle = null;
 export async function zeigeAufnahmen() {

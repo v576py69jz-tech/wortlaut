@@ -217,16 +217,47 @@ button.tregie{display:block;width:100%;text-align:left;font:400 16px/1.45 Inter,
    Die Seiten lassen unten so viel Platz (--platz), dass man alles über die Leiste schieben kann. */
 #leiste{position:absolute;z-index:4;left:50%;bottom:var(--lu);transform:translateX(-50%);width:min(calc(100% - 28px),440px);height:var(--lh);padding:5px;border-radius:99px;display:grid;grid-template-columns:1.1fr .9fr 1fr 1.24fr;background:var(--dunkel2);color:var(--hell);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hell) 17%,transparent),0 8px 26px rgba(0,0,0,.3)}
 /* Feste Spalten nach Wortlänge, damit beim Wechseln nichts springt */
-#leiste a{display:grid;place-items:center;border-radius:99px;padding:0 4px;text-decoration:none;font-weight:500;font-size:16px;line-height:1;white-space:nowrap}
-#leiste a[aria-current]{background:var(--akzent);color:var(--dunkel);font-size:17.5px;font-weight:700}
+#linie{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#leiste a{position:relative;display:grid;place-items:center;border-radius:99px;padding:0 4px;text-decoration:none;font-weight:500;font-size:16px;line-height:1;white-space:nowrap}
+#leiste a[aria-current]{font-size:17.5px;font-weight:700}
+/* Drei Arten, zu zeigen, wo man ist: Klanglinie, Farbfeld, Glas. :where hält das Gewicht klein, damit die Regeln für kleine Bildschirme weiter gelten. */
+:where([data-leiste=linie]) #leiste a{padding-bottom:19px;color:var(--hell2)}:where([data-leiste=linie]) #leiste a[aria-current]{color:var(--akzent)}
+:where([data-leiste=linie])>body #leiste{grid-template-columns:1.2fr .88fr 1fr 1.28fr}:where([data-leiste=linie]) #leiste a[aria-current]{font-size:19px}
+:where([data-leiste=feld],[data-leiste=glas]) #linie{display:none}:where([data-leiste=feld],[data-leiste=glas]) #leiste a[aria-current]{background:var(--akzent);color:var(--dunkel)}
 #sprechen,#stuecke:has(#ladestueck:not([hidden])),#stueck,#klonen:has(.stapel.fest),#bauen:has(#baufuss:not([hidden]):not(:empty)){padding-bottom:var(--platz)}
 #stuecke:not(:has(#ladestueck:not([hidden]))) .rollt,#stimmen .rollt,#klonen:not(:has(.stapel.fest)) .rollt,#aufnahmen .rollt{padding-bottom:calc(var(--platz) + 12px)}
 /* Listen blenden unter der Leiste weich aus */
 #stuecke:not(:has(#ladestueck:not([hidden])))::after,#stimmen::after,#klonen:not(:has(.stapel.fest))::after,#aufnahmen::after{content:'';position:absolute;z-index:3;inset:auto 0 0;height:calc(var(--platz) + 34px);background:linear-gradient(transparent,color-mix(in srgb,var(--grund) 82%,transparent) 46%,var(--grund) 78%);pointer-events:none}
 .tippt{--platz:0px}
-#modus,#bereiche .bahn,.umschalter{border-radius:99px}#modus{background:var(--dunkel)}.umschalter{background:var(--flaeche)}#modus,#rad,#bereiche .bahn{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hell) 17%,transparent)}
-#rad{border-radius:50%}#modus button,#bereiche a,.umschalter button{border-radius:99px;border:4px solid transparent;background:none}
-#modus [aria-checked=true],#bereiche a[aria-current],.umschalter [aria-checked=true]{background:var(--akzent) padding-box;color:var(--dunkel)}
+.umschalter{border-radius:99px;background:var(--flaeche)}.umschalter button{border-radius:99px;border:4px solid transparent;background:none}.umschalter [aria-checked=true]{background:var(--akzent) padding-box;color:var(--dunkel)}
+/* Oben dieselbe Sprache wie unten. Zur Klanglinie steht das Gewählte auf einem Strich im Akzent, ohne Kasten */
+#modus button,#bereiche a{position:relative}
+:where([data-leiste=linie]) :is(#modus,#bereiche .bahn,#rad){background:none}:where([data-leiste=linie]) #modus{margin-right:-14px}:where([data-leiste=linie]) #rad{margin-right:-10px}
+:where([data-leiste=linie]) #bereiche .bahn{margin-left:-11px;min-width:0;width:100%}:where([data-leiste=linie]) #bereiche .bahn a{flex:0 0 auto;padding:0 11px}
+:where([data-leiste=linie]) :is(#modus button,#bereiche a){background:none;color:var(--hell2);font-weight:500}
+:where([data-leiste=linie]) :is(#modus [aria-checked=true],#bereiche a[aria-current]){color:var(--hell);font-weight:700}
+:where([data-leiste=linie]) :is(#modus [aria-checked=true],#bereiche a[aria-current])::after{content:'';position:absolute;left:11px;right:11px;bottom:6px;height:4px;background:var(--akzent)}
+:where([data-leiste=linie]) :is(#modus [aria-checked=true],#bereiche a[aria-current]){color:var(--akzent)}:where([data-leiste=linie]) :is(#modus [aria-checked=true],#bereiche a[aria-current])::after{height:5px;bottom:4px}
+/* Silber ist den leisen Wörtern zu ähnlich, dort steht das Gewählte in der hellsten Farbe */
+[data-farbe=marine][data-leiste=linie] :is(#leiste a[aria-current],#modus [aria-checked=true],#bereiche a[aria-current]){color:var(--hell)}
+/* Zum Farbfeld gehören runde Umschalter mit gefülltem Feld */
+:where([data-leiste=feld],[data-leiste=glas]) :is(#modus,#bereiche .bahn){border-radius:99px;background:var(--dunkel)}:where([data-leiste=feld],[data-leiste=glas]) #rad{border-radius:50%}:where([data-leiste=feld],[data-leiste=glas]) :is(#modus,#rad,#bereiche .bahn){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hell) 17%,transparent)}
+:where([data-leiste=feld],[data-leiste=glas]) :is(#modus button,#bereiche a){border-radius:99px;border:4px solid transparent;background:none}:where([data-leiste=feld],[data-leiste=glas]) :is(#modus [aria-checked=true],#bereiche a[aria-current]){background:var(--akzent) padding-box;color:var(--dunkel)}
+
+/* Glas: alles, was schwebt, ist getönt und durchscheinend. Unten in der Farbe des Kopfes, oben dunkler, das Gewählte im Akzent.
+   Der dunkle Übergang am unteren Rand macht die Schrift darauf erst lesbar, gemessen mindestens 4,5 zu 1 in jeder Farbwelt. */
+:where([data-leiste=glas]) :is(#stuecke,#stimmen,#klonen,#aufnahmen)::after{display:none}
+:where([data-leiste=glas]) #app::after{content:'';position:absolute;z-index:3;inset:auto 0 0;height:calc(var(--platz) + 6px);background:linear-gradient(transparent,color-mix(in srgb,var(--dunkel2) 26%,transparent) 18%,color-mix(in srgb,var(--dunkel2) 64%,transparent) 42%,color-mix(in srgb,var(--dunkel2) 90%,transparent) 70%,var(--dunkel2));pointer-events:none}
+:where([data-leiste=glas]) #app:has(>main:not([hidden]):is(#stimmen,#aufnahmen,#klonen:not(:has(.stapel.fest)),#stuecke:not(:has(#ladestueck:not([hidden])))))::after{height:calc(var(--platz) + 38px)}
+[data-leiste=glas] #app.tippt::after{display:none}
+:where([data-leiste=glas]) :is(#leiste,#modus,#rad,#bereiche .bahn,#meldung){-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%)}
+:where([data-leiste=glas]) #leiste{background:linear-gradient(rgba(255,255,255,.1),transparent 45%,rgba(255,255,255,.05)),color-mix(in srgb,var(--dunkel2) 58%,transparent);box-shadow:inset 0 10px 14px -12px rgba(255,255,255,.5),inset 0 -10px 16px -13px rgba(255,255,255,.36),0 10px 30px rgba(0,0,0,.3)}
+:where([data-leiste=glas]) #bereiche .bahn{position:relative}:where([data-leiste=glas]) :is(#modus,#rad,#bereiche .bahn){background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.03) 45%,rgba(255,255,255,.07)),color-mix(in srgb,var(--dunkel) 44%,transparent);box-shadow:inset 0 9px 12px -11px rgba(255,255,255,.5),inset 0 -9px 13px -12px rgba(255,255,255,.34),0 5px 16px rgba(0,0,0,.2);color:var(--hell)}
+:where([data-leiste=glas]) :is(#modus button,#bereiche a){color:var(--hell)}:where([data-leiste=glas]) #meldung{background:linear-gradient(rgba(255,255,255,.1),transparent 40%),color-mix(in srgb,var(--dunkel) 80%,transparent)}
+:where([data-leiste=glas]) :is(#leiste a[aria-current],#modus [aria-checked=true],#bereiche a[aria-current]){background:radial-gradient(120% 90% at 30% 0,rgba(255,255,255,.4),transparent 60%) padding-box,var(--akzent) padding-box;color:var(--dunkel)}:where([data-leiste=glas]) #leiste a[aria-current]{box-shadow:0 3px 9px rgba(0,0,0,.22)}
+/* Lichtkante: oben links und unten rechts hell, dazwischen kaum zu sehen */
+:where([data-leiste=glas]) :is(#leiste,#modus,#rad,#bereiche .bahn,#meldung,#leiste a[aria-current],#modus [aria-checked=true],#bereiche a[aria-current])::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,255,255,.1) 32%,rgba(255,255,255,.06) 62%,rgba(255,255,255,.34));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+@media(prefers-reduced-transparency:reduce){:where([data-leiste=glas]) #leiste{background:var(--dunkel2)}:where([data-leiste=glas]) :is(#modus,#rad,#bereiche .bahn,#meldung){background:var(--dunkel)}}
 
 /* Blätter */
 dialog{border:1px solid color-mix(in srgb,var(--hell) 17%,transparent);padding:0;background:var(--grund);color:var(--text);width:100%;max-width:none;max-height:none;margin:auto 0 0;overflow:hidden;border-radius:var(--rund) var(--rund) 0 0}
@@ -262,10 +293,14 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
 
 /* Einstellungen */
 #einstell .blattmitte{gap:34px}#einstell h2:focus{outline:none}#einstell .block .neben{justify-self:stretch}#einstell #modellweg{justify-self:start}
-#farben{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 14px}
-#farben button{min-height:0;padding:0;display:grid;gap:13px;align-content:start;font:500 15px/1.25 Inter,system-ui,sans-serif;text-align:left;color:var(--leise)}
+#farben,#leistenart{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 14px}
+#farben button,#leistenart button{min-height:0;padding:0;display:grid;gap:13px;align-content:start;font:500 15px/1.25 Inter,system-ui,sans-serif;text-align:left;color:var(--leise)}
 .muster{display:flex;align-items:flex-start;height:78px;padding:6px 10px;position:relative;background:linear-gradient(var(--dunkel2) 78%,var(--akzent) 78%);color:var(--hell);font:700 44px/1 Jost,'Century Gothic',system-ui,sans-serif}
-#farben [aria-checked=true]{color:var(--text);font-weight:600}#farben [aria-checked=true] .muster{outline:4px solid var(--akzent);outline-offset:3px}
+#farben [aria-checked=true],#leistenart [aria-checked=true]{color:var(--text);font-weight:600}
+.probe{display:grid;place-items:center;height:68px;padding:0 9px;background:var(--flaeche)}.probe svg{display:block;width:100%;max-width:150px;border-radius:99px;background:var(--dunkel2);fill:var(--hell)}
+.probe .feld,.probe .hier{fill:var(--akzent)}.probe .an{fill:var(--dunkel)}.probe path{fill:none;stroke-width:2;stroke-linecap:round;stroke:var(--akzent)}.probe .still{stroke:var(--hell);stroke-width:1.2;opacity:.35}.probe .wort{opacity:.75}
+[data-k=glas] .probe{background:linear-gradient(var(--flaeche) 18%,var(--dunkel2) 88%)}[data-k=glas] .probe svg{background:linear-gradient(rgba(255,255,255,.26),rgba(255,255,255,.08)),color-mix(in srgb,var(--dunkel2) 55%,transparent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5)}
+#farben [aria-checked=true] .muster,#leistenart [aria-checked=true] .probe{outline:4px solid var(--akzent);outline-offset:3px}
 #farben [aria-checked=true] .muster::after{content:'';position:absolute;right:13px;top:9px;width:9px;height:17px;border:solid var(--akzent);border-width:0 4px 4px 0;transform:rotate(45deg)}
 #modell{display:grid;gap:10px}#modell button{display:grid;grid-template-columns:1fr auto;gap:3px 14px;padding:13px 16px 14px;text-align:left;background:var(--flaeche);font:400 16px/1.4 Inter,system-ui,sans-serif;color:var(--leise)}
 #modell b{font:700 20px/1.25 Jost,'Century Gothic',system-ui,sans-serif;color:var(--text)}#modell .mass{align-self:center;font-variant-numeric:tabular-nums}#modell span:last-child{grid-column:1/-1}
@@ -299,7 +334,7 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
 @media(min-width:1100px){.trede{grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start;padding:6px var(--rand)}.ttext{padding-top:2px}.tregie{padding-left:calc(var(--rand) + 168px)}.chip{overflow-wrap:anywhere}}
 @media(max-width:1023px){.stimme .kleinbild{display:none}}
 @media(max-width:430px){.blattfuss .wichtig{font-size:20px}}
-@media(max-width:400px){#leiste a{font-size:15px}#leiste a[aria-current]{font-size:16px}#bereiche a{font-size:16px;padding:0 4px}#bereiche a[aria-current]{font-size:17px}}
+@media(max-width:400px){#leiste a{font-size:15px}#leiste a[aria-current]{font-size:16px}:where([data-leiste=linie]) #leiste a[aria-current]{font-size:17.5px}#bereiche a{font-size:16px;padding:0 4px}#bereiche a[aria-current]{font-size:17px}}
 /* In der Liste der Abschnitte steht die Überschrift neben dem Schalter, da ist für das Zahnrad kein Platz */
 @media(max-width:819px){#app:has(.listig:not([hidden])) #rad{display:none}#app:has(.listig:not([hidden])) #modus{right:calc(var(--rand) + env(safe-area-inset-right,0px))}}
 @media(min-width:1500px){#stimmliste{grid-template-columns:repeat(3,1fr)}}
@@ -314,6 +349,6 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
   #schnitt form,#rblatt form{overflow-y:auto;overscroll-behavior:contain}.schnittmitte,.rollenmitte{flex:none;overflow:visible}#schnitt .blattfuss,#rblatt .blattfuss{position:sticky;bottom:0;background:var(--grund);z-index:1}.schnittkopf,.rollenkopf{padding:16px var(--rand) 14px}.schnittkopf h2,.rollenkopf h2{font-size:26px}.schnittwelle{height:64px;margin-top:10px}.blattfuss button{min-height:52px}
   #sprechen,#stueck{display:grid;grid-template:minmax(150px,1fr) auto/minmax(0,1fr) clamp(300px,44vw,460px)}#klang,#buehne{grid-area:1/2;min-height:0}#wahl,#btun{grid-area:2/2;padding-bottom:6px}#schreiben,#inhalt{grid-area:1/1/3/2}
   h1,#sprechen h1,#stueck h1{font-size:32px}.worte{padding:60px var(--rand) 6px}.kopf{padding:16px var(--rand) 12px}.kopf.bild{padding-top:58px}.worte p,.kopf p{margin-top:4px;font-size:15px}#klang:not(.leise) #neben,#bneben{display:none}#welle{flex:1;height:auto;min-height:30px}.spieler{padding:6px var(--rand) 10px}.spiel{width:48px;height:48px}.sichern{min-height:44px;padding:0 10px;font-size:16px}.zeit{font-size:16px}.spieler .zeit{padding:0}
-  #wer{max-height:46px}.zeile{min-height:46px}#wahl .wichtig,#btun .wichtig,.paar button{min-height:50px;font-size:19px}:root{--lh:48px;--lu:max(6px,calc(var(--unten) - 9px));--platz:calc(var(--lh) + var(--lu) + 4px)}#messen{min-height:110px}#band{flex:1;height:auto;min-height:28px}#bszene{padding-bottom:4px}.stimmbild{height:52px;margin-top:8px}.reiter button,.wahlreihe button{min-height:46px}#modus{top:8px}.zurueck{top:8px}#bereiche{padding-top:8px}#bereiche a{min-height:44px}#app #rad,#app #bereiche:not([hidden])~#rad{top:8px}#bereiche:not([hidden])~main .kopf{padding-top:12px!important}#wahl .wichtig,#btun .wichtig{margin-top:6px;margin-bottom:6px}}
-@media(max-width:350px){#leiste a{padding:0 1px}#licht button{font-size:16px;padding:0 4px}.muster{font-size:36px}.blattfuss{grid-template-columns:1fr 1fr}.blattfuss button,.paar button{font-size:17px;padding:0 4px}.reiter button{padding:0 8px;font-size:16px}.reiter [aria-selected=true]{font-size:17px}#rueckgaengig{font-size:15px;padding:0 6px}.spieler{gap:8px}.zeit{font-size:16px}.spieler .zeit{padding:0}.sichern{padding:0 10px;font-size:15px}#modus button{padding:0 10px}#leiste a{font-size:14px}#leiste a[aria-current]{font-size:14.5px}.nehmen,.marke{min-width:78px;font-size:16px;padding:0 8px}#bereiche{padding-right:calc(var(--rand) + 54px)}#bereiche .bahn{width:100%}#bereiche a{font-size:14.5px;padding:0}#bereiche a[aria-current]{font-size:15.5px}}
+  #wer{max-height:46px}.zeile{min-height:46px}#wahl .wichtig,#btun .wichtig,.paar button{min-height:50px;font-size:19px}:where([data-leiste=linie]) #leiste a{padding-bottom:16px}:where([data-leiste=linie]) #leiste a[aria-current]{font-size:17px}:root{--lh:48px;--lu:max(6px,calc(var(--unten) - 9px));--platz:calc(var(--lh) + var(--lu) + 4px)}#messen{min-height:110px}#band{flex:1;height:auto;min-height:28px}#bszene{padding-bottom:4px}.stimmbild{height:52px;margin-top:8px}.reiter button,.wahlreihe button{min-height:46px}#modus{top:8px}.zurueck{top:8px}#bereiche{padding-top:8px}#bereiche a{min-height:44px}#app #rad,#app #bereiche:not([hidden])~#rad{top:8px}#bereiche:not([hidden])~main .kopf{padding-top:12px!important}#wahl .wichtig,#btun .wichtig{margin-top:6px;margin-bottom:6px}}
+@media(max-width:350px){:where([data-leiste=linie]) #bereiche .bahn{margin-left:-7px}:where([data-leiste=linie]) #bereiche .bahn a{padding:0 7px}:where([data-leiste=linie]) #bereiche a[aria-current]::after{left:7px;right:7px}#leiste a{padding-left:1px;padding-right:1px}#licht button{font-size:16px;padding:0 4px}.muster{font-size:36px}.blattfuss{grid-template-columns:1fr 1fr}.blattfuss button,.paar button{font-size:17px;padding:0 4px}.reiter button{padding:0 8px;font-size:16px}.reiter [aria-selected=true]{font-size:17px}#rueckgaengig{font-size:15px;padding:0 6px}.spieler{gap:8px}.zeit{font-size:16px}.spieler .zeit{padding:0}.sichern{padding:0 10px;font-size:15px}#modus button{padding:0 10px}#leiste a{font-size:14px}#leiste a[aria-current]{font-size:14.5px}:where([data-leiste=linie]) #leiste a[aria-current]{font-size:15px}.nehmen,.marke{min-width:78px;font-size:16px;padding:0 8px}#bereiche{padding-right:calc(var(--rand) + 54px)}#bereiche .bahn{width:100%}#bereiche a{font-size:14.5px;padding:0}#bereiche a[aria-current]{font-size:15.5px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
