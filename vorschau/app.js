@@ -1,17 +1,18 @@
 /* Wortlaut: Start, Menü und Modus. Jede Seite hat ihre eigene Datei in teile/, gerechnet wird in motor/. */
-import { schluessel, wegMit, alle } from './teile/lager.js?v=p005951';
-import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=p005951';
-import { belegt, istApfel } from './teile/motoren.js?v=p005951';
-import { $, frage } from './teile/helfer.js?v=p005951';
-import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=p005951';
-import { blattAn, oeffneBlatt } from './teile/blatt.js?v=p005951';
-import { einstellungenAn, wechsle } from './teile/einstellungen.js?v=p005951';
-import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=p005951';
-import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=p005951';
-import { zeigeKlon, klonVerlassen, klonNeu, klonRechnet } from './teile/klonen.js?v=p005951';
-import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=p005951';
-import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=p005951';
-import { sicherungAn } from './teile/sicherung.js?v=p005951';
+import { schluessel, wegMit, alle } from './teile/lager.js?v=p011059';
+import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=p011059';
+import { belegt, istApfel } from './teile/motoren.js?v=p011059';
+import { $, frage } from './teile/helfer.js?v=p011059';
+import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=p011059';
+import { blattAn, oeffneBlatt } from './teile/blatt.js?v=p011059';
+import { einstellungenAn, wechsle } from './teile/einstellungen.js?v=p011059';
+import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=p011059';
+import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=p011059';
+import { zeigeKlon, klonVerlassen, klonNeu, klonRechnet } from './teile/klonen.js?v=p011059';
+import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=p011059';
+import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=p011059';
+import { sicherungAn } from './teile/sicherung.js?v=p011059';
+import { leisteAn, maleLeiste } from './teile/leiste.js?v=p011059';
 
 const SEITEN = { sprechen: 'sprechen', stuecke: 'stuecke', stueck: 'stuecke', stimmen: 'stimmen', bauen: 'stimmen', klonen: 'stimmen', aufnahmen: 'aufnahmen' };
 /* Seiten, auf denen Auto und Erweitert etwas bewirken */
@@ -19,7 +20,7 @@ const MODUS = ['sprechen', 'stueck']; let vorher = null;
 function geh() {
   const [name, ...rest] = location.hash.slice(1).split('-'), s = SEITEN[name] ? name : 'sprechen', id = rest.join('-'); for (const x in SEITEN) $('#' + x).hidden = x !== s;
   /* Gelb ist immer genau das, wo man gerade ist: unten der Bereich, bei den Stimmen dazu oben die Seite. Auto und Erweitert stehen nur dort, wo sie etwas ändern. */
-  const hier = (l, wo) => { for (const a of document.querySelectorAll(l + ' a')) a.hash === '#' + wo ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }; hier('#leiste', SEITEN[s]); hier('#bereiche', s);
+  const hier = (l, wo) => { for (const a of document.querySelectorAll(l + ' a')) a.hash === '#' + wo ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }; hier('#leiste', SEITEN[s]); hier('#bereiche', s); requestAnimationFrame(maleLeiste);
   $('#bereiche').hidden = SEITEN[s] !== 'stimmen'; $('#modus').hidden = !MODUS.includes(s); $('#rad').hidden = s === 'stueck'; $('#app').classList.toggle('ohnemodus', !MODUS.includes(s));
   /* Wer beim Aussuchen einer Stimme woanders hingeht, hat sich nicht entschieden */
   if (SEITEN[s] !== 'stimmen') kern.waehlt = null; if (vorher === 'klonen' && s !== 'klonen') klonVerlassen(); if (vorher === 'bauen' && s !== 'bauen') { baueNicht(); if (kern.quelle === 'bau') spieler.halt(); } if (vorher === 'stueck') stueckVerlassen(); if (vorher === 'stimmen' && s !== 'stimmen') stimmenZu(); kern.sag = null; if (s === 'klonen' && vorher !== 'klonen') klonNeu(); vorher = s;
@@ -44,6 +45,6 @@ async function dienst() {
 }
 
 if (!window.zuAlt) {
-  setzeModus(z.modus, false); an(); sprechenAn(); blattAn(); stimmenAn(); aufnahmenAn(); stueckeAn(); sicherungAn(); einstellungenAn(); kern.eigene = await alle('stimmen').catch(() => []); await Promise.all([pruefeModelle(), kenneVorbilder()]); planen(); geh(); document.body.dataset.bereit = '1'; dienst(); raeumeAuf();
+  setzeModus(z.modus, false); an(); sprechenAn(); blattAn(); stimmenAn(); aufnahmenAn(); stueckeAn(); sicherungAn(); einstellungenAn(); leisteAn(); kern.eigene = await alle('stimmen').catch(() => []); await Promise.all([pruefeModelle(), kenneVorbilder()]); planen(); geh(); document.body.dataset.bereit = '1'; dienst(); raeumeAuf();
   const wobei = z.modell === 'qwen' && abgestuerzt(); if (wobei && (await frage({ text: 'Qwen war hier zu viel', mehr: `Safari hat Wortlaut beendet, und zwar ${wobei}. Das kleinere Modell „Ausgewogen“ braucht viel weniger Speicher.`.replace('Safari', istApfel ? 'Safari' : 'Der Browser'), ja: 'Kleineres Modell nehmen', nein: 'Nochmal mit Qwen' })).wahl === 'ja') wechsle('mittel');
 }

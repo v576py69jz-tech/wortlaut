@@ -7,7 +7,7 @@ const aendere = (d, r, neu) => { const p = path.join(w, d), s = fs.readFileSync(
 const stand = `${t.year}${t.month}${t.day}-${t.hour}${t.minute}${t.second}`;
 aendere('sw.js', /const STAND = '[^']*'/, `const STAND = '${stand}'`);
 for (const d of ['index.html', 'app.js', 'tests/hoerprobe.html', ...['motor', 'teile'].flatMap(o => fs.readdirSync(path.join(w, o)).filter(f => f.endsWith('.js')).map(f => o + '/' + f))]) {
-  const p = path.join(w, d), s = fs.readFileSync(p, 'utf8'), offen = s.match(/(?:from |import\()'\.(?![^']*fremd\/)[^'?]*(?<!min)\.js'/); if (offen) throw new Error(d + ': ohne ?v=p005951: ' + offen[0]); fs.writeFileSync(p, s.replace(/\?v=[\w-]+/g, '?v=' + stand));
+  const p = path.join(w, d), s = fs.readFileSync(p, 'utf8'), offen = s.match(/(?:from |import\()'\.(?![^']*fremd\/)[^'?]*(?<!min)\.js'/); if (offen) throw new Error(d + ': ohne ?v=p011059: ' + offen[0]); fs.writeFileSync(p, s.replace(/\?v=[\w-]+/g, '?v=' + stand));
 }
 aendere('index.html', /<span id="stand">[^<]*<\/span>/, `<span id="stand">Stand ${t.day}.${t.month}.${t.year}, ${t.hour}:${t.minute} Uhr</span>`);
 console.log(`Stand ${t.day}.${t.month}.${t.year}, ${t.hour}:${t.minute}`);

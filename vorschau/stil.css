@@ -215,32 +215,23 @@ button.tregie{display:block;width:100%;text-align:left;font:400 16px/1.45 Inter,
 
 /* Rund ist, womit man sich bewegt und was schwebt: die Leiste, die Umschalter, das Zahnrad, Fenster und Meldungen. Der Inhalt bleibt eckig.
    Die Seiten lassen unten so viel Platz (--platz), dass man alles über die Leiste schieben kann. */
-#leiste{position:absolute;z-index:4;left:50%;bottom:var(--lu);transform:translateX(-50%);width:min(calc(100% - 28px),440px);height:var(--lh);padding:5px;border-radius:99px;display:grid;grid-template-columns:1.1fr .9fr 1fr 1.24fr;color:var(--hell)}
+#leiste{position:absolute;z-index:4;left:50%;bottom:var(--lu);transform:translateX(-50%);width:min(calc(100% - 28px),440px);height:var(--lh);padding:5px;border-radius:99px;display:grid;grid-template-columns:1.1fr .9fr 1fr 1.24fr;background:var(--dunkel2);color:var(--hell);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hell) 17%,transparent),0 8px 26px rgba(0,0,0,.3)}
 /* Feste Spalten nach Wortlänge, damit beim Wechseln nichts springt */
-#leiste a{position:relative;display:grid;place-items:center;border-radius:99px;padding:0 4px;text-decoration:none;font-weight:500;font-size:16px;line-height:1;white-space:nowrap}
-#leiste a[aria-current]{font-size:17.5px;font-weight:700}
+#linie{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#leiste a{position:relative;display:grid;place-items:center;border-radius:99px;padding:0 4px 19px;color:var(--hell2);text-decoration:none;font-weight:500;font-size:16px;line-height:1;white-space:nowrap}
+#leiste a[aria-current]{color:var(--akzent);font-size:17.5px;font-weight:700}
 #sprechen,#stuecke:has(#ladestueck:not([hidden])),#stueck,#klonen:has(.stapel.fest),#bauen:has(#baufuss:not([hidden]):not(:empty)){padding-bottom:var(--platz)}
 #stuecke:not(:has(#ladestueck:not([hidden]))) .rollt,#stimmen .rollt,#klonen:not(:has(.stapel.fest)) .rollt,#aufnahmen .rollt{padding-bottom:calc(var(--platz) + 12px)}
-/* Unten läuft jede Seite weich in die Farbe des Kopfes aus. Der dunkle Grund macht die Schrift auf dem Glas erst lesbar. */
-#app::after{content:'';position:absolute;z-index:3;inset:auto 0 0;height:calc(var(--platz) + 6px);background:linear-gradient(transparent,color-mix(in srgb,var(--dunkel2) 26%,transparent) 18%,color-mix(in srgb,var(--dunkel2) 64%,transparent) 42%,color-mix(in srgb,var(--dunkel2) 90%,transparent) 70%,var(--dunkel2));pointer-events:none}
-/* Wo eine Liste darunter durchläuft, fängt er früher an */
-#app:has(>main:not([hidden]):is(#stimmen,#aufnahmen,#klonen:not(:has(.stapel.fest)),#stuecke:not(:has(#ladestueck:not([hidden])))))::after{height:calc(var(--platz) + 38px)}
-.tippt::after{display:none}
+/* Listen blenden unter der Leiste weich aus */
+#stuecke:not(:has(#ladestueck:not([hidden])))::after,#stimmen::after,#klonen:not(:has(.stapel.fest))::after,#aufnahmen::after{content:'';position:absolute;z-index:3;inset:auto 0 0;height:calc(var(--platz) + 34px);background:linear-gradient(transparent,color-mix(in srgb,var(--grund) 82%,transparent) 46%,var(--grund) 78%);pointer-events:none}
 .tippt{--platz:0px}
-#modus,#bereiche .bahn,.umschalter{border-radius:99px}.umschalter{background:var(--flaeche)}#rad{border-radius:50%}
-#modus button,#bereiche a,.umschalter button{position:relative;border-radius:99px;border:4px solid transparent;background:none}
-.umschalter [aria-checked=true]{background:var(--akzent) padding-box;color:var(--dunkel)}
-/* Gefärbtes Glas für alles, was schwebt: unten in der Farbe des Kopfes, oben dunkler, das Gewählte im Akzent.
-   Die Tönung ist so kräftig, dass die Schrift in jeder Farbwelt mindestens 4,5 zu 1 hat, auch über hellen Listen. */
-#leiste,#modus,#rad,#bereiche .bahn,#meldung{-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%)}
-#leiste{background:linear-gradient(rgba(255,255,255,.1),transparent 45%,rgba(255,255,255,.05)),color-mix(in srgb,var(--dunkel2) 58%,transparent);box-shadow:inset 0 10px 14px -12px rgba(255,255,255,.5),inset 0 -10px 16px -13px rgba(255,255,255,.36),0 10px 30px rgba(0,0,0,.3)}
-#modus,#rad,#bereiche .bahn{position:relative;background:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.03) 45%,rgba(255,255,255,.07)),color-mix(in srgb,var(--dunkel) 44%,transparent);box-shadow:inset 0 9px 12px -11px rgba(255,255,255,.5),inset 0 -9px 13px -12px rgba(255,255,255,.34),0 5px 16px rgba(0,0,0,.2);color:var(--hell)}#modus,#rad{position:absolute}#modus button,#bereiche a{color:var(--hell)}
-#meldung{background:linear-gradient(rgba(255,255,255,.1),transparent 40%),color-mix(in srgb,var(--dunkel) 80%,transparent)}
-#leiste a[aria-current],#modus [aria-checked=true],#bereiche a[aria-current]{background:radial-gradient(120% 90% at 30% 0,rgba(255,255,255,.4),transparent 60%) padding-box,var(--akzent) padding-box;color:var(--dunkel)}#leiste a[aria-current]{box-shadow:0 3px 9px rgba(0,0,0,.22)}
-/* Lichtkante: oben links und unten rechts hell, dazwischen kaum zu sehen */
-:is(#leiste,#modus,#rad,#bereiche .bahn,#meldung,#leiste a[aria-current],#modus [aria-checked=true],#bereiche a[aria-current])::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:linear-gradient(150deg,rgba(255,255,255,.62),rgba(255,255,255,.1) 32%,rgba(255,255,255,.06) 62%,rgba(255,255,255,.34));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
-/* Wer Transparenz reduziert, bekommt deckende Flächen */
-@media(prefers-reduced-transparency:reduce){#leiste{background:var(--dunkel2)}#modus,#rad,#bereiche .bahn,#meldung{background:var(--dunkel)}}
+.umschalter{border-radius:99px;background:var(--flaeche)}.umschalter button{border-radius:99px;border:4px solid transparent;background:none}.umschalter [aria-checked=true]{background:var(--akzent) padding-box;color:var(--dunkel)}
+/* Oben dieselbe Sprache wie unten: Das Gewählte steht auf einer Linie im Akzent, ohne Kasten */
+#modus,#bereiche .bahn,#rad{background:none}#modus{margin-right:-14px}#rad{margin-right:-10px}#bereiche .bahn{margin-left:-11px;min-width:0;width:100%}#bereiche .bahn a{flex:0 0 auto;padding:0 11px}#modus button,#bereiche a{position:relative;background:none;color:var(--hell2);font-weight:500}
+#modus [aria-checked=true],#bereiche a[aria-current]{color:var(--hell);font-weight:700}
+#modus [aria-checked=true]::after,#bereiche a[aria-current]::after{content:'';position:absolute;left:12px;right:12px;bottom:6px;height:4px;background:var(--akzent)}
+
+#bereiche a[aria-current]::after{left:11px;right:11px}@media(max-width:350px){#bereiche .bahn{margin-left:-7px}#bereiche .bahn a{padding:0 7px}#bereiche a[aria-current]::after{left:7px;right:7px}}
 
 /* Blätter */
 dialog{border:1px solid color-mix(in srgb,var(--hell) 17%,transparent);padding:0;background:var(--grund);color:var(--text);width:100%;max-width:none;max-height:none;margin:auto 0 0;overflow:hidden;border-radius:var(--rund) var(--rund) 0 0}
@@ -329,5 +320,5 @@ fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:10px}
   #sprechen,#stueck{display:grid;grid-template:minmax(150px,1fr) auto/minmax(0,1fr) clamp(300px,44vw,460px)}#klang,#buehne{grid-area:1/2;min-height:0}#wahl,#btun{grid-area:2/2;padding-bottom:6px}#schreiben,#inhalt{grid-area:1/1/3/2}
   h1,#sprechen h1,#stueck h1{font-size:32px}.worte{padding:60px var(--rand) 6px}.kopf{padding:16px var(--rand) 12px}.kopf.bild{padding-top:58px}.worte p,.kopf p{margin-top:4px;font-size:15px}#klang:not(.leise) #neben,#bneben{display:none}#welle{flex:1;height:auto;min-height:30px}.spieler{padding:6px var(--rand) 10px}.spiel{width:48px;height:48px}.sichern{min-height:44px;padding:0 10px;font-size:16px}.zeit{font-size:16px}.spieler .zeit{padding:0}
   #wer{max-height:46px}.zeile{min-height:46px}#wahl .wichtig,#btun .wichtig,.paar button{min-height:50px;font-size:19px}:root{--lh:48px;--lu:max(6px,calc(var(--unten) - 9px));--platz:calc(var(--lh) + var(--lu) + 4px)}#messen{min-height:110px}#band{flex:1;height:auto;min-height:28px}#bszene{padding-bottom:4px}.stimmbild{height:52px;margin-top:8px}.reiter button,.wahlreihe button{min-height:46px}#modus{top:8px}.zurueck{top:8px}#bereiche{padding-top:8px}#bereiche a{min-height:44px}#app #rad,#app #bereiche:not([hidden])~#rad{top:8px}#bereiche:not([hidden])~main .kopf{padding-top:12px!important}#wahl .wichtig,#btun .wichtig{margin-top:6px;margin-bottom:6px}}
-@media(max-width:350px){#leiste a{padding:0 1px}#licht button{font-size:16px;padding:0 4px}.muster{font-size:36px}.blattfuss{grid-template-columns:1fr 1fr}.blattfuss button,.paar button{font-size:17px;padding:0 4px}.reiter button{padding:0 8px;font-size:16px}.reiter [aria-selected=true]{font-size:17px}#rueckgaengig{font-size:15px;padding:0 6px}.spieler{gap:8px}.zeit{font-size:16px}.spieler .zeit{padding:0}.sichern{padding:0 10px;font-size:15px}#modus button{padding:0 10px}#leiste a{font-size:14px}#leiste a[aria-current]{font-size:14.5px}.nehmen,.marke{min-width:78px;font-size:16px;padding:0 8px}#bereiche{padding-right:calc(var(--rand) + 54px)}#bereiche .bahn{width:100%}#bereiche a{font-size:14.5px;padding:0}#bereiche a[aria-current]{font-size:15.5px}}
+@media(max-width:350px){#leiste a{padding:0 1px 19px}#licht button{font-size:16px;padding:0 4px}.muster{font-size:36px}.blattfuss{grid-template-columns:1fr 1fr}.blattfuss button,.paar button{font-size:17px;padding:0 4px}.reiter button{padding:0 8px;font-size:16px}.reiter [aria-selected=true]{font-size:17px}#rueckgaengig{font-size:15px;padding:0 6px}.spieler{gap:8px}.zeit{font-size:16px}.spieler .zeit{padding:0}.sichern{padding:0 10px;font-size:15px}#modus button{padding:0 10px}#leiste a{font-size:14px}#leiste a[aria-current]{font-size:14.5px}.nehmen,.marke{min-width:78px;font-size:16px;padding:0 8px}#bereiche{padding-right:calc(var(--rand) + 54px)}#bereiche .bahn{width:100%}#bereiche a{font-size:14.5px;padding:0}#bereiche a[aria-current]{font-size:15.5px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

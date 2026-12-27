@@ -2,7 +2,7 @@
    (github.com/fusor-rs/qwen3-tts-wasm, MIT). Er rechnet auf dem Prozessor, ohne Server.
    Qwen ahmt eine Stimme nach: Es bekommt 3 bis 20 Sekunden Ton als Vorbild und spricht damit jeden Text,
    Bild für Bild zu je 80 Millisekunden. */
-import { DATEIEN, RELAXED, hole, qOrdner, Q_WO, NetzFehler } from './laden.js?v=p005951';
+import { DATEIEN, RELAXED, hole, qOrdner, Q_WO, NetzFehler } from './laden.js?v=p011059';
 
 const RATE = 24000, BILD = 1920, SCHUB = 4 << 20, HAPPEN = 8 << 20;
 /* Der Rechenkern hält von Haus aus Platz für 164 Sekunden am Stück frei, das sind 470 MB. Wortlaut spricht Satz für Satz,

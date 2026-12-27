@@ -1,5 +1,5 @@
 /* Messwerkzeug für die Prüfseiten: Spracherkennung (Whisper), Stimmvergleich (WavLM), Grundton und Klang */
-import { deutsch, aufraeumen } from '../motor/text.js?v=p005951'; import { umrechnen } from '../motor/klang.js?v=p005951';
+import { deutsch, aufraeumen } from '../motor/text.js?v=p011059'; import { umrechnen } from '../motor/klang.js?v=p011059';
 const TF = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6'; let tf, ohr, sprecher;
 const hoere = async () => { tf ||= await import(TF); return ohr ||= await tf.pipeline('automatic-speech-recognition', 'onnx-community/whisper-small', { dtype: 'q8', device: 'wasm' }); };
 export async function lies(x, rate, sprache = 'german') { return (await (await hoere())(umrechnen(x, rate, 16000), { language: sprache, task: 'transcribe', chunk_length_s: 29 })).text.trim(); }
