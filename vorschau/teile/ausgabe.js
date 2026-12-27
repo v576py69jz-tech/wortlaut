@@ -1,11 +1,11 @@
 /* Sichern im Modus Erweitert: MP3 in drei Güten, WAV, Untertitel, Text mit Zeiten, Abschnitte einzeln */
-import { wav } from '../motor/klang.js?v=p011059';
-import { srt, vtt, textbuch } from '../motor/untertitel.js?v=p011059';
-import { packe } from '../motor/zip.js?v=p011059';
-import { alsMp3 } from './motoren.js?v=p011059';
-import { z, merken } from './kern.js?v=p011059';
-import { kacheln } from './pult.js?v=p011059';
-import { RATE, $, el, mb, knopf, melde, setze, uebergib, dateiname, lang } from './helfer.js?v=p011059';
+import { wav } from '../motor/klang.js?v=p121138';
+import { srt, vtt, textbuch } from '../motor/untertitel.js?v=p121138';
+import { packe } from '../motor/zip.js?v=p121138';
+import { alsMp3 } from './motoren.js?v=p121138';
+import { z, merken } from './kern.js?v=p121138';
+import { kacheln } from './pult.js?v=p121138';
+import { RATE, $, el, mb, knopf, melde, setze, uebergib, dateiname, lang } from './helfer.js?v=p121138';
 
 /* Eine Zeile zum Antippen. tu(sag) liefert { blob, name } oder nichts. Ein zweites Tippen teilt dieselbe Datei nochmal. */
 export function sicherZeile(name, neben, tu) { const b = el('button', 'zeile'), n = el('span', '', neben); let datei = null; b.type = 'button'; b.append(el('b', '', name), n); b.vergiss = () => { datei = null; }; b.stand = t => { neben = t; setze(n, t); }; b.onclick = async () => { if (b.disabled) return; b.disabled = true; try { datei ||= await (setze(n, 'Moment'), tu(t => setze(n, t))); if (datei && !await uebergib(datei.blob, datei.name)) melde('Tippe nochmal, dann ist die Datei bereit.'); } catch (e) { console.error(e); datei = null; melde('Die Datei ließ sich nicht erstellen.'); } finally { b.disabled = false; setze(n, neben); } }; return b; }

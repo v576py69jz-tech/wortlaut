@@ -1,15 +1,16 @@
 /* Das Zahnrad: Farbwelt, hell oder dunkel, Sprachmodell nach Aufwand, Speicher und Sicherung */
-import { belegt, wegwerfen } from '../motor/laden.js?v=p011059';
-import { stelleModell } from '../motor/stimmen.js?v=p011059';
-import { beende } from './motoren.js?v=p011059';
-import { vertoner } from './vertoner.js?v=p011059';
-import { z, kern, merken, pruefeModelle } from './kern.js?v=p011059';
-import { $, el, gross, frage, css } from './helfer.js?v=p011059';
+import { belegt, wegwerfen } from '../motor/laden.js?v=p121138';
+import { stelleModell } from '../motor/stimmen.js?v=p121138';
+import { beende } from './motoren.js?v=p121138';
+import { vertoner } from './vertoner.js?v=p121138';
+import { z, kern, merken, pruefeModelle } from './kern.js?v=p121138';
+import { $, el, gross, frage, css } from './helfer.js?v=p121138';
 
 /* Die Farbwerte selbst stehen in stil.css. Jede Kachel trägt ihre Farbwelt und zeigt sie dadurch von allein. */
-const FARBEN = [['petrol', 'Petrol & Messing'], ['loden', 'Loden & Camel'], ['marine', 'Marine & Silber'], ['bordeaux', 'Bordeaux & Rosé'], ['anthrazit', 'Anthrazit & Kupfer'], ['espresso', 'Espresso & Eisblau']], LICHT = [['', 'Automatisch'], ['hell', 'Hell'], ['dunkel', 'Dunkel']];
+const FARBEN = [['petrol', 'Petrol & Messing'], ['loden', 'Loden & Camel'], ['marine', 'Marine & Silber'], ['bordeaux', 'Bordeaux & Rosé'], ['anthrazit', 'Anthrazit & Kupfer'], ['espresso', 'Espresso & Eisblau']], LICHT = [['', 'Automatisch'], ['hell', 'Hell'], ['dunkel', 'Dunkel']], LEISTE = [['linie', 'Feine Linie'], ['kraeftig', 'Kräftige Linie'], ['feld', 'Farbfeld']];
 export function stelleFarbe() {
   const d = document.documentElement.dataset; if (!FARBEN.some(f => f[0] === z.farbe)) z.farbe = 'petrol'; d.farbe = z.farbe; if (z.licht) d.licht = z.licht; else delete d.licht;
+  if (!LEISTE.some(l => l[0] === z.leiste)) z.leiste = 'kraeftig'; d.leiste = z.leiste;
   document.querySelector('meta[name=theme-color]').content = css('--dunkel2'); dispatchEvent(new Event('farbe'));
 }
 
@@ -31,6 +32,7 @@ function gruppe(kasten, liste, jetzt, baue, nimm) {
 function zeige() {
   gruppe($('#farben'), FARBEN, z.farbe, (b, k, name) => { b.dataset.farbe = k; b.append(el('span', 'muster', 'W'), el('span', '', name)); }, k => { z.farbe = k; merken(); stelleFarbe(); });
   gruppe($('#licht'), LICHT, z.licht, (b, k, name) => { b.textContent = name; }, k => { z.licht = k; merken(); stelleFarbe(); });
+  gruppe($('#leistenart'), LEISTE, z.leiste, (b, k, name) => { b.textContent = name; }, k => { z.leiste = k; merken(); stelleFarbe(); });
   gruppe($('#modell'), Object.entries(STUFEN).map(([k, s]) => [k, s]), stufe(), (b, k, s) => { const fehlt = kern.fehlend[s.modell === 'qwen' ? 'qwen' : 'fertig']; b.append(el('b', '', s.name), el('span', 'mass', fehlt > 2e6 ? 'lädt ' + gross(fehlt) : 'ist geladen'), el('span', '', s.text)); }, k => { wechsle(k); });
   $('#modelltext').textContent = 'Schnell und Ausgewogen benutzen dasselbe kleine Modell. Geklonte Stimmen brauchen dafür noch einmal 165 MB und sprechen dort nur Deutsch.';
 }

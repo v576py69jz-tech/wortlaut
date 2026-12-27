@@ -1,18 +1,18 @@
 /* Wortlaut: Start, Menü und Modus. Jede Seite hat ihre eigene Datei in teile/, gerechnet wird in motor/. */
-import { schluessel, wegMit, alle } from './teile/lager.js?v=p011059';
-import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=p011059';
-import { belegt, istApfel } from './teile/motoren.js?v=p011059';
-import { $, frage } from './teile/helfer.js?v=p011059';
-import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=p011059';
-import { blattAn, oeffneBlatt } from './teile/blatt.js?v=p011059';
-import { einstellungenAn, wechsle } from './teile/einstellungen.js?v=p011059';
-import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=p011059';
-import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=p011059';
-import { zeigeKlon, klonVerlassen, klonNeu, klonRechnet } from './teile/klonen.js?v=p011059';
-import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=p011059';
-import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=p011059';
-import { sicherungAn } from './teile/sicherung.js?v=p011059';
-import { leisteAn, maleLeiste } from './teile/leiste.js?v=p011059';
+import { schluessel, wegMit, alle } from './teile/lager.js?v=p121138';
+import { z, kern, spieler, merken, pruefeModelle } from './teile/kern.js?v=p121138';
+import { belegt, istApfel } from './teile/motoren.js?v=p121138';
+import { $, frage } from './teile/helfer.js?v=p121138';
+import { abgestuerzt, kenneVorbilder } from './teile/vorbild.js?v=p121138';
+import { blattAn, oeffneBlatt } from './teile/blatt.js?v=p121138';
+import { einstellungenAn, wechsle } from './teile/einstellungen.js?v=p121138';
+import { sprechenAn, zeigeSprechen, planen, geaendert, neueAufnahme, maleWelle, spricht } from './teile/sprechen.js?v=p121138';
+import { stimmenAn, zeigeStimmen, zeigeBauen, baueNicht, stimmenZu } from './teile/stimmseite.js?v=p121138';
+import { zeigeKlon, klonVerlassen, klonNeu, klonRechnet } from './teile/klonen.js?v=p121138';
+import { aufnahmenAn, zeigeAufnahmen } from './teile/aufnahmen.js?v=p121138';
+import { stueckeAn, zeigeStuecke, zeigeStueck, stueckVerlassen, maleStueck } from './teile/stuecke.js?v=p121138';
+import { sicherungAn } from './teile/sicherung.js?v=p121138';
+import { leisteAn, maleLeiste } from './teile/leiste.js?v=p121138';
 
 const SEITEN = { sprechen: 'sprechen', stuecke: 'stuecke', stueck: 'stuecke', stimmen: 'stimmen', bauen: 'stimmen', klonen: 'stimmen', aufnahmen: 'aufnahmen' };
 /* Seiten, auf denen Auto und Erweitert etwas bewirken */

@@ -1,7 +1,7 @@
 /* Kleine Helfer, die jede Seite braucht */
-import { wav } from '../motor/klang.js?v=p011059';
-import { istQwen } from '../motor/stimmen.js?v=p011059';
-import { alsMp3, istApfel } from './motoren.js?v=p011059';
+import { wav } from '../motor/klang.js?v=p121138';
+import { istQwen } from '../motor/stimmen.js?v=p121138';
+import { alsMp3, istApfel } from './motoren.js?v=p121138';
 
 export const RATE = 44100, $ = s => document.querySelector(s), el = (t, k, x) => { const e = document.createElement(t); if (k) e.className = k; if (x !== undefined) e.textContent = x; return e; };
 export const komma = (n, s = 1) => n.toLocaleString('de-DE', { maximumFractionDigits: s }), mb = b => Math.max(1, Math.round(b / 1e6)), gross = b => b >= 995e6 ? komma(b / 1e9, 2) + ' GB' : mb(b) + ' MB';

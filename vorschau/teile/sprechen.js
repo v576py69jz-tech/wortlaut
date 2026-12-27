@@ -1,17 +1,17 @@
 /* Seite „Sprechen“: Text schreiben, Stimmen verteilen, sprechen lassen */
-import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=p011059';
-import { rollenVon, besetze, kennung, zusatz } from '../motor/stueck.js?v=p011059';
-import { staerke, zusammen, ausStelle } from '../motor/regie.js?v=p011059';
-import { fuerMotor, artFuer, FERTIG } from '../motor/stimmen.js?v=p011059';
-import * as lager from './lager.js?v=p011059';
-import { Klang } from './spieler.js?v=p011059';
-import { Welle, pegelVon, ziehbar } from './welle.js?v=p011059';
-import { abbrechen, belegt, alsMp3, vorrang } from './motoren.js?v=p011059';
-import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, sprecheMit, zuLaden, pruefeModelle, merkeTakt, halt, hoer, zeigeHoerer } from './kern.js?v=p011059';
-import { stellenRegler, stimmungText } from './pult.js?v=p011059';
-import { oeffneAusgabe } from './ausgabe.js?v=p011059';
-import { RATE, $, el, komma, gross, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute, zahl, knopf, auswahl, haken } from './helfer.js?v=p011059';
-import { SPRACHEN, vorlageVon } from './blatt.js?v=p011059';
+import { plan, schaetze, rollen, ohneGefuehl } from '../motor/text.js?v=p121138';
+import { rollenVon, besetze, kennung, zusatz } from '../motor/stueck.js?v=p121138';
+import { staerke, zusammen, ausStelle } from '../motor/regie.js?v=p121138';
+import { fuerMotor, artFuer, FERTIG } from '../motor/stimmen.js?v=p121138';
+import * as lager from './lager.js?v=p121138';
+import { Klang } from './spieler.js?v=p121138';
+import { Welle, pegelVon, ziehbar } from './welle.js?v=p121138';
+import { abbrechen, belegt, alsMp3, vorrang } from './motoren.js?v=p121138';
+import { z, kern, spieler, merken, erweitert, stimme, findeStimme, einstellung, zumMotor, sprecheMit, zuLaden, pruefeModelle, merkeTakt, halt, hoer, zeigeHoerer } from './kern.js?v=p121138';
+import { stellenRegler, stimmungText } from './pult.js?v=p121138';
+import { oeffneAusgabe } from './ausgabe.js?v=p121138';
+import { RATE, $, el, komma, gross, uhr, lang, reihe, setze, melde, frage, wach, sichern, deute, zahl, knopf, auswahl, haken } from './helfer.js?v=p121138';
+import { SPRACHEN, vorlageVon } from './blatt.js?v=p121138';
 
 let p = null, e = null, besetzung = {}, lage = 'leer', stand = {}, haupt = null, lauf = null, vorrat = new Map(); const beiEnde = [];
 export const neueAufnahme = f => beiEnde.push(f);

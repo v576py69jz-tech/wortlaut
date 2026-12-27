@@ -1,8 +1,8 @@
 /* Die zehn Grundstimmen, aus denen alle fertigen und gebauten Stimmen entstehen. Modell: Supertonic 3 (Supertone Inc., OpenRAIL-M), 44,1 kHz, 31 Sprachen.
    Ablauf: Dauer schätzen, Text verstehen, aus Rauschen in wenigen Schritten Sprache formen, Klang erzeugen. */
-import { holeGruppen, hole, stil } from './laden.js?v=p011059';
-import { mitGefuehl } from './text.js?v=p011059';
-import { gewichte } from './stimmen.js?v=p011059';
+import { holeGruppen, hole, stil } from './laden.js?v=p121138';
+import { mitGefuehl } from './text.js?v=p121138';
+import { gewichte } from './stimmen.js?v=p121138';
 
 const KANAL = 144, STUECK = 3072, RATE = 44100;
 const ERSATZ = [[/[–—‑]/g, '-'], [/[“”„»«]/g, '"'], [/[‘’‚´`]/g, "'"], [/[_\[\]|/#→←]/g, ' '], [/[♥☆♡©\\*]/g, ''], [/ ([,.!?;:'])/g, '$1'], [/"{2,}/g, '"'], [/'{2,}/g, "'"], [/\s+/g, ' ']];
